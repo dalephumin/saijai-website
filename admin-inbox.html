@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAIJAI T-Shirt | Admin Inbox</title>
+<style>
+:root{font-family:Inter,"Noto Sans Thai",system-ui,sans-serif;color:#172033;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}
+[hidden]{display:none!important}.shell{min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{background:white;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 12px 40px #12203a12;padding:28px;width:min(100%,420px)}
+h1{margin:0 0 8px;font-size:24px}.muted{color:#64748b;font-size:14px}
+label{display:block;font-weight:600;margin:16px 0 6px}input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:#fff}
+button{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:650;background:#0f766e;color:#fff}
+button.secondary{background:#e2e8f0;color:#172033}button.danger{background:#b91c1c}
+.error{color:#b91c1c;margin-top:12px}.app{height:100vh;display:grid;grid-template-columns:330px 1fr;background:white}
+.sidebar{border-right:1px solid #e2e8f0;display:flex;flex-direction:column;min-width:0}.top{padding:18px;border-bottom:1px solid #e2e8f0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand h1{font-size:20px}
+.rooms{overflow:auto}.room{padding:15px 18px;border-bottom:1px solid #f1f5f9;cursor:pointer}.room.active{background:#ecfeff}.room strong{display:block}.room small{color:#64748b}
+.chat{display:flex;flex-direction:column;min-width:0}.chathead{padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
+.messages{padding:20px;overflow:auto;flex:1;background:#f8fafc}.bubble{max-width:min(78%,650px);padding:12px 14px;border-radius:14px;margin:8px 0;background:#fff;border:1px solid #e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.admin{margin-left:auto;background:#ccfbf1}
+.composer{padding:14px;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr auto;gap:10px}.composer textarea{min-height:48px;max-height:140px;resize:vertical}
+.tools{padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f1f5f9}
+@media(max-width:720px){.app{grid-template-columns:1fr;height:100dvh}.sidebar{height:40dvh;border-right:0;border-bottom:1px solid #e2e8f0}.chat{height:60dvh}.room{padding:10px 14px}.chathead{padding:10px 14px}.messages{padding:12px}}
+</style></head>
+<body>
+<section id="login" class="shell"><form class="card" id="loginForm">
+<h1>SAIJAI T-Shirt Inbox</h1><p class="muted">เข้าสู่ระบบสำหรับทีมงานร้าน</p>
+<label for="username">Username</label><input id="username" autocomplete="username" required maxlength="40">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button style="width:100%;margin-top:20px">เข้าสู่ระบบ</button><p id="loginError" class="error" role="alert"></p>
+</form></section>
+<main id="inbox" class="app" hidden>
+<aside class="sidebar"><div class="top"><div class="brand"><h1>SAIJAI Inbox</h1><button class="secondary" id="logout">ออกจากระบบ</button></div><p id="adminLabel" class="muted"></p><select id="status"><option value="open">แชทที่เปิดอยู่</option><option value="closed">ปิดแล้ว</option><option value="all">ทั้งหมด</option></select></div><div id="rooms" class="rooms"></div></aside>
+<section class="chat"><header class="chathead"><div><strong id="customer">เลือกห้องสนทนา</strong><div id="roomMeta" class="muted"></div></div><button id="refresh" class="secondary">รีเฟรช</button></header>
+<div id="messages" class="messages"><p class="muted">เลือกห้องทางด้านซ้ายเพื่อดูข้อความ</p></div>
+<div class="tools"><select id="quickReplies" style="max-width:260px"><option value="">เลือกข้อความตอบกลับ</option></select><button class="secondary" id="manageReplies">จัดการข้อความตอบกลับ</button></div>
+<form id="sendForm" class="composer"><textarea id="message" placeholder="พิมพ์ข้อความตอบลูกค้า..." maxlength="4000" required></textarea><button>ส่ง</button></form>
+</section></main>
+<script>
+/* ตั้ง URL Backend ที่ Render */
+const API='https://saijai-t-shirt-bot.onrender.com/api/inbox';
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('sj_inbox_token')||'',me=null,selected=null,replies=[];
+async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;const r=await fetch(API+path,{...options,headers});let data={};try{data=await r.json()}catch{}if(r.status===401){logout();throw Error('กรุณาเข้าสู่ระบบใหม่')}if(!r.ok)throw Error(data.error||'เกิดข้อผิดพลาด');return data}
+function showApp(){ $('login').hidden=true;$('inbox').hidden=false}
+function logout(){sessionStorage.removeItem('sj_inbox_token');token='';me=null;selected=null;$('inbox').hidden=true;$('login').hidden=false}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';try{const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});token=r.token;sessionStorage.setItem('sj_inbox_token',token);await init()}catch(err){$('loginError').textContent=err.message}});
+$('logout').onclick=async()=>{try{await api('/logout',{method:'POST',body:'{}'})}catch{}logout()};
+async function init(){me=await api('/me');$('adminLabel').textContent=me.displayName+' · '+me.role;showApp();await Promise.all([loadRooms(),loadReplies()])}
+async function loadRooms(){const r=await api('/conversations?status='+$('status').value);$('rooms').innerHTML='';r.items.forEach(c=>{const el=document.createElement('div');el.className='room'+(selected===c.id?' active':'');const name=document.createElement('strong');name.textContent=c.customer_name||'ลูกค้าเว็บไซต์';const msg=document.createElement('small');msg.textContent=c.last_message||'ยังไม่มีข้อความ';el.append(name,msg);el.onclick=()=>openRoom(c);$('rooms').append(el)})}
+async function openRoom(c){selected=c.id;$('customer').textContent=c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
+async function loadMessages(){if(!selected)return;const r=await api('/conversations/'+selected+'/messages');$('messages').innerHTML='';r.items.forEach(m=>{const b=document.createElement('div');b.className='bubble'+(m.sender_type==='admin'?' admin':'');b.textContent=m.body||'['+m.message_type+']';$('messages').append(b)});$('messages').scrollTop=$('messages').scrollHeight}
+$('sendForm').onsubmit=async e=>{e.preventDefault();if(!selected)return alert('กรุณาเลือกห้องสนทนา');const body=$('message').value.trim();if(!body)return;await api('/conversations/'+selected+'/messages',{method:'POST',body:JSON.stringify({body})});$('message').value='';await loadMessages();await loadRooms()};
+async function loadReplies(){const r=await api('/quick-replies');replies=r.items;$('quickReplies').innerHTML='<option value="">เลือกข้อความตอบกลับ</option>';replies.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.title;$('quickReplies').append(o)})}
+$('quickReplies').onchange=()=>{const r=replies.find(x=>x.id===$('quickReplies').value);if(r){$('message').value=r.body;$('message').focus()}};
+$('manageReplies').onclick=async()=>{const title=prompt('ชื่อข้อความตอบกลับ');if(!title)return;const body=prompt('เนื้อหาข้อความ');if(!body)return;try{await api('/quick-replies',{method:'POST',body:JSON.stringify({title,body})});await loadReplies()}catch(e){alert(e.message)}};
+$('refresh').onclick=()=>Promise.all([loadRooms(),loadMessages(),loadReplies()]);$('status').onchange=loadRooms;
+(async()=>{if(token){try{await init()}catch{logout()}}})();
+</script></body></html>
