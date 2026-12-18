@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAIJAI T-Shirt | รับสกรีนเสื้อ เริ่มต้น 1 ตัว </title>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAIJAI T-Shirt | รับสกรีนเสื้อ เริ่มต้น 1 ตัว </title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
@@ -1280,7 +1280,7 @@ function attach(el,m,key,staff){
  button.onclick=async()=>{
  button.disabled=true;
  try{
- const r=await fetch(staff?'/staff':'https://saijaitshirt-inbox.saijaitshirt.chatgpt.site/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,action:'file',file:m.file})});
+ const r=await fetch(staff?'/staff':'https://saijaitshirt-inbox.saijaitshirt.chatgpt.site/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(staff?{key,action:'file',file:m.file}:{session:key,action:'file',file:m.file})});
  if(!r.ok||!r.headers.get('content-type')?.startsWith('application/octet-stream'))throw Error();
  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=m.body;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch{alert('ดาวน์โหลดไม่ได้ กรุณาลองใหม่')}finally{button.disabled=false}
@@ -1300,11 +1300,11 @@ header,form,footer,nav{display:flex;gap:8px;align-items:center}header{padding:16
 #sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}#sample-grid button{padding:0;border:1px solid #dbe3ec;border-radius:10px;overflow:hidden;background:#f1f3f6;aspect-ratio:4/5;position:relative}#sample-grid img{width:100%;height:100%;object-fit:cover;display:block}#sample-grid button span{position:absolute;inset:auto 5px 5px auto;color:white;background:#0a203ad9;border-radius:12px;font-size:13px;padding:2px 7px}
 #sample-more{display:block;margin:8px auto;background:#0a203a;color:white}#sample-more[hidden]{display:none}#sample-note{color:#526379;font-size:13px;margin:6px 0}#sample-panel>a{display:inline-block;border-radius:8px;background:#f5f7fa;color:#b00918;border:1px solid #e2e7ed;font-size:13px}
 #sample-viewer{position:absolute;inset:0;z-index:10;background:#071b31;display:flex;flex-direction:column;color:white;padding:10px;gap:8px}#sample-viewer .view-actions{display:flex;gap:6px;align-items:center;justify-content:center}#sample-viewer .view-actions button{padding:5px 12px}#sample-viewer #sample-photo-scroll{flex:1;min-height:0;overflow:auto;text-align:center;display:block}#sample-photo-scroll img{max-width:none;max-height:none;display:block;margin:auto;object-fit:contain}#sample-viewer .view-actions b{flex:1;font-size:14px}
-#queue-panel p{margin:4px 0}#queue-panel small{color:#526379}
+#login-panel{background:white;padding:9px 14px;border-top:1px solid #e2e8f0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#login-panel[hidden],#login-profile[hidden],#login-start[hidden]{display:none!important}#login-start{background:#06c755;color:#fff;font-weight:700;border-radius:10px;width:100%;padding:11px}#login-note{font-size:12px;color:#526379;width:100%;line-height:1.5}#login-profile{display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap}#login-pic{width:36px;height:36px;object-fit:cover;border-radius:50%;background:#e3eaf2}#login-pic[hidden]{display:none}#login-name{flex:1;min-width:80px;overflow-wrap:anywhere}#login-profile button{background:#f0f4f8;font-size:12px;padding:7px 9px}#queue-panel p{margin:4px 0}#queue-panel small{color:#526379}
 </style><dialog aria-label="แชทกับ SAIJAI T-Shirt"><header><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="white"/><path fill="#eb0000" d="M6 20l10-10h5v24h-7V21l-4 4z"/><path fill="#081d35" d="M38 20L28 10h-5v24h7V21l4 4z"/></svg><div><b>SAIJAI T-Shirt</b><small id=status>กำลังเชื่อมต่อ…</small></div><button id=copy aria-label="คัดลอกบทสนทนา">⧉</button><button id=close aria-label="ปิดแชท">×</button></header>
 <main><section><span style="font-size:44px">👋</span><b>สวัสดีค่ะ อยากทำเสื้อแบบไหนคะ?</b>พิมพ์คำถามหรือเลือกหัวข้อด้านล่าง</section>
 <nav><button>สั่งขั้นต่ำกี่ตัว</button><button>เลือกไซซ์เสื้อ</button><button>DTG กับ DTF ต่างกันยังไง</button><button>ใช้เวลากี่วัน</button><button id="sample-open" type="button">🖼️ ดูตัวอย่างงาน</button><button id="queue-open" type="button">มีไฟล์พร้อมพิมพ์ · เช็กคิว</button></nav><div role=log></div><div id="sample-panel" hidden aria-label="ตัวอย่างงาน"><div class="sample-heading"><b>ตัวอย่างงาน SAIJAI</b><button id="sample-hide" type="button" aria-label="ปิดตัวอย่างงาน">×</button></div><div id="sample-categories"></div><small id="sample-note" aria-live="polite"></small><div id="sample-grid"></div><button id="sample-more" type="button" hidden>ดูภาพเพิ่มเติม</button><a href="https://www.instagram.com/saijaitshirt/" target="_blank" rel="noopener noreferrer">ดูผลงานเพิ่มเติมใน Instagram ↗</a></div><div id="queue-panel" hidden aria-live="polite"><div class="sample-heading"><b>รอบคิวงานปัจจุบัน</b><button id="queue-hide" type="button" aria-label="ปิดรอบคิว">×</button></div><p id="queue-start"></p><p id="queue-ship"></p><small>รอบมาตรฐานของร้าน · รอร้านยืนยันคิวตามรายละเอียดงานจริง</small></div></main>
-<div id=warn role=status></div><input hidden type=file id=pick accept="image/jpeg,image/png,image/webp,application/pdf"><form><button id=plus type=button aria-label="แนบรูปภาพหรือไฟล์ PDF" style="font-size:22px;padding:3px 12px">+</button><input aria-label="พิมพ์คำถาม" autocomplete=off required maxlength=800 placeholder="ข้อความ หรือ + แนบไฟล์" /><button>ส่ง</button></form><footer><span>รูปหรือ PDF ไม่เกิน 1 MB · ดูได้ 7 วัน<br>กรุณาอย่าส่งรหัสหรือข้อมูลส่วนตัว</span><a target="_blank" rel=noopener href="https://line.me/R/oaMessage/%40saijaitshirt">ส่งรูปทาง LINE ↗</a></footer><div id="sample-viewer" hidden aria-label="ดูรูปขยาย"><div class="view-actions"><b id="sample-title">ตัวอย่างงาน</b><button id="sample-minus" type="button" aria-label="ซูมออก">−</button><button id="sample-plus" type="button" aria-label="ซูมเข้า">+</button><button id="sample-close" type="button" aria-label="ปิดภาพ">×</button></div><div id="sample-photo-scroll"><img id="sample-photo" alt="ตัวอย่างงาน"></div></div></dialog>`;
+<div id="login-panel"><button id="login-start" type="button">เชื่อมต่อด้วย LINE เพื่อเริ่มแชท</button><small id="login-note">ดูคำถามด่วนและตัวอย่างงานได้โดยไม่เข้าสู่ระบบ · เมื่อเข้าสู่ระบบ จะแสดงชื่อและรูปโปรไฟล์ของคุณในแชท</small><div id="login-profile" hidden><img id="login-pic" alt="" hidden referrerpolicy="no-referrer"><b id="login-name"></b><button id="login-switch" type="button">สลับบัญชี</button><button id="login-out" type="button">ออกจากระบบ</button></div></div><div id=warn role=status></div><input hidden type=file id=pick accept="image/jpeg,image/png,image/webp,application/pdf"><form><button id=plus type=button aria-label="แนบรูปภาพหรือไฟล์ PDF" style="font-size:22px;padding:3px 12px">+</button><input aria-label="พิมพ์คำถาม" autocomplete=off required maxlength=800 placeholder="ข้อความ หรือ + แนบไฟล์" /><button>ส่ง</button></form><footer><span>รูปหรือ PDF ไม่เกิน 1 MB · ดูได้ 7 วัน<br>กรุณาอย่าส่งรหัสหรือข้อมูลส่วนตัว</span><a target="_blank" rel=noopener href="https://line.me/R/oaMessage/%40saijaitshirt">ส่งรูปทาง LINE ↗</a></footer><div id="sample-viewer" hidden aria-label="ดูรูปขยาย"><div class="view-actions"><b id="sample-title">ตัวอย่างงาน</b><button id="sample-minus" type="button" aria-label="ซูมออก">−</button><button id="sample-plus" type="button" aria-label="ซูมเข้า">+</button><button id="sample-close" type="button" aria-label="ปิดภาพ">×</button></div><div id="sample-photo-scroll"><img id="sample-photo" alt="ตัวอย่างงาน"></div></div></dialog>`;
 const $=s=>root.querySelector(s),d=$('dialog'),log=$('[role=log]'),main=$('main'),input=$('form input'),warn=$('#warn'),status=$('#status'),btn=document.createElement('button');
 btn.type='button';btn.title='แชทกับร้าน';btn.setAttribute('aria-label',btn.title);btn.innerHTML='<svg aria-hidden="true" width="33" height="33" viewBox="0 0 32 32"><path fill="white" d="M16 3C8 3 2 8 2 15c0 4 2 7 6 10l-1 5 7-3h2c8 0 14-5 14-12S24 3 16 3Z"/><g fill="#dc101b"><circle cx="10" cy="15" r="1.7"/><circle cx="16" cy="15" r="1.7"/><circle cx="22" cy="15" r="1.7"/></g></svg>';btn.setAttribute('aria-haspopup','dialog');
 btn.style.cssText='border:2px solid white;border-radius:50%;width:60px;height:60px;box-sizing:border-box;display:grid;place-items:center;padding:0;background:#dd101c;color:white;font:600 16px system-ui;cursor:pointer;box-shadow:0 5px 18px #061b3333';
@@ -1421,27 +1421,87 @@ function supplementLatest(msgs){
 }
 
 const hex=()=>crypto.randomUUID().replaceAll('-','');
-let key=hex()+hex(),last=0,pending,busy=false,seq=0,until=0;
-try{key=sessionStorage.getItem('sj-room')||key;sessionStorage.setItem('sj-room',key)}catch{}
-btn.onclick=()=>{d.showModal();btn.style.outline='';btn.setAttribute('aria-label',btn.title);sync()};
+const loginAPI='https://saijai-t-shirt-bot.onrender.com/api/line-login/';
+const sessionKey='sj-line-session-v1',flowKey='sj-line-flow-v1';
+let auth=null,last=0,pending,busy=false,seq=0,until=0,upload='';
+function validAuth(x){return x&&typeof x.session==='string'&&x.expiresAt>Math.floor(Date.now()/1000)&&typeof x.profile?.displayName==='string'}
+try{const x=JSON.parse(localStorage.getItem(sessionKey)||'null');if(validAuth(x))auth=x;else localStorage.removeItem(sessionKey)}catch{}
+function renderLogin(){
+ const active=!!auth;
+ $('#login-start').hidden=active;$('#login-note').hidden=active;$('#login-profile').hidden=!active;
+ input.disabled=!active;$('#plus').disabled=!active;$('form button:last-child').disabled=!active||busy;
+ input.placeholder=active?'ข้อความ หรือ + แนบไฟล์':'เข้าสู่ระบบเพื่อเริ่มแชท';
+ if(active){
+   $('#login-name').textContent=auth.profile.displayName;
+   const picture=$('#login-pic');picture.hidden=true;picture.removeAttribute('src');
+   try{const u=new URL(auth.profile.pictureUrl);if(u.protocol==='https:'&&['profile.line-scdn.net','obs.line-scdn.net','profile.line.naver.jp'].includes(u.hostname)){picture.src=u.href;picture.hidden=false}}catch{}
+ }else{$('#login-name').textContent='';$('#login-pic').hidden=true;$('#login-pic').removeAttribute('src');status.textContent='ดูคำถามด่วนได้ · เข้าสู่ระบบเพื่อแชท'}
+}
+function clearLogin(){
+ auth=null;seq++;busy=false;last=0;until=0;pending=null;upload='';input.value='';warn.textContent='';warn.onclick=null;log.replaceChildren();$('section').hidden=false;lastSampleMessage=null;
+ try{localStorage.removeItem(sessionKey);sessionStorage.removeItem(flowKey)}catch{}renderLogin();
+}
+async function revokeSession(){
+ const previous=auth;clearLogin();
+ if(!previous)return;
+ try{
+  const r=await fetch('https://saijaitshirt-inbox.saijaitshirt.chatgpt.site/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:previous.session,action:'logout'}),signal:AbortSignal.timeout(10000),keepalive:true});
+  if(!r.ok&&r.status!==401)throw Error();
+ }catch{warn.textContent='ออกจากระบบบนเครื่องนี้แล้ว แต่ยังไม่สามารถยกเลิกเซสชันที่เซิร์ฟเวอร์ได้'}
+}
+async function beginLogin(switchAccount=false){
+ if(location.origin!=='https://saijaitshirt.com'){location.replace('https://saijaitshirt.com/');return}
+ if(switchAccount)await revokeSession();
+ const b=$('#login-start');b.disabled=true;warn.textContent='กำลังเชื่อมต่อ LINE… กรุณารอสักครู่';
+ try{
+  const res=await fetch(loginAPI+'start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({switchAccount}),signal:AbortSignal.timeout(60000),cache:'no-store'});
+  if(!res.ok)throw Error();
+  const value=await res.json(),url=new URL(value.authorizeUrl);
+  if(url.origin!=='https://access.line.me'||url.pathname!=='/oauth2/v2.1/authorize'||!value.flow||!value.state)throw Error();
+  sessionStorage.setItem(flowKey,JSON.stringify({flow:value.flow,state:value.state}));
+  location.assign(url.href);
+ }catch{warn.textContent='เชื่อมต่อ LINE ไม่สำเร็จ กรุณาลองใหม่หรือติดต่อร้านทาง LINE';b.disabled=false}
+}
+async function completeLogin(){
+ const url=new URL(location.href),code=url.searchParams.get('code'),state=url.searchParams.get('state'),error=url.searchParams.get('error');
+ if(!state&&!code&&!error)return false;
+ for(const k of ['code','state','error','error_description','friendship_status_changed'])url.searchParams.delete(k);
+ history.replaceState(null,'',url.pathname+url.search+url.hash);
+ if(!d.open)d.showModal();
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem(flowKey)||'null');sessionStorage.removeItem(flowKey)}catch{}
+ if(error||!code||!saved||state!==saved.state){warn.textContent='ยังไม่ได้เข้าสู่ระบบ LINE กรุณาลองใหม่';return true}
+ $('#login-start').disabled=true;warn.textContent='กำลังยืนยันบัญชี LINE…';
+ try{
+  const res=await fetch(loginAPI+'callback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,state,flow:saved.flow}),signal:AbortSignal.timeout(60000),cache:'no-store'});
+  if(!res.ok)throw Error();
+  const value=await res.json();if(!validAuth(value))throw Error();
+  clearLogin();auth=value;try{localStorage.setItem(sessionKey,JSON.stringify(auth))}catch{}
+  renderLogin();warn.textContent='';await sync();
+ }catch{warn.textContent='ยืนยันบัญชี LINE ไม่สำเร็จ กรุณาเข้าสู่ระบบใหม่'}
+ finally{$('#login-start').disabled=false}
+ return true;
+}
+$('#login-start').onclick=()=>beginLogin();
+$('#login-switch').onclick=()=>beginLogin(true);
+$('#login-out').onclick=async()=>{warn.textContent='กำลังออกจากระบบ…';await revokeSession();if(!warn.textContent)warn.textContent='ออกจากระบบแล้ว'};
+btn.onclick=()=>{d.showModal();btn.style.outline='';btn.setAttribute('aria-label',btn.title);renderLogin();if(auth)sync()};
 $('#close').onclick=()=>d.close();
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerText);$('#copy').textContent='✓';setTimeout(()=>$('#copy').textContent='⧉',1600)}catch{warn.textContent='เลือกข้อความเพื่อคัดลอกได้เลยค่ะ'}};
 
- let upload='';
- $('#plus').onclick=()=>$('#pick').click();
+ $('#plus').onclick=()=>{if(auth)$('#pick').click()};
  $('#pick').onchange=()=>{
- const f=$('#pick').files[0];$('#pick').value='';if(!f||busy)return;
+ const f=$('#pick').files[0];$('#pick').value='';if(!f||busy||!auth)return;
  if(f.size>1048576||!f.size){warn.textContent='เลือก JPG, PNG, WebP หรือ PDF ไม่เกิน 1 MB';return}
- const rd=new FileReader();rd.onload=()=>{upload=rd.result.split(',')[1];pending=null;warn.textContent='แนบ '+f.name+' · แตะที่นี่เพื่อยกเลิก';warn.onclick=()=>{upload='';pending=null;warn.textContent=''}};rd.readAsDataURL(f)
+ const selectedSession=auth.session;const rd=new FileReader();rd.onload=()=>{if(auth?.session!==selectedSession)return;upload=rd.result.split(',')[1];pending=null;warn.textContent='แนบ '+f.name+' · แตะที่นี่เพื่อยกเลิก';warn.onclick=()=>{upload='';pending=null;warn.textContent=''}};rd.readAsDataURL(f)
  };
  input.required=false;
  async function sync(message){
- if(busy)return;
- const ticket=++seq;
+ if(!validAuth(auth)){if(auth)clearLogin();return}if(busy)return;
+ const ticket=++seq,session=auth.session;
  if(message){busy=true;$('form button').disabled=true;warn.textContent='';if(pending?.message!==message)pending={message,ref:hex(),upload}}
  try{
- const r=await fetch('https://saijaitshirt-inbox.saijaitshirt.chatgpt.site/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(message?{key,action:'send',...pending}:{key,action:'read'}),signal:AbortSignal.timeout(10000)});
- if(!r.ok)throw Error(r.status);
+ const r=await fetch('https://saijaitshirt-inbox.saijaitshirt.chatgpt.site/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(message?{session,action:'send',...pending}:{session,action:'read'}),signal:AbortSignal.timeout(10000)});
+ if(r.status===401){if(ticket===seq){clearLogin();warn.textContent='เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่'}return}if(!r.ok)throw Error(r.status);
  const {online,msgs}=await r.json();if(ticket!==seq)return;
  status.textContent=online?'🟢 ร้านพร้อมตอบสด':'ตัวช่วยอัตโนมัติ · ฝากข้อความได้';
  if(message){if(input.value===message)input.value='';pending=null;upload="";until=Date.now()+1800000}
@@ -1453,20 +1513,23 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerTe
  for(const m of msgs){
  const el=document.createElement('article'),label=document.createElement('small');
  label.textContent=(m.role==='ลูกค้า'?'คุณ':m.role)+' · '+new Date(m.stamp).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
- el.append(label,m.body);if(m.role==='ลูกค้า')el.className='mine';attach(el,m,key,false);log.append(el)
+ el.append(label,m.body);if(m.role==='ลูกค้า')el.className='mine';attach(el,m,session,false);log.append(el)
  }
  supplementLatest(msgs);
  if(!d.open&&msgs.at(-1)?.role==='ร้าน'){btn.style.outline='4px solid #081e37';btn.setAttribute('aria-label','ข้อความใหม่จากร้าน')}
  if(bottom||message||!last)main.scrollTop=main.scrollHeight;
  last=next
  }catch(e){if(ticket!==seq)return;status.textContent='เชื่อมต่อไม่ได้ · ติดต่อผ่าน LINE';if(message)warn.textContent=e.message==="413"?"ครบ 12 ไฟล์ต่อห้องแล้ว กรุณาส่งผ่าน LINE":e.message==="415"?"รองรับ JPG PNG WebP และ PDF เท่านั้น":e.message==='429'?'ส่งถี่เกินไป กรุณารอ 1 นาที':'ยังยืนยันการส่งไม่ได้ ลองอีกครั้งหรือทัก LINE'}
- finally{if(message){busy=false;$('form button').disabled=false}}
+ finally{if(message&&ticket===seq){busy=false;renderLogin()}}
 }
 $('form').onsubmit=e=>{e.preventDefault();if(input.value.trim()||upload)sync(upload?'ไฟล์แนบ':input.value)};
-root.querySelectorAll('nav button:not(#sample-open):not(#queue-open)').forEach(b=>b.onclick=()=>{if(!busy){if(input.value||upload)return input.focus();input.value=b.textContent;sync(input.value)}});
+const quickAnswers=['รับสกรีนเสื้อเริ่มต้น 1 ตัวค่ะ','เลือกไซซ์จากตารางขนาดเสื้อ หรือสอบถามร้านพร้อมแจ้งรอบอกและขนาดเสื้อที่ใส่สบาย','DTG พิมพ์ลงบนผ้าคอตตอนโดยตรง เหมาะกับลายละเอียดและภาพถ่าย ส่วน DTF พิมพ์ผ่านฟิล์มแล้วถ่ายลงผ้า ใช้ได้กับผ้าหลายประเภท','ระยะเวลาขึ้นกับคิว จำนวน และแบบงาน หากมีไฟล์พร้อมพิมพ์ กดเช็กคิวเพื่อดูรอบมาตรฐานค่ะ'];
+root.querySelectorAll('nav button:not(#sample-open):not(#queue-open)').forEach((b,i)=>b.onclick=()=>{
+ const el=document.createElement('article'),label=document.createElement('small');label.textContent='คำถามด่วน · '+b.textContent;el.append(label,quickAnswers[i]);log.append(el);el.scrollIntoView({block:'nearest'});if(i===3)showQueue(true)
+});
 async function poll(){if(!document.hidden&&(d.open||Date.now()<until))await sync();setTimeout(poll,3200)}
 setTimeout(poll,3200);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d.open)sync()});
-if(!dock)btn.click()
+renderLogin();completeLogin();if(!dock&&!d.open)btn.click()
 })();
 </script></html>
