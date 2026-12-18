@@ -4,27 +4,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAIJAI T-Shirt | Admin Inbox</title>
 <style>
-:root{font-family:Inter,"Noto Sans Thai",system-ui,sans-serif;color:#172033;background:#f4f7fb}
+:root{font-family:Inter,"Noto Sans Thai",system-ui,sans-serif;color:#10243b;background:#eef3f7;--navy:#0b2239;--red:#e31827;--red-dark:#c81020;--pale:#f5f7fa;--line:#dce3ea}
 *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}
 [hidden]{display:none!important}.shell{min-height:100vh;display:grid;place-items:center;padding:20px}
-.card{background:white;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 12px 40px #12203a12;padding:28px;width:min(100%,420px)}
-h1{margin:0 0 8px;font-size:24px}.muted{color:#64748b;font-size:14px}
-label{display:block;font-weight:600;margin:16px 0 6px}input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:#fff}
-button{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-weight:650;background:#0f766e;color:#fff}
-button.secondary{background:#e2e8f0;color:#172033}button.danger{background:#b91c1c}
-.error{color:#b91c1c;margin-top:12px}.app{height:100vh;display:grid;grid-template-columns:330px 1fr;background:white}
-.sidebar{border-right:1px solid #e2e8f0;display:flex;flex-direction:column;min-width:0}.top{padding:18px;border-bottom:1px solid #e2e8f0}
-.brand{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand h1{font-size:20px}
-.rooms{overflow:auto}.room{padding:15px 18px;border-bottom:1px solid #f1f5f9;cursor:pointer}.room.active{background:#ecfeff}.room strong{display:block}.room small{color:#64748b}
-.chat{display:flex;flex-direction:column;min-width:0}.chathead{padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
-.messages{padding:20px;overflow:auto;flex:1;background:#f8fafc}.bubble{max-width:min(78%,650px);padding:12px 14px;border-radius:14px;margin:8px 0;background:#fff;border:1px solid #e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.admin{margin-left:auto;background:#ccfbf1}
-.composer{padding:14px;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr auto;gap:10px}.composer textarea{min-height:48px;max-height:140px;resize:vertical}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 55px #0b22391a;padding:34px;width:min(100%,460px)}
+h1{margin:0 0 8px;font-size:26px;color:var(--navy);letter-spacing:-.3px}.muted{color:#64748b;font-size:14px}
+label{display:block;font-weight:600;margin:16px 0 6px}input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:12px;background:#fff;color:var(--navy)}input:focus,textarea:focus,select:focus{outline:3px solid #e3182722;border-color:var(--red)}
+button{border:0;border-radius:12px;padding:11px 15px;cursor:pointer;font-weight:700;background:var(--red);color:#fff;transition:background .15s,transform .15s}button:hover{background:var(--red-dark)}button:active{transform:translateY(1px)}
+button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{background:#dce4ec}button.danger{background:#b91c1c}
+.error{color:#b91c1c;margin-top:12px}.app{height:100vh;display:grid;grid-template-columns:330px 1fr;background:#fff}
+.sidebar{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}.top{padding:18px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand h1{font-size:20px;color:#fff}.top .muted{color:#cbd5e1}.top select{border:1px solid #ffffff33;background:#fff;color:var(--navy)}
+.rooms{overflow:auto}.room{padding:15px 18px;border-bottom:1px solid #f1f5f9;cursor:pointer}.room.active{background:#fff0f1;border-left:4px solid var(--red)}.room strong{display:block}.room small{color:#64748b}
+.chat{display:flex;flex-direction:column;min-width:0}.chathead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#fff}.chathead strong{color:var(--navy)}
+.messages{padding:20px;overflow:auto;flex:1;background:var(--pale)}.bubble{max-width:min(78%,650px);padding:12px 14px;border-radius:14px;margin:8px 0;background:#fff;border:1px solid #e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.admin{margin-left:auto;background:#fff0f1;border-color:#f4c5ca}
+.composer{padding:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:10px;background:#fff}.composer textarea{min-height:48px;max-height:140px;resize:vertical}
 .tools{padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f1f5f9}
 @media(max-width:720px){.app{grid-template-columns:1fr;height:100dvh}.sidebar{height:40dvh;border-right:0;border-bottom:1px solid #e2e8f0}.chat{height:60dvh}.room{padding:10px 14px}.chathead{padding:10px 14px}.messages{padding:12px}}
+.modal{position:fixed;inset:0;background:#07182bcc;display:grid;place-items:center;padding:18px;z-index:20}.modal[hidden]{display:none!important}.modal-card{width:min(100%,760px);max-height:min(85vh,800px);overflow:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 24px 80px #0004}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}.modal-head h2{margin:0;color:var(--navy);font-size:21px}.modal-actions{padding:14px 0}.reply-list{display:grid;gap:10px}.reply-row{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:14px}.reply-info{min-width:0}.reply-info strong{color:var(--navy)}.reply-info p{margin:6px 0 0;color:#526174;white-space:pre-wrap;overflow-wrap:anywhere}.reply-buttons{display:flex;gap:8px;flex-shrink:0}@media(max-width:520px){.reply-row{align-items:flex-start;flex-direction:column}.reply-buttons{width:100%}.reply-buttons button{flex:1}.modal-card{padding:16px}}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
-<h1>SAIJAI T-Shirt Inbox</h1><p class="muted">เข้าสู่ระบบสำหรับทีมงานร้าน</p>
+<h1>SAIJAI T-Shirt</h1>
 <label for="username">Username</label><input id="username" autocomplete="username" required maxlength="40">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
 <button style="width:100%;margin-top:20px">เข้าสู่ระบบ</button><p id="loginError" class="error" role="alert"></p>
@@ -33,9 +34,10 @@ button.secondary{background:#e2e8f0;color:#172033}button.danger{background:#b91c
 <aside class="sidebar"><div class="top"><div class="brand"><h1>SAIJAI Inbox</h1><button class="secondary" id="logout">ออกจากระบบ</button></div><p id="adminLabel" class="muted"></p><select id="status"><option value="open">แชทที่เปิดอยู่</option><option value="closed">ปิดแล้ว</option><option value="all">ทั้งหมด</option></select></div><div id="rooms" class="rooms"></div></aside>
 <section class="chat"><header class="chathead"><div><strong id="customer">เลือกห้องสนทนา</strong><div id="roomMeta" class="muted"></div></div><button id="refresh" class="secondary">รีเฟรช</button></header>
 <div id="messages" class="messages"><p class="muted">เลือกห้องทางด้านซ้ายเพื่อดูข้อความ</p></div>
-<div class="tools"><select id="quickReplies" style="max-width:260px"><option value="">เลือกข้อความตอบกลับ</option></select><button class="secondary" id="manageReplies">จัดการข้อความตอบกลับ</button></div>
+<div class="tools"><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button class="secondary" id="manageReplies">จัดการข้อความตอบกลับ</button></div>
 <form id="sendForm" class="composer"><textarea id="message" placeholder="พิมพ์ข้อความตอบลูกค้า..." maxlength="4000" required></textarea><button>ส่ง</button></form>
 </section></main>
+<div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle"><div class="modal-card"><div class="modal-head"><h2 id="replyModalTitle">จัดการข้อความตอบกลับ</h2><button type="button" class="secondary" id="closeReplyModal">ปิด</button></div><div class="modal-actions"><button type="button" id="newReply">+ เพิ่มข้อความตอบกลับ</button></div><div id="replyList" class="reply-list"></div></div></div>
 <script>
 /* ตั้ง URL Backend ที่ Render */
 const API='https://saijai-t-shirt-bot.onrender.com/api/inbox';
@@ -53,7 +55,52 @@ async function loadMessages(){if(!selected)return;const r=await api('/conversati
 $('sendForm').onsubmit=async e=>{e.preventDefault();if(!selected)return alert('กรุณาเลือกห้องสนทนา');const body=$('message').value.trim();if(!body)return;await api('/conversations/'+selected+'/messages',{method:'POST',body:JSON.stringify({body})});$('message').value='';await loadMessages();await loadRooms()};
 async function loadReplies(){const r=await api('/quick-replies');replies=r.items;$('quickReplies').innerHTML='<option value="">เลือกข้อความตอบกลับ</option>';replies.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.title;$('quickReplies').append(o)})}
 $('quickReplies').onchange=()=>{const r=replies.find(x=>x.id===$('quickReplies').value);if(r){$('message').value=r.body;$('message').focus()}};
-$('manageReplies').onclick=async()=>{const title=prompt('ชื่อข้อความตอบกลับ');if(!title)return;const body=prompt('เนื้อหาข้อความ');if(!body)return;try{await api('/quick-replies',{method:'POST',body:JSON.stringify({title,body})});await loadReplies()}catch(e){alert(e.message)}};
+
+// เปิดหน้าต่างจัดการข้อความตอบกลับ พร้อมรายการแก้ไขและลบ
+function openReplyManager(){
+  renderReplyManager();
+  $('replyModal').hidden=false;
+}
+function closeReplyManager(){ $('replyModal').hidden=true; }
+function renderReplyManager(){
+  const list=$('replyList'); list.innerHTML='';
+  if(!replies.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='ยังไม่มีข้อความตอบกลับที่บันทึกไว้';list.append(empty);return;}
+  replies.forEach(reply=>{
+    const row=document.createElement('div');row.className='reply-row';
+    const info=document.createElement('div');info.className='reply-info';
+    const title=document.createElement('strong');title.textContent=reply.title;
+    const body=document.createElement('p');body.textContent=reply.body;
+    info.append(title,body);
+    const actions=document.createElement('div');actions.className='reply-buttons';
+    const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='แก้ไข';
+    edit.onclick=()=>editReply(reply);
+    const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='ลบ';
+    del.onclick=()=>removeReply(reply);
+    actions.append(edit,del);row.append(info,actions);list.append(row);
+  });
+}
+async function createReply(){
+  const title=prompt('ชื่อข้อความตอบกลับ');if(!title||!title.trim())return;
+  const body=prompt('เนื้อหาข้อความตอบกลับ');if(!body||!body.trim())return;
+  try{await api('/quick-replies',{method:'POST',body:JSON.stringify({title:title.trim(),body:body.trim()})});await loadReplies();renderReplyManager();}
+  catch(e){alert('บันทึกไม่สำเร็จ: '+e.message);}
+}
+async function editReply(reply){
+  const title=prompt('แก้ไขชื่อข้อความตอบกลับ',reply.title);if(title===null||!title.trim())return;
+  const body=prompt('แก้ไขเนื้อหาข้อความตอบกลับ',reply.body);if(body===null||!body.trim())return;
+  try{await api('/quick-replies/'+reply.id,{method:'PATCH',body:JSON.stringify({title:title.trim(),body:body.trim()})});await loadReplies();renderReplyManager();}
+  catch(e){alert('แก้ไขไม่สำเร็จ: '+e.message);}
+}
+async function removeReply(reply){
+  if(!confirm('ยืนยันลบข้อความตอบกลับ “'+reply.title+'” หรือไม่?'))return;
+  try{await api('/quick-replies/'+reply.id,{method:'DELETE'});await loadReplies();renderReplyManager();}
+  catch(e){alert('ลบไม่สำเร็จ: '+e.message);}
+}
+$('manageReplies').onclick=openReplyManager;
+$('closeReplyModal').onclick=closeReplyManager;
+$('newReply').onclick=createReply;
+$('replyModal').addEventListener('click',e=>{if(e.target===$('replyModal'))closeReplyManager()});
+
 $('refresh').onclick=()=>Promise.all([loadRooms(),loadMessages(),loadReplies()]);$('status').onchange=loadRooms;
 (async()=>{if(token){try{await init()}catch{logout()}}})();
 </script></body></html>
