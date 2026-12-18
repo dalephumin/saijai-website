@@ -1251,4 +1251,82 @@ var qrcodegen;
   } catch { /* The chat works even when session storage is disabled. */ }
 })();
 </script>
-</html>
+<script>(()=>{
+function attach(el,m,key,staff){
+ if(!m.file)return;
+ const button=document.createElement('button');
+ button.style.cssText='display:block;background:#fff;color:#153563;border:1px solid #abc;padding:8px;max-width:100%;white-space:normal;overflow-wrap:anywhere';
+ button.textContent='📎 ดาวน์โหลด '+m.body;
+ button.onclick=async()=>{
+ button.disabled=true;
+ try{
+ const r=await fetch(staff?'/staff':'https://saijaitshirt-inbox.saijaitshirt.chatgpt.site/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,action:'file',file:m.file})});
+ if(!r.ok||!r.headers.get('content-type')?.startsWith('application/octet-stream'))throw Error();
+ const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=m.body;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch{alert('ดาวน์โหลดไม่ได้ กรุณาลองใหม่')}finally{button.disabled=false}
+ };el.append(button)
+}
+
+const host=document.createElement('div');document.body.append(host);
+const root=host.attachShadow({mode:'open'});
+root.innerHTML=`<style>
+*{box-sizing:border-box}dialog{position:fixed;inset:auto 14px 14px auto;margin:0;border:none;background:#f5f7fa;color:#0a203a;width:min(390px,calc(100vw - 28px));height:min(610px,calc(100dvh - 28px));max-height:none;max-width:none;border-radius:21px;box-shadow:0 16px 70px #00173040;overflow:hidden;padding:0;font:15px/1.55 system-ui,sans-serif}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#04193333}
+header,form,footer,nav{display:flex;gap:8px;align-items:center}header{padding:16px;background:linear-gradient(115deg,#c30916,#ed2024);color:white}b,small{display:block}header div{flex:1}header b{font-size:17px}header small{font-size:12px}button,input,a{font:inherit;cursor:pointer;border:none;border-radius:30px;padding:8px 12px;background:white;color:#081d35}header button{background:#ffffff24;color:white;font-size:21px;width:38px;height:38px;padding:0}main{flex:1;overflow:auto;padding:15px}section{text-align:center;padding:26px 0 12px}section b{font-size:19px;margin:12px auto 4px}nav{flex-wrap:wrap;justify-content:center;margin:12px 0}nav button{color:#b00918;border:1px solid #f2b5b9;font-size:14px}article{width:fit-content;max-width:91%;margin:10px 0;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px 16px 16px 3px;background:white}article small{opacity:.78;font-size:12px}.mine{background:#081d35;color:white;margin-left:auto;border-radius:16px 16px 3px 16px}form,footer{background:white;padding:12px 14px}input{flex:1;min-width:0;cursor:text;border:1px solid #dbe3ec;font-size:16px}form button{color:white;background:#d70f1b;font-weight:bold}footer{padding-top:0;font-size:12px;color:#526379;justify-content:space-between}a{color:#006a37;background:#dff9ed;font-weight:bold;text-decoration:none;white-space:nowrap}#warn{color:#ad0f17;text-align:center;font-size:13px;padding:0 8px}button:disabled{opacity:.5}
+</style><dialog aria-label="แชทกับ SAIJAI T-Shirt"><header><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="white"/><path fill="#eb0000" d="M6 20l10-10h5v24h-7V21l-4 4z"/><path fill="#081d35" d="M38 20L28 10h-5v24h7V21l4 4z"/></svg><div><b>SAIJAI T-Shirt</b><small id=status>กำลังเชื่อมต่อ…</small></div><button id=copy aria-label="คัดลอกบทสนทนา">⧉</button><button id=close aria-label="ปิดแชท">×</button></header>
+<main><section><span style="font-size:44px">👋</span><b>สวัสดีค่ะ อยากทำเสื้อแบบไหนคะ?</b>พิมพ์คำถามหรือเลือกหัวข้อด้านล่าง</section>
+<nav><button>สั่งขั้นต่ำกี่ตัว</button><button>ราคาและไซซ์</button><button>DTG กับ DTF ต่างกันยังไง</button><button>ใช้เวลากี่วัน</button></nav><div role=log></div></main>
+<div id=warn role=status></div><input hidden type=file id=pick accept="image/jpeg,image/png,image/webp,application/pdf"><form><button id=plus type=button aria-label="แนบรูปภาพหรือไฟล์ PDF" style="font-size:22px;padding:3px 12px">+</button><input aria-label="พิมพ์คำถาม" autocomplete=off required maxlength=800 placeholder="ข้อความ หรือ + แนบไฟล์" /><button>ส่ง</button></form><footer><span>รูปหรือ PDF ไม่เกิน 1 MB · ดูได้ 7 วัน<br>กรุณาอย่าส่งรหัสหรือข้อมูลส่วนตัว</span><a target="_blank" rel=noopener href="https://line.me/R/oaMessage/%40saijaitshirt">ส่งรูปทาง LINE ↗</a></footer></dialog>`;
+const $=s=>root.querySelector(s),d=$('dialog'),log=$('[role=log]'),main=$('main'),input=$('form input'),warn=$('#warn'),status=$('#status'),btn=document.createElement('button');
+btn.textContent='แชทกับร้าน';btn.setAttribute('aria-haspopup','dialog');
+btn.style.cssText='border:2px solid white;border-radius:40px;padding:11px 17px;background:#dd101c;color:white;font:600 16px system-ui;cursor:pointer;box-shadow:0 5px 18px #061b3333';
+const dock=document.querySelector('.line-dock');
+if(dock){dock.prepend(btn);dock.querySelector('.line-tip')?.style.setProperty('display','none','important')}else{document.body.append(btn);btn.style.position='fixed';btn.style.bottom='24px';btn.style.right='24px'}
+const hex=()=>crypto.randomUUID().replaceAll('-','');
+let key=hex()+hex(),last=0,pending,busy=false,seq=0,until=0;
+try{key=sessionStorage.getItem('sj-room')||key;sessionStorage.setItem('sj-room',key)}catch{}
+btn.onclick=()=>{d.showModal();btn.textContent='แชทกับร้าน';sync()};
+$('#close').onclick=()=>d.close();
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerText);$('#copy').textContent='✓';setTimeout(()=>$('#copy').textContent='⧉',1600)}catch{warn.textContent='เลือกข้อความเพื่อคัดลอกได้เลยค่ะ'}};
+
+ let upload='';
+ $('#plus').onclick=()=>$('#pick').click();
+ $('#pick').onchange=()=>{
+ const f=$('#pick').files[0];$('#pick').value='';if(!f||busy)return;
+ if(f.size>1048576||!f.size){warn.textContent='เลือก JPG, PNG, WebP หรือ PDF ไม่เกิน 1 MB';return}
+ const rd=new FileReader();rd.onload=()=>{upload=rd.result.split(',')[1];pending=null;warn.textContent='แนบ '+f.name+' · แตะที่นี่เพื่อยกเลิก';warn.onclick=()=>{upload='';pending=null;warn.textContent=''}};rd.readAsDataURL(f)
+ };
+ input.required=false;
+ async function sync(message){
+ if(busy)return;
+ const ticket=++seq;
+ if(message){busy=true;$('form button').disabled=true;warn.textContent='';if(pending?.message!==message)pending={message,ref:hex(),upload}}
+ try{
+ const r=await fetch('https://saijaitshirt-inbox.saijaitshirt.chatgpt.site/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(message?{key,action:'send',...pending}:{key,action:'read'}),signal:AbortSignal.timeout(10000)});
+ if(!r.ok)throw Error(r.status);
+ const {online,msgs}=await r.json();if(ticket!==seq)return;
+ status.textContent=online?'🟢 ร้านพร้อมตอบสด':'ตัวช่วยอัตโนมัติ · ฝากข้อความได้';
+ if(message){if(input.value===message)input.value='';pending=null;upload="";until=Date.now()+1800000}
+ const next=msgs.at(-1)?.id||0;
+ if(last===next){if(next&&d.open&&main.scrollTop===0&&main.scrollHeight>main.clientHeight&&main.dataset.reopen){main.scrollTop=main.scrollHeight;delete main.dataset.reopen}return;}
+ if(!d.open)main.dataset.reopen='yes';
+ const bottom=main.scrollHeight-main.scrollTop-main.clientHeight<65;
+ log.replaceChildren();$('section').hidden=!!next;
+ for(const m of msgs){
+ const el=document.createElement('article'),label=document.createElement('small');
+ label.textContent=(m.role==='ลูกค้า'?'คุณ':m.role)+' · '+new Date(m.stamp).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+ el.append(label,m.body);if(m.role==='ลูกค้า')el.className='mine';attach(el,m,key,false);log.append(el)
+ }
+ if(!d.open&&msgs.at(-1)?.role==='ร้าน')btn.textContent='● ข้อความใหม่';
+ if(bottom||message||!last)main.scrollTop=main.scrollHeight;
+ last=next
+ }catch(e){if(ticket!==seq)return;status.textContent='เชื่อมต่อไม่ได้ · ติดต่อผ่าน LINE';if(message)warn.textContent=e.message==="413"?"ครบ 12 ไฟล์ต่อห้องแล้ว กรุณาส่งผ่าน LINE":e.message==="415"?"รองรับ JPG PNG WebP และ PDF เท่านั้น":e.message==='429'?'ส่งถี่เกินไป กรุณารอ 1 นาที':'ยังยืนยันการส่งไม่ได้ ลองอีกครั้งหรือทัก LINE'}
+ finally{if(message){busy=false;$('form button').disabled=false}}
+}
+$('form').onsubmit=e=>{e.preventDefault();if(input.value.trim()||upload)sync(upload?'ไฟล์แนบ':input.value)};
+root.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(!busy){if(input.value||upload)return input.focus();input.value=b.textContent;sync(input.value)}});
+async function poll(){if(!document.hidden&&(d.open||Date.now()<until))await sync();setTimeout(poll,3200)}
+setTimeout(poll,3200);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d.open)sync()});
+if(!dock)btn.click()
+})();
+</script></html>
