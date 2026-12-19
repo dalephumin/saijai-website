@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAIJAI T-Shirt | Admin Inbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap">
 <style>
 :root{font-family:Inter,"Noto Sans Thai",system-ui,sans-serif;color:#10243b;background:#eef3f7;--navy:#0b2239;--red:#e31827;--red-dark:#c81020;--pale:#f5f7fa;--line:#dce3ea}
 *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}
@@ -100,26 +103,40 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 .card h1{margin:calc(-1 * var(--card-pad-y)) calc(-1 * var(--card-pad-x)) 22px;padding:24px 16px;background:var(--navy);color:#fff;font-size:clamp(22px,6vw,28px);line-height:1.35}
 .app-header{flex-wrap:nowrap;position:relative;z-index:5}
 .app-header>div{min-width:0;overflow-wrap:anywhere}
+.app-header h1{font-family:"Kanit","Noto Sans Thai",system-ui,sans-serif;font-weight:600}
 .header-menu{position:relative;flex:none}
-.menu-toggle{list-style:none;display:grid;place-items:center;width:46px;height:46px;background:#ffffff17;border-radius:12px;cursor:pointer;box-sizing:border-box;color:#fff}
-.menu-toggle::-webkit-details-marker{display:none}
-.menu-toggle::marker{content:""}
-.menu-toggle:hover,.header-menu[open] .menu-toggle{background:#ffffff2b}
+.menu-toggle{display:grid;place-items:center;width:46px;height:46px;padding:0;background:#ffffff17;border:1px solid #ffffff16;border-radius:13px;color:#fff;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.menu-toggle:hover,.menu-toggle[aria-expanded="true"]{background:#ffffff2b}
 .menu-toggle:focus-visible,.menu-panel button:focus-visible{outline:3px solid #e31827;outline-offset:3px}
-.hamburger{width:23px;display:grid;gap:5px}
-.hamburger>span{height:2px;border-radius:2px;background:currentColor;width:100%;display:block;transition:transform .18s,opacity .18s}
-.header-menu[open] .hamburger>span:first-child{transform:translateY(7px) rotate(45deg)}
-.header-menu[open] .hamburger>span:nth-child(2){opacity:0}
-.header-menu[open] .hamburger>span:last-child{transform:translateY(-7px) rotate(-45deg)}
-.menu-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(244px,calc(100vw - 32px));display:grid;gap:6px;padding:8px;background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 32px #0a203629;z-index:10}
-.header-menu:not([open]) .menu-panel{display:none}
-.menu-panel button{width:100%;min-height:44px;text-align:left;padding:12px 14px;font-size:14px;border-radius:9px;background:#fff;color:var(--navy)}
-.header-actions.menu-panel button.secondary{background:#fff;color:var(--navy)}
-.header-actions.menu-panel button:hover,.header-actions.menu-panel button.secondary:hover{background:#eef3f7}
-.header-actions.menu-panel button[aria-pressed="true"]{background:#e5f4ec;color:#12683c}
-.header-actions.menu-panel #logout{border-top:1px solid var(--line);color:var(--red-dark)}
-@media(max-width:720px){.card{--card-pad-x:24px;--card-pad-y:28px}.app-header{padding:15px 16px}.menu-toggle{width:44px;height:44px}.menu-panel button{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.hamburger>span{transition:none}}
+.hamburger{width:23px;display:grid;gap:5px;pointer-events:none}
+.hamburger>span{height:2px;border-radius:2px;background:currentColor;width:100%;display:block;transition:transform .16s,opacity .16s}
+.menu-toggle[aria-expanded="true"] .hamburger>span:first-child{transform:translateY(7px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] .hamburger>span:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded="true"] .hamburger>span:last-child{transform:translateY(-7px) rotate(-45deg)}
+/* Use an ordinary button and the HTML hidden attribute, not a native details
+   disclosure. No animated closing, no stale absolutely positioned box. */
+.menu-panel{position:absolute;right:0;top:calc(100% + 12px);width:min(292px,calc(100vw - 32px));display:grid;gap:7px;padding:9px;background:#fff;color:var(--navy);border:1px solid #dce3ea;border-radius:17px;box-shadow:0 14px 36px #0a20362b,0 3px 10px #0a20360d;z-index:31;isolation:isolate;font-family:"Kanit","Noto Sans Thai","Tahoma",system-ui,sans-serif}
+#headerActions[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.menu-panel:not([hidden]){animation:inboxMenuIn .15s ease-out}
+@keyframes inboxMenuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.header-actions.menu-panel .menu-choice{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;text-align:left;padding:9px 11px;background:#f4f7fa;color:var(--navy);border:1px solid #e5ebf0;border-radius:12px;font-size:16px;font-weight:500;line-height:1.35;box-shadow:0 1px 2px #0a203607;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.header-actions.menu-panel .menu-choice:hover{background:#eaf0f6;border-color:#d5e0eb}
+.header-actions.menu-panel .menu-choice:active{background:#dce5ee;transform:translateY(1px);box-shadow:none}
+.menu-choice .menu-label{flex:1;min-width:0;text-align:left}
+.menu-choice .menu-icon{width:35px;height:35px;flex:0 0 35px;border-radius:10px;background:#e2eaf3;color:var(--navy);display:grid;place-items:center;position:relative;box-sizing:border-box;font:600 22px/1 system-ui,sans-serif;pointer-events:none}
+.menu-choice .menu-arrow{height:8px;width:8px;border-right:2px solid #8a9aad;border-top:2px solid #8a9aad;transform:rotate(45deg);margin-right:4px;flex:none;pointer-events:none}
+.menu-icon.reply-icon::before{content:"";width:17px;height:12px;border:1.7px solid currentColor;border-radius:5px;box-sizing:border-box;transform:translateY(-1px)}
+.menu-icon.reply-icon::after{content:"";position:absolute;bottom:9px;left:10px;width:5px;height:5px;border-left:1.7px solid currentColor;border-bottom:1.7px solid currentColor;background:#e2eaf3;transform:rotate(-25deg)}
+.menu-icon.live-icon::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #ffffffaa}
+.header-actions.menu-panel #presence .menu-icon{background:#fce5e7;color:#cf1427}
+.header-actions.menu-panel #presence[aria-pressed="true"]{background:#e8f6ee;border-color:#d1e9da;color:#12683c}
+.header-actions.menu-panel #presence[aria-pressed="true"] .menu-icon{background:#cfeedd;color:#15834e}
+.header-actions.menu-panel #logout{margin-top:3px;background:#fff1f2;border-color:#f7dce0;color:#c81126}
+.header-actions.menu-panel #logout .menu-icon{background:#fbdfe3;color:#c81126}
+.header-actions.menu-panel #logout:hover{background:#fce2e5;border-color:#f6cbd1}
+.header-actions.menu-panel #logout .menu-arrow{border-color:#c81126}
+@media(max-width:720px){.card{--card-pad-x:24px;--card-pad-y:28px}.app-header{padding:15px 16px}.menu-toggle{width:44px;height:44px}.header-actions.menu-panel .menu-choice{font-size:15px;min-height:52px}}
+@media(prefers-reduced-motion:reduce){.hamburger>span,.menu-panel,.menu-choice{transition:none!important;animation:none!important}}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -129,7 +146,13 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 <button style="width:100%;margin-top:20px">เข้าสู่ระบบ</button><p id="loginError" class="error" role="alert"></p>
 </form></section>
 <main id="inbox" class="app" hidden>
-<header class="app-header"><div><h1>SAIJAI T-Shirt</h1><p id="adminLabel" class="muted"></p></div><details class="header-menu" id="headerMenu"><summary class="menu-toggle" id="menuToggle" aria-label="เมนูหลังบ้าน"><span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span></summary><nav class="header-actions menu-panel" aria-label="การจัดการ Inbox"><button type="button" class="secondary" id="allReplies">ข้อความตอบกลับ</button><button type="button" id="presence" aria-pressed="false">เปิดรับแชทสด</button><button type="button" class="secondary" id="refresh">รีเฟรช</button><button type="button" id="logout">ออกจากระบบ</button></nav></details></header>
+<header class="app-header"><div><h1>SAIJAI T-Shirt</h1><p id="adminLabel" class="muted"></p></div><div class="header-menu" id="headerMenu"><button type="button" class="menu-toggle" id="menuToggle" aria-label="เปิดเมนูหลังบ้าน" aria-expanded="false" aria-controls="headerActions"><span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span></button>
+<nav id="headerActions" class="header-actions menu-panel" aria-label="การจัดการ Inbox" hidden>
+<button type="button" class="menu-choice" id="allReplies"><span class="menu-icon reply-icon" aria-hidden="true"></span><span class="menu-label">ข้อความตอบกลับ</span><span class="menu-arrow" aria-hidden="true"></span></button>
+<button type="button" class="menu-choice" id="presence" aria-pressed="false"><span class="menu-icon live-icon" aria-hidden="true"></span><span class="menu-label" id="presenceLabel">เปิดรับแชทสด</span><span class="menu-arrow" aria-hidden="true"></span></button>
+<button type="button" class="menu-choice" id="refresh"><span class="menu-icon" aria-hidden="true">↻</span><span class="menu-label">รีเฟรช</span><span class="menu-arrow" aria-hidden="true"></span></button>
+<button type="button" class="menu-choice" id="logout"><span class="menu-icon" aria-hidden="true">⇥</span><span class="menu-label">ออกจากระบบ</span><span class="menu-arrow" aria-hidden="true"></span></button>
+</nav></div></header>
 <div class="inbox-grid"><aside class="sidebar"><div class="room-heading"><h2>กล่องข้อความ</h2><p class="muted">รายการห้องสนทนาล่าสุด</p><select id="status" aria-label="กรองสถานะห้อง"><option value="open">แชทที่เปิดอยู่</option><option value="closed">ปิดแล้ว</option><option value="all">ทั้งหมด</option></select></div><div id="rooms" class="rooms"></div></aside>
 <section class="chat"><header class="chathead"><div><strong id="customer">ห้องสนทนา</strong><div id="roomMeta" class="muted"></div></div></header>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
@@ -151,10 +174,10 @@ async function api(path,options={}){
 }
 function clearFile(){selectedFile=null;$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
 function showApp(){ $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
-function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presence').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
+function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presenceLabel').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
 function logout(){closeHeaderMenu();sessionStorage.removeItem('sj_inbox_token');token='';me=null;selected=null;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;try{const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});token=r.token;sessionStorage.setItem('sj_inbox_token',token);$('password').value='';await init()}catch(err){$('loginError').textContent=err.message}finally{button.disabled=false}};
-$('logout').onclick=async()=>{try{await api('/logout',{method:'POST',body:'{}'})}catch{}logout()};
+$('logout').onclick=async()=>{closeHeaderMenu();try{await api('/logout',{method:'POST',body:'{}'})}catch{}logout()};
 async function init(){me=await api('/me');presenceUI();showApp();await Promise.all([loadRooms(),loadReplies()])}
 async function loadRooms(){
  const ticket=++roomRequest;const r=await api('/conversations?status='+$('status').value);if(!token||ticket!==roomRequest)return;
@@ -211,21 +234,37 @@ function openEditor(reply=null){editing=reply?.id||null;$('replyTitle').value=re
 $('replyEditor').onsubmit=async e=>{e.preventDefault();const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body)return;$('saveReply').disabled=true;
  try{await api('/quick-replies'+(editing?'/'+editing:''),{method:editing?'PATCH':'POST',body:JSON.stringify({title,body,category:replies.find(x=>x.id===editing)?.category||"ทั่วไป"})});$('replyEditor').hidden=true;await loadReplies()}catch(e){$('replyError').textContent=e.message}finally{$('saveReply').disabled=false}};
 async function removeReply(reply){if(!confirm('ยืนยันลบข้อความตอบกลับ “'+reply.title+'” หรือไม่?'))return;try{await api('/quick-replies/'+reply.id,{method:'DELETE'});if(editing===reply.id)$('replyEditor').hidden=true;await loadReplies()}catch(e){alert(e.message)}}
-// Native disclosure works without custom keyboard navigation on mobile and desktop.
-function closeHeaderMenu(restoreFocus=false){
- const menu=$('headerMenu');if(!menu.open)return;menu.open=false;if(restoreFocus)$('menuToggle').focus();
+// Explicit open/close state works on iOS Safari as well as desktop.
+function setHeaderMenu(open, restoreFocus=false){
+ const panel=$('headerActions'),toggle=$('menuToggle');
+ panel.hidden=!open;
+ toggle.setAttribute('aria-expanded',String(open));
+ toggle.setAttribute('aria-label',open?'ปิดเมนูหลังบ้าน':'เปิดเมนูหลังบ้าน');
+ if(!open&&restoreFocus)toggle.focus({preventScroll:true});
 }
-document.addEventListener('click',e=>{if(!$('headerMenu').contains(e.target))closeHeaderMenu()});
-$('headerMenu').querySelector('.menu-panel').addEventListener('click',e=>{if(e.target.closest('button'))closeHeaderMenu(true)},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('headerMenu').open){e.preventDefault();closeHeaderMenu(true)}});
-$('allReplies').onclick=$('manageReplies').onclick=openReplyManager;$('closeReplyModal').onclick=closeReplyManager;$('newReply').onclick=()=>openEditor();$('cancelReply').onclick=()=>{$('replyEditor').hidden=true};$('replySearch').oninput=renderReplyManager;
+function closeHeaderMenu(restoreFocus=false){
+ if(!$('headerActions').hidden)setHeaderMenu(false,restoreFocus);
+}
+$('menuToggle').onclick=()=>setHeaderMenu($('headerActions').hidden);
+function dismissOnOutside(e){
+ if(!$('headerActions').hidden&&!$('headerMenu').contains(e.target))closeHeaderMenu();
+}
+document.addEventListener('pointerdown',dismissOnOutside);
+document.addEventListener('click',dismissOnOutside);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('headerActions').hidden){e.preventDefault();closeHeaderMenu(true)}
+});
+window.addEventListener('pagehide',()=>closeHeaderMenu());
+window.addEventListener('pageshow',()=>setHeaderMenu(false));
+// Close inside each actual action, so a hidden ancestor never cancels the click.
+$('allReplies').onclick=()=>{closeHeaderMenu();openReplyManager()};$('manageReplies').onclick=openReplyManager;$('closeReplyModal').onclick=closeReplyManager;$('newReply').onclick=()=>openEditor();$('cancelReply').onclick=()=>{$('replyEditor').hidden=true};$('replySearch').oninput=renderReplyManager;
 $('replyModal').onclick=e=>{if(e.target===$('replyModal'))closeReplyManager()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('replyModal').hidden)closeReplyManager()});
 async function heartbeat(desired){if(!token||heartbeatBusy)return;heartbeatBusy=true;try{await api('/presence',{method:'POST',body:JSON.stringify({active:desired})});active=desired;presenceUI()}catch(e){active=false;presenceUI();if(desired)alert('ไม่สามารถเปิดรับแชทสดได้: '+e.message)}finally{heartbeatBusy=false}}
-$('presence').onclick=()=>heartbeat(!active);
+$('presence').onclick=()=>{closeHeaderMenu(true);return heartbeat(!active)};
 setInterval(()=>{if(active&&!document.hidden)heartbeat(true)},15000);
 async function refresh(){if(!token||polling||document.hidden)return;polling=true;try{await loadRooms();if(selected&&!sending)await loadMessages()}catch(e){if(token)showError(e)}finally{polling=false}}
-$('refresh').onclick=()=>Promise.all([refresh(),loadReplies()]).catch(showError);$('status').onchange=()=>loadRooms().catch(showError);setInterval(refresh,5000);
+$('refresh').onclick=()=>{closeHeaderMenu(true);return Promise.all([refresh(),loadReplies()]).catch(showError)};$('status').onchange=()=>loadRooms().catch(showError);setInterval(refresh,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token){refresh();if(active)heartbeat(true)}});
 (async()=>{if(token){try{await init()}catch{logout()}}})();
 </script></body></html>
