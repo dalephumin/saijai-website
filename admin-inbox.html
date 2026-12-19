@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=sj261219">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=sj261219">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sj261219">
-<link rel="manifest" href="/site.webmanifest?v=sj261219">
+<link rel="manifest" href="/admin-inbox.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap">
@@ -394,4 +394,4 @@ async function refresh(){if(!token||polling||document.hidden)return;polling=true
 $('refresh').onclick=()=>{closeHeaderMenu(true);return Promise.all([refresh(),loadReplies()]).catch(showError)};$('status').onchange=()=>loadRooms().catch(showError);setInterval(refresh,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token){refresh();if(active)heartbeat(true)}});
 (async()=>{if(token){try{await init()}catch{logout()}}})();
-</script></body></html>
+</script><script src="/admin-push.js"></script></body></html>
