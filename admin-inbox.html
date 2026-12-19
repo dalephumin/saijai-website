@@ -218,10 +218,25 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 }
 @keyframes oaSlide{from{transform:translateX(25px);opacity:.5}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.app.room-open .chat{animation:none}}
+</style><style id="oa-composer-v2">
+.card h1{font-family:Kanit,system-ui,sans-serif;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 16px}
+.card h1 img{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#fff}
+.card{font-family:Kanit,system-ui,sans-serif}.card label{font-weight:500}.card button{font-weight:500}
+.composer{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:end;padding:10px 14px max(12px,env(safe-area-inset-bottom));border-top:1px solid #e4e8ec}
+.composer textarea{grid-column:2;grid-row:1;min-height:44px;height:44px;max-height:120px;resize:none;border:0;background:#f0f2f5;border-radius:12px;padding:10px 12px;line-height:24px;font-size:16px}
+.composer #attachFile,.composer #sendButton{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:0;background:transparent;border:0;box-shadow:none}
+.composer #attachFile{grid-column:1;grid-row:1;color:var(--navy)}
+.composer #sendButton{grid-column:3;grid-row:1;color:var(--red)}
+.composer #attachFile:hover,.composer #sendButton:hover{background:#f0f2f5}
+.composer #attachNote,.composer #sendError,.composer #removeFile{grid-column:1/-1;margin:0}
+.composer button:disabled{opacity:.45;cursor:wait}
+.tools{padding:6px 14px;gap:6px}.tools select,.tools button{font-size:12px;padding:7px 10px}
+.bubble.assistant{margin-left:auto;background:#e8eef5;color:var(--navy);border:0}
+@media(max-width:720px){.app-header h1{font-size:19px}.room-heading h2{display:none}.room-heading{padding:10px 14px}.room-heading select{margin:0}.room{min-height:84px}.composer{flex:none}}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
-<h1>SAIJAI T-Shirt</h1>
+<h1><img src="/apple-touch-icon.png?v=sj261219" alt="โลโก้ SAIJAI T-Shirt">SAIJAI T-Shirt</h1>
 <label for="username">Username</label><input id="username" autocomplete="username" required maxlength="40">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
 <button style="width:100%;margin-top:20px">เข้าสู่ระบบ</button><p id="loginError" class="error" role="alert"></p>
@@ -238,7 +253,7 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 <section class="chat"><header class="chathead"><div><strong id="customer">ห้องสนทนา</strong><div id="roomMeta" class="muted"></div></div><button type="button" id="exitRoom" aria-label="ออกจากห้องแชท" title="ออกจากห้องแชท (Esc)" aria-keyshortcuts="Escape" hidden>‹</button></header>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
 <div class="tools" id="replyTools" hidden><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button type="button" class="secondary" id="manageReplies">+ สร้าง / จัดการ</button></div>
-<form id="sendForm" class="composer" hidden><textarea id="message" placeholder="Enter: ส่ง · Shift + Enter: ขึ้นบรรทัดใหม่" maxlength="4000"></textarea><div id="attachNote" class="attach-note"></div><div class="compose-actions"><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden><button type="button" id="attachFile" class="secondary">📎 แนบไฟล์</button><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><button type="submit" class="send" id="sendButton">ส่ง</button></div><p id="sendError" class="error" role="alert"></p></form>
+<form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความ" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form>
 </section></div></main>
 <div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle"><div class="modal-card"><div class="modal-head"><h2 id="replyModalTitle">จัดการข้อความตอบกลับ</h2><button type="button" class="secondary" id="closeReplyModal">ปิด</button></div><div class="modal-actions"><input id="replySearch" placeholder="ค้นหาข้อความตอบกลับ" aria-label="ค้นหาข้อความตอบกลับ"><button type="button" id="newReply">+ สร้างข้อความตอบกลับ</button></div><form id="replyEditor" class="reply-editor" hidden><label for="replyTitle">ชื่อข้อความ</label><input id="replyTitle" required maxlength="100"><label for="replyBody">ข้อความตอบกลับ</label><textarea id="replyBody" required maxlength="2000"></textarea><div class="reply-editor-actions"><button type="submit" id="saveReply">บันทึก</button><button type="button" class="secondary" id="cancelReply">ยกเลิก</button></div><p id="replyError" class="error" role="alert"></p></form><div id="replyList" class="reply-list"></div></div></div>
 <script>
@@ -256,7 +271,7 @@ async function api(path,options={}){
 function clearFile(){selectedFile=null;$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
 function showApp(){ $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
 function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presenceLabel').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
-function logout(){closeHeaderMenu();sessionStorage.removeItem('sj_inbox_token');token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+function logout(){closeHeaderMenu();sessionStorage.removeItem('sj_inbox_token');token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;try{const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});token=r.token;sessionStorage.setItem('sj_inbox_token',token);$('password').value='';await init()}catch(err){$('loginError').textContent=err.message}finally{button.disabled=false}};
 $('logout').onclick=async()=>{closeHeaderMenu();try{await api('/logout',{method:'POST',body:'{}'})}catch{}logout()};
 async function init(){me=await api('/me');presenceUI();showApp();await Promise.all([loadRooms(),loadReplies()])}
@@ -278,7 +293,7 @@ function exitRoom(){
  $('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';
  const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';
  $('messages').replaceChildren(empty);
- $('message').value='';clearFile();$('sendError').textContent='';
+ $('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';
  $('exitRoom').hidden=$('replyTools').hidden=$('sendForm').hidden=true;
  (room||$('status')).focus();
  $('rooms').closest('aside').scrollIntoView({block:'nearest'});
@@ -288,7 +303,7 @@ let swipe=null;
 document.querySelector('.chat').addEventListener('touchstart',e=>{const t=e.touches[0];swipe=selected&&t.clientX<32&&!e.target.closest('input,textarea,button,select')?{x:t.clientX,y:t.clientY}:null},{passive:true});
 document.querySelector('.chat').addEventListener('touchend',e=>{if(!swipe)return;const t=e.changedTouches[0];if(t.clientX-swipe.x>75&&Math.abs(t.clientY-swipe.y)<65)exitRoom();swipe=null},{passive:true});
 document.querySelector('.chat').addEventListener('touchcancel',()=>swipe=null,{passive:true});
-async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim()||selectedFile)&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=c.status!=='open';$('sendForm').hidden=c.status!=='open';$('customer').textContent=c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
+async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim()||selectedFile)&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=c.status!=='open';$('sendForm').hidden=c.status!=='open';$('customer').textContent=c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
 async function fileDownload(cid,m,button){
  button.disabled=true;try{
  const r=await fetch(API+'/conversations/'+cid+'/files/'+m.file,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
@@ -301,7 +316,7 @@ async function loadMessages(){
  if(!selected)return;const cid=selected,ticket=++messageRequest;const r=await api('/conversations/'+cid+'/messages');if(cid!==selected||!token||ticket!==messageRequest)return;
  const sig=JSON.stringify(r.items.map(m=>[m.id,m.file,m.delivery_status,m.body]));if(sig===messageSig)return;
  const box=$('messages'),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80||!messageSig;messageSig=sig;box.replaceChildren();
- r.items.forEach(m=>{const b=document.createElement('div');b.className='bubble'+(m.sender_type==='admin'?' admin':'');const label=document.createElement('small');label.className='msg-label';label.textContent=({admin:'ร้าน',customer:$('customer').textContent,assistant:'ตัวช่วยอัตโนมัติ',bot:'ตัวช่วยอัตโนมัติ'})[m.sender_type]||m.sender_type;const time=new Date(m.created_at);if(!isNaN(time))label.textContent+=' · '+time.toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'});if(m.sender_type==='admin')label.textContent+=m.delivery_status==='delivered'?' · ลูกค้าได้รับแล้ว':m.delivery_status==='queued'?' · รอส่งถึงลูกค้า':'';
+ r.items.forEach(m=>{const b=document.createElement('div');b.className='bubble'+(m.sender_type==='admin'?' admin':['assistant','bot'].includes(m.sender_type)?' assistant':'');const label=document.createElement('small');label.className='msg-label';label.textContent=({admin:'ร้าน',customer:$('customer').textContent,assistant:'ตัวช่วยอัตโนมัติ',bot:'ตัวช่วยอัตโนมัติ'})[m.sender_type]||m.sender_type;const time=new Date(m.created_at);if(!isNaN(time))label.textContent+=' · '+time.toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'});if(m.sender_type==='admin')label.textContent+=m.delivery_status==='delivered'?' · ลูกค้าได้รับแล้ว':m.delivery_status==='queued'?' · รอส่งถึงลูกค้า':'';
  b.append(label,document.createTextNode(m.body||'['+m.message_type+']'));
  if(m.file){const btn=document.createElement('button');btn.type='button';btn.className='secondary file-link';btn.textContent='📎 ดาวน์โหลด '+(m.filename||m.body);btn.onclick=()=>fileDownload(cid,m,btn);b.append(btn)}else if(['file','image'].includes(m.message_type)){const note=document.createElement('small');note.className='msg-label';note.textContent='ไฟล์ไม่มีให้ดาวน์โหลดหรือหมดอายุแล้ว';b.append(note)}box.append(b)});
  if(wasBottom)box.scrollTop=box.scrollHeight
@@ -309,14 +324,14 @@ async function loadMessages(){
 $('attachFile').onclick=()=>$('fileInput').click();
 $('fileInput').onchange=()=>{const f=$('fileInput').files[0];if(!f)return;if(!f.size||f.size>1048576||!/\.(jpe?g|png|webp|pdf)$/i.test(f.name)){clearFile();$('sendError').textContent='รองรับ JPG, PNG, WebP หรือ PDF ไม่เกิน 1 MB';return}selectedFile=f;pendingRef=null;$('attachNote').textContent='แนบไฟล์: '+f.name+' · ดูได้ 7 วัน';$('removeFile').hidden=false;$('sendError').textContent=''};
 $('removeFile').onclick=clearFile;
-$('message').oninput=()=>{pendingRef=null};
+$('message').oninput=()=>{pendingRef=null;const el=$('message');el.style.height='44px';el.style.height=Math.min(120,Math.max(44,el.scrollHeight))+'px'};
 $('message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sendForm').requestSubmit()}};
 function readFile(f){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('อ่านไฟล์ไม่สำเร็จ'));reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(f)})}
 $('sendForm').onsubmit=async e=>{
  e.preventDefault();if(!selected||sending)return;
  const body=$('message').value.trim(),f=selectedFile,cid=selected;if(!body&&!f)return;
  $('exitRoom').disabled=true; sending=true;$('sendButton').disabled=true;$('attachFile').disabled=true;$('removeFile').disabled=true;$('message').disabled=true;$('quickReplies').disabled=true;$('sendError').textContent='';
- try{const upload=f?await readFile(f):undefined;pendingRef=pendingRef||crypto.randomUUID().replaceAll('-','');await api('/conversations/'+cid+'/messages',{method:'POST',body:JSON.stringify({body,upload,filename:f?.name,ref:pendingRef})});$('message').value='';clearFile();await loadMessages();await loadRooms();$('messages').scrollTop=$('messages').scrollHeight}
+ try{const upload=f?await readFile(f):undefined;pendingRef=pendingRef||crypto.randomUUID().replaceAll('-','');await api('/conversations/'+cid+'/messages',{method:'POST',body:JSON.stringify({body,upload,filename:f?.name,ref:pendingRef})});$('message').value='';$('message').style.height='44px';clearFile();await loadMessages();await loadRooms();$('messages').scrollTop=$('messages').scrollHeight}
  catch(err){showError(err)}finally{sending=false;$('exitRoom').disabled=false;$('sendButton').disabled=false;$('attachFile').disabled=false;$('removeFile').disabled=false;$('message').disabled=false;$('quickReplies').disabled=false}
 };
 async function loadReplies(){const r=await api('/quick-replies');replies=r.items;$('quickReplies').replaceChildren(new Option('เลือกข้อความตอบกลับ',''));replies.forEach(x=>$('quickReplies').append(new Option(x.title,x.id)));if(!$('replyModal').hidden)renderReplyManager()}
