@@ -1280,7 +1280,7 @@ function attach(el,m,key,staff){
  button.onclick=async()=>{
  button.disabled=true;
  try{
- const r=await fetch(staff?'/staff':'https://saijai-t-shirt-bot.onrender.com/api/inbox/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(staff?{key,action:'file',file:m.file}:{session:key,action:'file',file:m.file})});
+ const r=await fetch(staff?'/staff':'https://saijai-t-shirt-bot-sg.onrender.com/api/inbox/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(staff?{key,action:'file',file:m.file}:{session:key,action:'file',file:m.file})});
  if(!r.ok||!r.headers.get('content-type')?.startsWith('application/octet-stream'))throw Error();
  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=m.filename||m.body;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch{alert('ดาวน์โหลดไม่ได้ กรุณาลองใหม่')}finally{button.disabled=false}
@@ -1350,7 +1350,7 @@ const groups = [
  ['dtf','DTF'],['bootleg','Bootleg / Vintage / เสื้อวง'],['fan','เสื้อหน้าแฟน'],
  ['pet','เสื้อสัตว์เลี้ยง'],['kids','เสื้อเด็ก'],['reviews','รีวิวลูกค้า'],['fit','ภาพใส่จริงตามไซซ์']
 ];
-const assetBase='https://saijai-t-shirt-bot.onrender.com/static/images/samples/';
+const assetBase='https://saijai-t-shirt-bot-sg.onrender.com/static/images/samples/';
 const samplePanel=$('#sample-panel'),sampleGrid=$('#sample-grid'),sampleNote=$('#sample-note'),sampleMore=$('#sample-more');
 let galleryKey='',galleryFiles=[],visibleCount=0,lastSampleMessage=null,sampleZoom=1,photoOpener=null,photoGeneration=0;
 function sampleIntent(text){
@@ -1453,7 +1453,7 @@ function supplementLatest(msgs){
 }
 
 const hex=()=>crypto.randomUUID().replaceAll('-','');
-const loginAPI='https://saijai-t-shirt-bot.onrender.com/api/line-login/';
+const loginAPI='https://saijai-t-shirt-bot-sg.onrender.com/api/line-login/';
 const sessionKey='sj-line-session-v2',flowKey='sj-line-flow-v1',flowPrefix='sj-line-flow-v2:';
 let loginInProgress=false,leavingForLine=false,callbackInProgress=false;
 let preparedLogin=null,preparingLogin=null,prepareEpoch=0,prepareTimer=0;
@@ -1533,7 +1533,7 @@ async function revokeSession(){
  const previous=auth;clearLogin();
  if(!previous)return;
  try{
-  const r=await fetch('https://saijai-t-shirt-bot.onrender.com/api/inbox/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:previous.session,action:'logout'}),signal:AbortSignal.timeout(10000),keepalive:true});
+  const r=await fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/inbox/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:previous.session,action:'logout'}),signal:AbortSignal.timeout(10000),keepalive:true});
   if(!r.ok&&r.status!==401)throw Error();
  }catch{warn.textContent='ออกจากระบบบนเครื่องนี้แล้ว แต่ยังไม่สามารถยกเลิกเซสชันที่เซิร์ฟเวอร์ได้'}
 }
@@ -1654,7 +1654,7 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerTe
  const ticket=++seq,session=auth.session;
  if(message){busy=true;$('form button').disabled=true;warn.textContent='';if(pending?.message!==message)pending={message,ref:hex(),upload,filename:uploadName}}
  try{
- const r=await fetch('https://saijai-t-shirt-bot.onrender.com/api/inbox/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(message?{session,action:'send',...pending}:{session,action:'read'}),signal:AbortSignal.timeout(message?45000:20000)});
+ const r=await fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/inbox/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(message?{session,action:'send',...pending}:{session,action:'read'}),signal:AbortSignal.timeout(message?45000:20000)});
  if(r.status===401){if(ticket===seq){clearLogin();warn.textContent='เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่';resetLoginButton()}return}if(!r.ok)throw Error(r.status);
  const {online,msgs}=await r.json();if(ticket!==seq)return;
  status.textContent=online?'🟢 ร้านพร้อมตอบสด':'ตัวช่วยอัตโนมัติ · ฝากข้อความได้';
