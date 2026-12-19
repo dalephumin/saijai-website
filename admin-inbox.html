@@ -95,6 +95,31 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 .modal-actions{display:flex;gap:10px;align-items:center}
 .modal-actions input{flex:1;min-width:0}
 @media(max-width:520px){.modal-actions{flex-wrap:wrap}.modal-actions input{flex-basis:100%}.compose-actions button{font-size:13px}.composer textarea{min-height:54px}.reply-buttons button{padding:8px}.header-actions button{font-size:12px}}
+/* Menus and login header — keep the original SAIJAI navy/red palette. */
+.card{--card-pad-x:34px;--card-pad-y:34px;padding:var(--card-pad-y) var(--card-pad-x);overflow:hidden}
+.card h1{margin:calc(-1 * var(--card-pad-y)) calc(-1 * var(--card-pad-x)) 22px;padding:24px 16px;background:var(--navy);color:#fff;font-size:clamp(22px,6vw,28px);line-height:1.35}
+.app-header{flex-wrap:nowrap;position:relative;z-index:5}
+.app-header>div{min-width:0;overflow-wrap:anywhere}
+.header-menu{position:relative;flex:none}
+.menu-toggle{list-style:none;display:grid;place-items:center;width:46px;height:46px;background:#ffffff17;border-radius:12px;cursor:pointer;box-sizing:border-box;color:#fff}
+.menu-toggle::-webkit-details-marker{display:none}
+.menu-toggle::marker{content:""}
+.menu-toggle:hover,.header-menu[open] .menu-toggle{background:#ffffff2b}
+.menu-toggle:focus-visible,.menu-panel button:focus-visible{outline:3px solid #e31827;outline-offset:3px}
+.hamburger{width:23px;display:grid;gap:5px}
+.hamburger>span{height:2px;border-radius:2px;background:currentColor;width:100%;display:block;transition:transform .18s,opacity .18s}
+.header-menu[open] .hamburger>span:first-child{transform:translateY(7px) rotate(45deg)}
+.header-menu[open] .hamburger>span:nth-child(2){opacity:0}
+.header-menu[open] .hamburger>span:last-child{transform:translateY(-7px) rotate(-45deg)}
+.menu-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(244px,calc(100vw - 32px));display:grid;gap:6px;padding:8px;background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 32px #0a203629;z-index:10}
+.header-menu:not([open]) .menu-panel{display:none}
+.menu-panel button{width:100%;min-height:44px;text-align:left;padding:12px 14px;font-size:14px;border-radius:9px;background:#fff;color:var(--navy)}
+.header-actions.menu-panel button.secondary{background:#fff;color:var(--navy)}
+.header-actions.menu-panel button:hover,.header-actions.menu-panel button.secondary:hover{background:#eef3f7}
+.header-actions.menu-panel button[aria-pressed="true"]{background:#e5f4ec;color:#12683c}
+.header-actions.menu-panel #logout{border-top:1px solid var(--line);color:var(--red-dark)}
+@media(max-width:720px){.card{--card-pad-x:24px;--card-pad-y:28px}.app-header{padding:15px 16px}.menu-toggle{width:44px;height:44px}.menu-panel button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.hamburger>span{transition:none}}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -104,7 +129,7 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 <button style="width:100%;margin-top:20px">เข้าสู่ระบบ</button><p id="loginError" class="error" role="alert"></p>
 </form></section>
 <main id="inbox" class="app" hidden>
-<header class="app-header"><div><h1>SAIJAI T-Shirt</h1><p id="adminLabel" class="muted"></p></div><div class="header-actions"><button type="button" class="secondary" id="allReplies">ข้อความตอบกลับ</button><button type="button" id="presence" aria-pressed="false">เปิดรับแชทสด</button><button type="button" class="secondary" id="refresh">รีเฟรช</button><button type="button" id="logout">ออกจากระบบ</button></div></header>
+<header class="app-header"><div><h1>SAIJAI T-Shirt</h1><p id="adminLabel" class="muted"></p></div><details class="header-menu" id="headerMenu"><summary class="menu-toggle" id="menuToggle" aria-label="เมนูหลังบ้าน"><span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span></summary><nav class="header-actions menu-panel" aria-label="การจัดการ Inbox"><button type="button" class="secondary" id="allReplies">ข้อความตอบกลับ</button><button type="button" id="presence" aria-pressed="false">เปิดรับแชทสด</button><button type="button" class="secondary" id="refresh">รีเฟรช</button><button type="button" id="logout">ออกจากระบบ</button></nav></details></header>
 <div class="inbox-grid"><aside class="sidebar"><div class="room-heading"><h2>กล่องข้อความ</h2><p class="muted">รายการห้องสนทนาล่าสุด</p><select id="status" aria-label="กรองสถานะห้อง"><option value="open">แชทที่เปิดอยู่</option><option value="closed">ปิดแล้ว</option><option value="all">ทั้งหมด</option></select></div><div id="rooms" class="rooms"></div></aside>
 <section class="chat"><header class="chathead"><div><strong id="customer">ห้องสนทนา</strong><div id="roomMeta" class="muted"></div></div></header>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
@@ -127,7 +152,7 @@ async function api(path,options={}){
 function clearFile(){selectedFile=null;$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
 function showApp(){ $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
 function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presence').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
-function logout(){sessionStorage.removeItem('sj_inbox_token');token='';me=null;selected=null;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+function logout(){closeHeaderMenu();sessionStorage.removeItem('sj_inbox_token');token='';me=null;selected=null;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;try{const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});token=r.token;sessionStorage.setItem('sj_inbox_token',token);$('password').value='';await init()}catch(err){$('loginError').textContent=err.message}finally{button.disabled=false}};
 $('logout').onclick=async()=>{try{await api('/logout',{method:'POST',body:'{}'})}catch{}logout()};
 async function init(){me=await api('/me');presenceUI();showApp();await Promise.all([loadRooms(),loadReplies()])}
@@ -172,7 +197,7 @@ $('sendForm').onsubmit=async e=>{
 async function loadReplies(){const r=await api('/quick-replies');replies=r.items;$('quickReplies').replaceChildren(new Option('เลือกข้อความตอบกลับ',''));replies.forEach(x=>$('quickReplies').append(new Option(x.title,x.id)));if(!$('replyModal').hidden)renderReplyManager()}
 function useReply(r){if(!selected||$('sendForm').hidden||sending)return;$('message').value=r.body;pendingRef=null;closeReplyManager();$('message').focus()}
 $('quickReplies').onchange=()=>{const r=replies.find(x=>x.id===$('quickReplies').value);if(r)useReply(r);$('quickReplies').value=''};
-function openReplyManager(){$('replyModal').hidden=false;$('replySearch').value='';$('replyEditor').hidden=true;renderReplyManager();loadReplies().catch(e=>alert(e.message))}
+function openReplyManager(){$('replyModal').hidden=false;$('replySearch').value='';$('replyEditor').hidden=true;renderReplyManager();$('replySearch').focus();loadReplies().catch(e=>alert(e.message))}
 function closeReplyManager(){$('replyModal').hidden=true;$('replyEditor').hidden=true}
 function renderReplyManager(){
  const list=$('replyList');list.replaceChildren();const query=$('replySearch').value.trim().toLowerCase();const filtered=replies.filter(r=>(r.title+' '+r.body).toLowerCase().includes(query));
@@ -186,6 +211,13 @@ function openEditor(reply=null){editing=reply?.id||null;$('replyTitle').value=re
 $('replyEditor').onsubmit=async e=>{e.preventDefault();const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body)return;$('saveReply').disabled=true;
  try{await api('/quick-replies'+(editing?'/'+editing:''),{method:editing?'PATCH':'POST',body:JSON.stringify({title,body,category:replies.find(x=>x.id===editing)?.category||"ทั่วไป"})});$('replyEditor').hidden=true;await loadReplies()}catch(e){$('replyError').textContent=e.message}finally{$('saveReply').disabled=false}};
 async function removeReply(reply){if(!confirm('ยืนยันลบข้อความตอบกลับ “'+reply.title+'” หรือไม่?'))return;try{await api('/quick-replies/'+reply.id,{method:'DELETE'});if(editing===reply.id)$('replyEditor').hidden=true;await loadReplies()}catch(e){alert(e.message)}}
+// Native disclosure works without custom keyboard navigation on mobile and desktop.
+function closeHeaderMenu(restoreFocus=false){
+ const menu=$('headerMenu');if(!menu.open)return;menu.open=false;if(restoreFocus)$('menuToggle').focus();
+}
+document.addEventListener('click',e=>{if(!$('headerMenu').contains(e.target))closeHeaderMenu()});
+$('headerMenu').querySelector('.menu-panel').addEventListener('click',e=>{if(e.target.closest('button'))closeHeaderMenu(true)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('headerMenu').open){e.preventDefault();closeHeaderMenu(true)}});
 $('allReplies').onclick=$('manageReplies').onclick=openReplyManager;$('closeReplyModal').onclick=closeReplyManager;$('newReply').onclick=()=>openEditor();$('cancelReply').onclick=()=>{$('replyEditor').hidden=true};$('replySearch').oninput=renderReplyManager;
 $('replyModal').onclick=e=>{if(e.target===$('replyModal'))closeReplyManager()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('replyModal').hidden)closeReplyManager()});
