@@ -172,6 +172,12 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 #exitRoom:hover,#exitRoom:focus-visible{background:#ffffff45;color:#fff}
 @media(max-width:720px){.room-heading{margin:-14px -14px 0;padding:0 14px}.room-heading h2{margin:0 -14px;padding:16px 14px}.chathead{padding:16px 14px;min-height:58px}}
 </style>
+<style id="inbox-neutral-messages">
+.room.active{background:var(--navy);color:#fff;border-left:0;box-shadow:0 4px 12px #0a20361a}
+.room.active small{color:#dbe5f0}
+.bubble:not(.admin){background:#eef3f7;color:var(--navy);border:1px solid #e1e7ed}
+.bubble.admin{background:#fff;color:var(--navy);border:1px solid #dce3ea}
+</style>
 </head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
