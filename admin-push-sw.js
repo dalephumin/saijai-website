@@ -1,0 +1,2 @@
+self.addEventListener('push', event => { event.waitUntil(self.registration.showNotification('SAIJAI Inbox', { body: 'มีข้อความใหม่จากเว็บไซต์', icon: '/saijai-192.png', tag: 'saijai-web-chat' })); });
+self.addEventListener('notificationclick', event => { event.notification.close(); event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windows => { const inbox = windows.find(w => new URL(w.url).pathname === '/admin-inbox.html'); return inbox ? inbox.focus() : clients.openWindow('/admin-inbox.html'); })); });
