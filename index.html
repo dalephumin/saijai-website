@@ -1317,7 +1317,12 @@ dialog[data-auth="guest"] #login-panel{padding:16px 20px;gap:12px;overflow:auto;
 #login-start{min-height:44px;transition:filter .18s ease,transform .18s ease}
 #login-start:hover{filter:brightness(.94)}
 #login-start:active{transform:scale(.98)}
-#login-start:disabled{cursor:wait}
+#login-start{display:flex;justify-content:center;align-items:center;text-align:center;text-decoration:none;cursor:pointer}
+#login-start[aria-disabled="true"],#login-fallback[aria-disabled="true"]{opacity:.6;cursor:wait}
+#login-fallback{color:#10243b;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:center;width:100%;line-height:1.45}
+#login-fallback[hidden]{display:none!important}
+dialog[data-auth="guest"] #login-panel{gap:8px;padding:12px 20px}
+#login-start:focus-visible,#login-fallback:focus-visible{outline:2px solid #0a203a;outline-offset:3px}
 #warn{overflow-wrap:anywhere;padding:4px 12px 10px;flex-shrink:0}
 #warn:empty{display:none}
 @keyframes sj-chat-enter{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -1331,7 +1336,7 @@ dialog[data-auth="guest"] #login-panel{padding:16px 20px;gap:12px;overflow:auto;
 </style><dialog aria-label="แชทกับ SAIJAI T-Shirt" data-auth="guest"><header><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="white"/><path fill="#eb0000" d="M6 20l10-10h5v24h-7V21l-4 4z"/><path fill="#081d35" d="M38 20L28 10h-5v24h7V21l4 4z"/></svg><div><b>SAIJAI T-Shirt</b><small id=status>กำลังเชื่อมต่อ…</small></div><button id=copy aria-label="คัดลอกบทสนทนา">⧉</button><button id=close aria-label="ปิดแชท">×</button></header>
 <main><section><span style="font-size:44px">👋</span><b>สวัสดีค่ะ อยากทำเสื้อแบบไหนคะ?</b>พิมพ์คำถามหรือเลือกหัวข้อด้านล่าง</section>
 <nav><button>สั่งขั้นต่ำกี่ตัว</button><button>เลือกไซซ์เสื้อ</button><button>DTG กับ DTF ต่างกันยังไง</button><button>ใช้เวลากี่วัน</button><button id="sample-open" type="button">🖼️ ดูตัวอย่างงาน</button><button id="queue-open" type="button">มีไฟล์พร้อมพิมพ์ · เช็กคิว</button></nav><div role=log></div><div id="sample-panel" hidden aria-label="ตัวอย่างงาน"><div class="sample-heading"><b>ตัวอย่างงาน SAIJAI</b><button id="sample-hide" type="button" aria-label="ปิดตัวอย่างงาน">×</button></div><div id="sample-categories"></div><small id="sample-note" aria-live="polite"></small><div id="sample-grid"></div><button id="sample-more" type="button" hidden>ดูภาพเพิ่มเติม</button><a href="https://www.instagram.com/saijaitshirt/" target="_blank" rel="noopener noreferrer">ดูผลงานเพิ่มเติมใน Instagram ↗</a></div><div id="queue-panel" hidden aria-live="polite"><div class="sample-heading"><b>รอบคิวงานปัจจุบัน</b><button id="queue-hide" type="button" aria-label="ปิดรอบคิว">×</button></div><p id="queue-start"></p><p id="queue-ship"></p><small>รอบมาตรฐานของร้าน · รอร้านยืนยันคิวตามรายละเอียดงานจริง</small></div></main>
-<div id="login-panel"><button id="login-start" type="button">เชื่อมต่อด้วย LINE เพื่อเริ่มแชท</button><small id="login-note">กรุณาเข้าสู่ระบบ LINE เพื่อดูคำถามด่วน ตัวอย่างงาน และเริ่มสนทนากับร้าน</small><div id="login-profile" hidden><img id="login-pic" alt="" hidden referrerpolicy="no-referrer"><b id="login-name"></b><button id="login-switch" type="button">สลับบัญชี</button><button id="login-out" type="button">ออกจากระบบ</button></div></div><div id=warn role=status></div><input hidden type=file id=pick accept="image/jpeg,image/png,image/webp,application/pdf"><form><button id=plus type=button aria-label="แนบรูปภาพหรือไฟล์ PDF" style="font-size:22px;padding:3px 12px">+</button><input aria-label="พิมพ์คำถาม" autocomplete=off required maxlength=800 placeholder="ข้อความ หรือ + แนบไฟล์" /><button>ส่ง</button></form><footer><span>รูปหรือ PDF ไม่เกิน 1 MB · ดูได้ 7 วัน<br>กรุณาอย่าส่งรหัสหรือข้อมูลส่วนตัว</span><a target="_blank" rel=noopener href="https://line.me/R/oaMessage/%40saijaitshirt">ส่งรูปทาง LINE ↗</a></footer><div id="sample-viewer" hidden aria-label="ดูรูปขยาย"><div class="view-actions"><b id="sample-title">ตัวอย่างงาน</b><button id="sample-minus" type="button" aria-label="ซูมออก">−</button><button id="sample-plus" type="button" aria-label="ซูมเข้า">+</button><button id="sample-close" type="button" aria-label="ปิดภาพ">×</button></div><div id="sample-photo-scroll"><img id="sample-photo" alt="ตัวอย่างงาน"></div></div></dialog>`;
+<div id="login-panel"><a id="login-start" role="button" tabindex="0" aria-disabled="true">กำลังเตรียมเชื่อมต่อ LINE…</a><a id="login-fallback" tabindex="0" aria-disabled="true">เปิด LINE ไม่ได้? เข้าสู่ระบบผ่านเบราว์เซอร์</a><small id="login-note">เข้าสู่ระบบด้วย LINE เพื่อดูคำถามด่วน ตัวอย่างงาน และสนทนากับร้าน</small><div id="login-profile" hidden><img id="login-pic" alt="" hidden referrerpolicy="no-referrer"><b id="login-name"></b><button id="login-switch" type="button">สลับบัญชี</button><button id="login-out" type="button">ออกจากระบบ</button></div></div><div id=warn role=status></div><input hidden type=file id=pick accept="image/jpeg,image/png,image/webp,application/pdf"><form><button id=plus type=button aria-label="แนบรูปภาพหรือไฟล์ PDF" style="font-size:22px;padding:3px 12px">+</button><input aria-label="พิมพ์คำถาม" autocomplete=off required maxlength=800 placeholder="ข้อความ หรือ + แนบไฟล์" /><button>ส่ง</button></form><footer><span>รูปหรือ PDF ไม่เกิน 1 MB · ดูได้ 7 วัน<br>กรุณาอย่าส่งรหัสหรือข้อมูลส่วนตัว</span><a target="_blank" rel=noopener href="https://line.me/R/oaMessage/%40saijaitshirt">ส่งรูปทาง LINE ↗</a></footer><div id="sample-viewer" hidden aria-label="ดูรูปขยาย"><div class="view-actions"><b id="sample-title">ตัวอย่างงาน</b><button id="sample-minus" type="button" aria-label="ซูมออก">−</button><button id="sample-plus" type="button" aria-label="ซูมเข้า">+</button><button id="sample-close" type="button" aria-label="ปิดภาพ">×</button></div><div id="sample-photo-scroll"><img id="sample-photo" alt="ตัวอย่างงาน"></div></div></dialog>`;
 const $=s=>root.querySelector(s),d=$('dialog'),log=$('[role=log]'),main=$('main'),input=$('form input'),warn=$('#warn'),status=$('#status'),btn=document.createElement('button');
 btn.type='button';btn.title='แชทกับร้าน';btn.setAttribute('aria-label',btn.title);btn.innerHTML='<svg aria-hidden="true" width="33" height="33" viewBox="0 0 32 32"><path fill="white" d="M16 3C8 3 2 8 2 15c0 4 2 7 6 10l-1 5 7-3h2c8 0 14-5 14-12S24 3 16 3Z"/><g fill="#dc101b"><circle cx="10" cy="15" r="1.7"/><circle cx="16" cy="15" r="1.7"/><circle cx="22" cy="15" r="1.7"/></g></svg>';btn.setAttribute('aria-haspopup','dialog');
 btn.style.cssText='border:2px solid white;border-radius:50%;width:60px;height:60px;box-sizing:border-box;display:grid;place-items:center;padding:0;background:#dd101c;color:white;font:600 16px system-ui;cursor:pointer;box-shadow:0 5px 18px #061b3333';
@@ -1451,13 +1456,14 @@ const hex=()=>crypto.randomUUID().replaceAll('-','');
 const loginAPI='https://saijai-t-shirt-bot.onrender.com/api/line-login/';
 const sessionKey='sj-line-session-v2',flowKey='sj-line-flow-v1',flowPrefix='sj-line-flow-v2:';
 let loginInProgress=false,leavingForLine=false,callbackInProgress=false;
+let preparedLogin=null,preparingLogin=null,prepareEpoch=0,prepareTimer=0;
 // เก็บเฉพาะธุรกรรมชั่วคราวแบบแยกตาม state เพื่อรองรับ LINE/Safari เปิดแท็บใหม่
 // ตรวจ state ที่ตรงกันทุกครั้ง และให้ Backend ตรวจลายเซ็น/PKCE/nonce เหมือนเดิม
 function pruneFlows(){
  try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(!k?.startsWith(flowPrefix))continue;let item;try{item=JSON.parse(localStorage.getItem(k))}catch{}if(!item||item.expiresAt<=Date.now())localStorage.removeItem(k)}}catch{}
 }
 function saveFlow(value){
- const saved={state:value.state,flow:value.flow,expiresAt:Date.now()+10*60*1000};
+ const saved={state:value.state,flow:value.flow,expiresAt:value.expiresAt||Date.now()+10*60*1000};
  let stored=false;pruneFlows();
  try{sessionStorage.setItem(flowKey,JSON.stringify(saved));stored=true}catch{}
  try{localStorage.setItem(flowPrefix+value.state,JSON.stringify(saved));stored=true}catch{}
@@ -1470,10 +1476,29 @@ function takeFlow(state){
  try{const x=JSON.parse(localStorage.getItem(flowPrefix+state)||'null');if(!saved&&x?.state===state)saved=x;localStorage.removeItem(flowPrefix+state)}catch{}
  return saved&&typeof saved.flow==='string'&&(!saved.expiresAt||saved.expiresAt>Date.now())?saved:null;
 }
+function loginLinksReady(){
+ return preparedLogin&&preparedLogin.expiresAt-Date.now()>120000;
+}
+function setLoginLinks(ready){
+ const b=$('#login-start'),fallback=$('#login-fallback');
+ for(const el of [b,fallback])el.setAttribute('aria-disabled',String(!ready));
+ if(ready){
+  b.href=preparedLogin.appUrl;
+  fallback.href=preparedLogin.browserUrl;
+  b.textContent='เชื่อมต่อด้วย LINE เพื่อเริ่มแชท';
+ }else{
+  b.removeAttribute('href');fallback.removeAttribute('href');
+  b.textContent='กำลังเตรียมเชื่อมต่อ LINE…';
+ }
+}
+function invalidatePreparedLogin(){
+ clearTimeout(prepareTimer);prepareEpoch++;preparedLogin=null;preparingLogin=null;setLoginLinks(false);
+}
 function resetLoginButton(){
  loginInProgress=false;leavingForLine=false;
- $('#login-start').disabled=false;$('#login-switch').disabled=false;
- $('#login-start').textContent='เชื่อมต่อด้วย LINE เพื่อเริ่มแชท';
+ $('#login-switch').disabled=false;
+ invalidatePreparedLogin();
+ if(d.open&&!validAuth(auth)&&!callbackInProgress)prepareLogin();
 }
 async function loginFetch(path,body){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
@@ -1491,7 +1516,7 @@ try{const x=JSON.parse(localStorage.getItem(sessionKey)||'null');if(validAuth(x)
 function renderLogin(){
  const active=!!validAuth(auth);
  d.dataset.auth=active?'active':'guest';
- $('#login-start').hidden=active;$('#login-note').hidden=active;$('#login-profile').hidden=!active;
+ $('#login-start').hidden=active;$('#login-fallback').hidden=active;$('#login-note').hidden=active;$('#login-profile').hidden=!active;
  input.disabled=!active;$('#plus').disabled=!active;$('form button:last-child').disabled=!active||busy;
  input.placeholder=active?'ข้อความ หรือ + แนบไฟล์':'เข้าสู่ระบบเพื่อเริ่มแชท';
  if(active){
@@ -1512,21 +1537,71 @@ async function revokeSession(){
   if(!r.ok&&r.status!==401)throw Error();
  }catch{warn.textContent='ออกจากระบบบนเครื่องนี้แล้ว แต่ยังไม่สามารถยกเลิกเซสชันที่เซิร์ฟเวอร์ได้'}
 }
-async function beginLogin(switchAccount=false){
- if(loginInProgress||callbackInProgress)return;
+// LINE auto login: ตั้ง href ล่วงหน้าเพื่อให้การแตะเป็น Universal Link / App Link จริง
+// ไม่ใช้ location.assign หลัง await สำหรับปุ่มหลัก เพราะ iOS อาจไม่เปิดแอป LINE
+function validateLoginFlow(value){
+ const url=new URL(value.authorizeUrl);
+ if(url.origin!=='https://access.line.me'||url.pathname!=='/oauth2/v2.1/authorize'||typeof value.flow!=='string'||!(/^[a-f0-9]{64}$/).test(value.state||'')||url.searchParams.get('state')!==value.state)throw Error('invalid_login_flow');
+ return url;
+}
+function prepareLogin(){
+ if(loginInProgress||callbackInProgress||validAuth(auth)||!d.open)return Promise.resolve();
  if(location.origin!=='https://saijaitshirt.com'){
-   location.replace('https://saijaitshirt.com/#live-chat');return
+  $('#login-start').textContent='เชื่อมต่อด้วย LINE เพื่อเริ่มแชท';
+  $('#login-start').href='https://saijaitshirt.com/#live-chat';
+  $('#login-start').setAttribute('aria-disabled','false');return Promise.resolve();
  }
- loginInProgress=true;leavingForLine=false;
- const b=$('#login-start');b.disabled=true;$('#login-switch').disabled=true;
- warn.textContent='กำลังเชื่อมต่อ LINE… กรุณารอสักครู่';b.textContent='กำลังเชื่อมต่อ…';
+ if(loginLinksReady()){setLoginLinks(true);return Promise.resolve()}
+ if(preparingLogin)return preparingLogin;
+ const generation=++prepareEpoch,started=Date.now();preparedLogin=null;setLoginLinks(false);
+ preparingLogin=(async()=>{
+  try{
+   const value=await loginFetch('start',{switchAccount:false}),url=validateLoginFlow(value);
+   if(generation!==prepareEpoch||validAuth(auth)||callbackInProgress)return;
+   url.searchParams.delete('disable_auto_login');
+   url.searchParams.delete('disable_ios_auto_login');
+   url.searchParams.delete('prompt');
+   const browser=new URL(url.href);browser.searchParams.set('disable_auto_login','true');
+   preparedLogin={...value,appUrl:url.href,browserUrl:browser.href,expiresAt:started+600000};
+   if(!loginLinksReady())throw Error('expired_flow');
+   setLoginLinks(true);
+   if(warn.textContent==='กำลังเตรียมเชื่อมต่อ LINE…')warn.textContent='';
+   clearTimeout(prepareTimer);prepareTimer=setTimeout(()=>{if(d.open&&!document.hidden&&!loginInProgress&&!validAuth(auth))prepareLogin()},Math.max(1000,preparedLogin.expiresAt-Date.now()-120000));
+  }catch(e){
+   if(generation!==prepareEpoch)return;
+   preparedLogin=null;setLoginLinks(false);
+   $('#login-start').textContent='ลองเชื่อมต่อ LINE อีกครั้ง';
+   warn.textContent='เตรียม LINE Login ไม่สำเร็จ กรุณาแตะปุ่มเพื่อลองใหม่';
+  }finally{if(generation===prepareEpoch)preparingLogin=null}
+ })();
+ return preparingLogin;
+}
+function followLoginLink(event,viaBrowser=false){
+ if(location.origin!=='https://saijaitshirt.com'&&!viaBrowser)return;
+ if(callbackInProgress||loginInProgress||!loginLinksReady()){
+  event.preventDefault();
+  if(!loginInProgress&&!callbackInProgress){warn.textContent='กำลังเตรียมเชื่อมต่อ LINE…';prepareLogin()}
+  return;
+ }
+ // บันทึก state ที่เซ็นจาก server ก่อนให้เบราว์เซอร์เปิด href ด้วยการแตะของผู้ใช้
+ if(!saveFlow(preparedLogin)){
+  event.preventDefault();warn.textContent='เบราว์เซอร์ไม่อนุญาตให้บันทึกสถานะการเข้าสู่ระบบ กรุณาเปิดเว็บใน Safari หรือ Chrome';return;
+ }
+ loginInProgress=true;leavingForLine=true;clearTimeout(prepareTimer);
+ warn.textContent=viaBrowser?'กำลังเปิดหน้าเข้าสู่ระบบ LINE…':'กำลังเปิดแอป LINE…';
+ // ไม่ preventDefault เมื่อพร้อม เพื่อให้ OS จัดการ Universal Link จาก href โดยตรง
+}
+async function beginLogin(switchAccount=false){
+ // การสลับบัญชีต้องเลือกบัญชีอื่นด้วยตนเอง จึงยังใช้โหมดเบราว์เซอร์
+ if(loginInProgress||callbackInProgress)return;
+ if(location.origin!=='https://saijaitshirt.com'){location.replace('https://saijaitshirt.com/#live-chat');return}
+ invalidatePreparedLogin();loginInProgress=true;leavingForLine=false;
+ $('#login-switch').disabled=true;
+ warn.textContent='กำลังเชื่อมต่อ LINE… กรุณารอสักครู่';
  try{
-  if(switchAccount){await revokeSession();b.disabled=true;warn.textContent='กำลังเชื่อมต่อ LINE…';}
-  const value=await loginFetch('start',{switchAccount});
-  const url=new URL(value.authorizeUrl);
-  if(url.origin!=='https://access.line.me'||url.pathname!=='/oauth2/v2.1/authorize'||typeof value.flow!=='string'||!(/^[a-f0-9]{64}$/).test(value.state||'')||url.searchParams.get('state')!==value.state)throw Error('invalid_login_flow');
+  if(switchAccount)await revokeSession();
+  const value=await loginFetch('start',{switchAccount}),url=validateLoginFlow(value);
   if(!saveFlow(value))throw Error('storage_unavailable');
-  // ใช้ SSO/หน้าล็อกอินปกติแทน Auto Login เพื่อเลี่ยงวงวนเมื่อสลับแอปบนมือถือ
   url.searchParams.set('disable_auto_login','true');
   leavingForLine=true;location.assign(url.href);
  }catch(e){
@@ -1545,10 +1620,10 @@ async function completeLogin(){
  if(!d.open)d.showModal();
  if(error||!code||!saved){
   callbackInProgress=false;resetLoginButton();
-  warn.textContent=error?'ยังไม่ได้อนุญาต LINE Login กรุณาลองอีกครั้ง':'คำขอเข้าสู่ระบบหมดอายุหรือเปิดจากคนละเบราว์เซอร์ กรุณาลองอีกครั้ง';
+  warn.textContent=error?'ยังไม่ได้อนุญาต LINE Login กรุณาลองอีกครั้ง':'ยืนยัน LINE ไม่สำเร็จ กรุณาลองเข้าสู่ระบบผ่านเบราว์เซอร์';
   return true;
  }
- $('#login-start').disabled=true;$('#login-switch').disabled=true;warn.textContent='กำลังยืนยันบัญชี LINE…';
+ invalidatePreparedLogin();$('#login-switch').disabled=true;warn.textContent='กำลังยืนยันบัญชี LINE…';
  try{
   const value=await loginFetch('callback',{code,state,flow:saved.flow});
   if(!validAuth(value))throw Error('invalid_identity');
@@ -1558,10 +1633,12 @@ async function completeLogin(){
  finally{callbackInProgress=false;resetLoginButton()}
  return true;
 }
-$('#login-start').onclick=()=>beginLogin();
+$('#login-start').onclick=e=>followLoginLink(e);
+$('#login-fallback').onclick=e=>followLoginLink(e,true);
+for(const el of [$('#login-start'),$('#login-fallback')])el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!el.hasAttribute('href')){e.preventDefault();el.click()}});
 $('#login-switch').onclick=()=>beginLogin(true);
-$('#login-out').onclick=async()=>{warn.textContent='กำลังออกจากระบบ…';await revokeSession();if(!warn.textContent)warn.textContent='ออกจากระบบแล้ว'};
-btn.onclick=()=>{if(!d.open)d.showModal();btn.style.outline='';btn.setAttribute('aria-label',btn.title);renderLogin();if(!callbackInProgress&&auth)sync()};
+$('#login-out').onclick=async()=>{warn.textContent='กำลังออกจากระบบ…';await revokeSession();if(!warn.textContent)warn.textContent='ออกจากระบบแล้ว';resetLoginButton()};
+btn.onclick=()=>{if(!d.open)d.showModal();btn.style.outline='';btn.setAttribute('aria-label',btn.title);renderLogin();if(!callbackInProgress&&validAuth(auth))sync();else if(!callbackInProgress)prepareLogin()};
 $('#close').onclick=()=>d.close();
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerText);$('#copy').textContent='✓';setTimeout(()=>$('#copy').textContent='⧉',1600)}catch{warn.textContent='เลือกข้อความเพื่อคัดลอกได้เลยค่ะ'}};
 
@@ -1573,12 +1650,12 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerTe
  };
  input.required=false;
  async function sync(message){
- if(!validAuth(auth)){if(auth)clearLogin();return}if(busy)return;
+ if(!validAuth(auth)){if(auth){clearLogin();resetLoginButton()}return}if(busy)return;
  const ticket=++seq,session=auth.session;
  if(message){busy=true;$('form button').disabled=true;warn.textContent='';if(pending?.message!==message)pending={message,ref:hex(),upload,filename:uploadName}}
  try{
  const r=await fetch('https://saijai-t-shirt-bot.onrender.com/api/inbox/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(message?{session,action:'send',...pending}:{session,action:'read'}),signal:AbortSignal.timeout(message?45000:20000)});
- if(r.status===401){if(ticket===seq){clearLogin();warn.textContent='เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่'}return}if(!r.ok)throw Error(r.status);
+ if(r.status===401){if(ticket===seq){clearLogin();warn.textContent='เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่';resetLoginButton()}return}if(!r.ok)throw Error(r.status);
  const {online,msgs}=await r.json();if(ticket!==seq)return;
  status.textContent=online?'🟢 ร้านพร้อมตอบสด':'ตัวช่วยอัตโนมัติ · ฝากข้อความได้';
  if(message){if(input.value===message)input.value='';pending=null;upload="";uploadName="";warn.onclick=null;until=Date.now()+1800000}
@@ -1607,10 +1684,14 @@ root.querySelectorAll('nav button:not(#sample-open):not(#queue-open)').forEach((
 });
 async function poll(){if(!document.hidden&&(d.open||Date.now()<until))await sync();setTimeout(poll,3200)}
 setTimeout(poll,3200);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d.open)sync()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||!d.open)return;
+ if(leavingForLine&&!callbackInProgress&&!new URL(location.href).searchParams.has('code')){resetLoginButton();warn.textContent='ลองเชื่อมต่อ LINE อีกครั้ง หรือใช้วิธีผ่านเบราว์เซอร์'}
+ if(validAuth(auth))sync();else if(!callbackInProgress)prepareLogin();
+});
 // เมื่อ Safari คืนหน้าเดิมจาก back/forward cache ต้องเปิดปุ่มให้ลองใหม่ได้
 window.addEventListener('pageshow',e=>{
- if(e.persisted&&leavingForLine&&!callbackInProgress){resetLoginButton();warn.textContent='กดเชื่อมต่อด้วย LINE เพื่อลองใหม่'}
+ if(e.persisted&&leavingForLine&&!callbackInProgress){resetLoginButton();warn.textContent='กดเชื่อมต่อด้วย LINE เพื่อลองใหม่ หรือใช้วิธีผ่านเบราว์เซอร์'}
  if(!callbackInProgress)completeLogin();
 });
 renderLogin();completeLogin();
