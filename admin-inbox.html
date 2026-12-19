@@ -394,4 +394,4 @@ async function refresh(){if(!token||polling||document.hidden)return;polling=true
 $('refresh').onclick=()=>{closeHeaderMenu(true);return Promise.all([refresh(),loadReplies()]).catch(showError)};$('status').onchange=()=>loadRooms().catch(showError);setInterval(refresh,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token){refresh();if(active)heartbeat(true)}});
 (async()=>{if(token){try{await init()}catch{logout()}}})();
-</script><script src="/admin-push.js"></script></body></html>
+</script><script src="/admin-push.js?v=customer-2"></script></body></html>
