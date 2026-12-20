@@ -515,6 +515,17 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
   .oa-actions button[aria-pressed="true"]{background:#0b2239;border-color:#0b2239;color:#fff}
   .oa-muted{font-size:12px;color:#94a3b8;margin:0}
 }
+</style><style>.sjGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border-radius:14px;max-width:min(260px,100%);width:65vw;overflow:hidden}
+.sjGrid>:last-child:nth-child(odd){grid-column:1 / -1}
+.sjGrid>div{min-width:0;width:100%;height:min(32vw,129px);overflow:hidden}
+.sjGrid>div img{display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;border-radius:0!important;margin:0!important}
+.sjDownloads{display:flex;gap:4px;flex-wrap:wrap;width:min(260px,65vw);max-width:100%}
+
+#messages .sjGrid .inlinePhoto{width:100%;height:100%;min-height:0}
+#messages .bubble.album{padding:0;background:transparent}
+#attachNote:not(:empty){display:flex;align-items:center;gap:8px;font-size:13px}
+#attachNote :is(img,video){height:48px;width:48px;object-fit:cover;margin:0}
+.live-bar,.live-bar.is-live{background:#73767b;color:white}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -599,7 +610,7 @@ function saveToken(value,remember){
  const storage=remember?window.localStorage:window.sessionStorage;
  storage.setItem(tokenKey,value);
 }
-let token=readToken(),me=null,selected=null,replies=[],active=false,polling=false,editing=null,selectedFile=null,sending=false,pendingRef=null,messageSig='',roomSig='',roomRequest=0,messageRequest=0,heartbeatBusy=false;
+let token=readToken(),me=null,selected=null,replies=[],active=false,polling=false,editing=null,sending=false,pendingRef=null,messageSig='',roomSig='',roomRequest=0,messageRequest=0,heartbeatBusy=false;
 const errText={price_not_allowed_on_webchat:'ไม่อนุญาตให้แจ้งราคาผ่านแชทเว็บไซต์ กรุณาให้ลูกค้าติดต่อ LINE เพื่อประเมินงาน',attachment_limit:'ห้องนี้มีไฟล์ครบ 12 ไฟล์แล้ว',unsupported_file:'รองรับ JPG, PNG, WebP หรือ PDF เท่านั้น',file_too_large:'ไฟล์ต้องไม่เกิน 1 MB',unsupported_conversation_source:'ห้องนี้ไม่ได้เชื่อมกับ Live Chat ใหม่',conversation_not_open:'ห้องสนทนาปิดอยู่',unauthorized:'กรุณาเข้าสู่ระบบใหม่',invalid_credentials:'Username หรือ Password ไม่ถูกต้อง'};
 async function api(path,options={}){
  const sentToken=token;
@@ -610,7 +621,7 @@ async function api(path,options={}){
  if(!r.ok)throw Error(errText[data.error]||data.error||'ติดต่อเซิร์ฟเวอร์ไม่สำเร็จ');
  return data
 }
-function clearFile(){instantFile=false;if(localPreview)URL.revokeObjectURL(localPreview);localPreview='';fileTurn++;selectedFile=null;$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
+function clearFile(){$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
 function showApp(){ $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
 function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presenceLabel').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
 window.addEventListener('storage',e=>{
@@ -880,11 +891,11 @@ const watchPhotos=typeof IntersectionObserver==='function'?new IntersectionObser
   watchPhotos.unobserve(entry.target);entry.target.loadPhoto();
  }
 },{root:$('messages'),rootMargin:'150px'}):null;
-let replying=null,localPreview='',pickedRoom;
+let replying=null,pickedRoom;
 const pop=elem('div','','msgActions'),bar=elem('div','','quoteBar');
 document.body.append(pop);$('sendForm').before(bar);
 function resetReply(){replying=null;pendingRef=null;bar.replaceChildren();pop.replaceChildren()}
-function locateMessage(id){return [...$('messages').children].find(b=>b.dataset.mid===String(id))}
+function locateMessage(id){return [...$('messages').querySelectorAll('[data-photo-id]')].find(n=>n.dataset.photoId===String(id))||[...$('messages').children].find(b=>b.dataset.mid===String(id))}
 function jumpTo(id){
  const b=locateMessage(id);if(!b){alert('ข้อความอยู่นอกประวัติที่โหลดไว้');return}
  b.scrollIntoView({block:'center'});b.animate([{opacity:.35},{opacity:1}],500)
@@ -909,7 +920,7 @@ function quoted(src){
 function messageActions(ev,b,m){
  if(sending||ev.target.closest('button,a,.quoteLine'))return;
  ev.stopPropagation();pop.replaceChildren();
- const cid=selected,img=b.querySelector('.inlinePhoto img');
+ const cid=selected,img=ev.target.closest('.inlinePhoto img')||locateMessage(m.id)?.querySelector('.inlinePhoto img');
  function option(icon,title,fn){
   const btn=action(title,()=>{pop.replaceChildren();if(cid===selected&&!sending)fn()});btn.prepend(elem('span',icon));pop.append(btn)
  }
@@ -1079,7 +1090,7 @@ function drawFind(){
    try{
     await openRoom(c);
     if(selected!==c.id||!c.mid)return;
-    const hit=[...$('messages').children].find(n=>n.dataset.mid===c.mid);
+    const hit=locateMessage(c.mid);
     if(hit){hit.scrollIntoView({block:'center'});hit.animate([{background:'#ffed98'},{background:'transparent'}],1800)}
     else alert('ข้อความนี้เก่ากว่า 150 ข้อความล่าสุด\n'+c.body);
    }catch(e){showError(e)}
@@ -1161,7 +1172,7 @@ $('roomSearch').oninput=filterRooms;
 function showError(e){$('sendError').textContent=e.message}
 function exitRoom(){
  if(!selected||sending)return;
- if(($('message').value.trim()||selectedFile)&&!confirm('ออกจากห้องและทิ้งข้อความหรือไฟล์ที่ยังไม่ได้ส่งหรือไม่?'))return;
+ if(($('message').value.trim())&&!confirm('ออกจากห้องและทิ้งข้อความหรือไฟล์ที่ยังไม่ได้ส่งหรือไม่?'))return;
  const room=$('rooms').querySelector('.room.active');
  selected=null;$('inbox').classList.remove('room-open');messageRequest++;messageSig='';roomSig='';
  room?.classList.remove('active');
@@ -1224,7 +1235,7 @@ document.addEventListener('touchend',e=>{
  swipeBack()
 },{capture:true,passive:false});
 document.addEventListener('touchcancel',()=>swipe=null,{capture:true,passive:true});
-async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim()||selectedFile)&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();chatRoom=c;$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
+async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim())&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();chatRoom=c;$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
 async function fileDownload(cid,m,button){
  button.disabled=true;try{
  const sentToken=token;
@@ -1243,23 +1254,55 @@ function rememberScroll(box){
 function restoreScroll(box,anchor){
  if(anchor?.node.isConnected)box.scrollTop+=anchor.node.getBoundingClientRect().top-anchor.y;
 }
+function photoGroups(items){
+ const groups=[];
+ const photo=m=>m?.file&&(m.message_type==='image'||/\.(jpe?g|png|webp|gif)$/i.test(m.filename||''));
+ const stamp=m=>m.stamp??Date.parse(m.created_at);
+ for(const m of items){
+  const group=groups.at(-1),prev=group?.at(-1);
+  if(photo(prev)&&photo(m)&&prev.sender_type===m.sender_type&&prev.role===m.role&&
+     prev.sender_admin_id===m.sender_admin_id&&prev.senderKey===m.senderKey&&
+     Math.abs(stamp(m)-stamp(prev))<=120000)group.push(m);
+  else groups.push([m]);
+ }
+ return groups;
+}
 async function loadMessages(){
  if(!selected)return;const cid=selected,ticket=++messageRequest;const r=await api('/conversations/'+cid+'/messages');if(cid!==selected||!token||ticket!==messageRequest)return;
  const sig=JSON.stringify(r.items.map(m=>[m.id,m.file,m.delivery_status,m.body]));if(sig===messageSig)return;
  const box=$('messages'),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<6||!messageSig;messageSig=sig;
  const anchor=rememberScroll(box),old=new Map([...box.children].map(b=>[b.dataset.mid,b]));
- const wanted=new Set(r.items.map(m=>String(m.id)));
- for(const [id,node] of old)if(!wanted.has(id)){
-  const slot=node.querySelector('.inlinePhoto');
-  if(slot){watchPhotos?.unobserve(slot);const url=slot.querySelector('img')?.src;if(url&&chatURLs.delete(url))URL.revokeObjectURL(url)}
-  node.remove();
+ const groups=photoGroups(r.items),wanted=new Set(groups.map(g=>String(g[0].id)));
+ function release(node){
+  for(const slot of node.querySelectorAll('.inlinePhoto')){
+   watchPhotos?.unobserve(slot);
+   const url=slot.querySelector('img')?.src;
+   if(url&&chatURLs.delete(url))URL.revokeObjectURL(url);
+  }
  }
- r.items.forEach((m,i)=>{
- const prev=old.get(String(m.id)),key=JSON.stringify([m.body,m.file,m.delivery_status]);
+ for(const [id,node] of old)if(!wanted.has(id)){release(node);node.remove()}
+ groups.forEach((group,i)=>{
+ const m=group[0],last=group.at(-1),prev=old.get(String(m.id)),key=JSON.stringify(group);
  if(prev&&prev.dataset.key===key)return;
- const b=document.createElement('div');b.dataset.mid=m.id;b.dataset.key=key;b.className='bubble'+(m.sender_type==='admin'?' admin':['assistant','bot'].includes(m.sender_type)?' assistant':'');const label=document.createElement('small');label.className='msg-label';label.textContent=({admin:'ร้าน',customer:$('customer').textContent,assistant:'ตัวช่วยอัตโนมัติ',bot:'ตัวช่วยอัตโนมัติ'})[m.sender_type]||m.sender_type;const time=new Date(m.created_at);if(!isNaN(time))label.textContent+=' · '+time.toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'});if(m.sender_type==='admin')label.textContent+=m.delivery_status==='delivered'?' · ลูกค้าได้รับแล้ว':m.delivery_status==='queued'?' · รอส่งถึงลูกค้า':'';
+ if(prev)release(prev);
+ const b=document.createElement('div');b.dataset.mid=m.id;b.dataset.key=key;b.className='bubble'+(m.sender_type==='admin'?' admin':['assistant','bot'].includes(m.sender_type)?' assistant':'');const label=document.createElement('small');label.className='msg-label';label.textContent=({admin:'ร้าน',customer:$('customer').textContent,assistant:'ตัวช่วยอัตโนมัติ',bot:'ตัวช่วยอัตโนมัติ'})[m.sender_type]||m.sender_type;const time=new Date(last.created_at);if(!isNaN(time))label.textContent+=' · '+time.toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'});if(m.sender_type==='admin')label.textContent+=last.delivery_status==='delivered'?' · ลูกค้าได้รับแล้ว':last.delivery_status==='queued'?' · รอส่งถึงลูกค้า':'';
  b.tabIndex=0;b.onclick=e=>messageActions(e,b,m);b.onkeydown=e=>{if(e.target===b&&["Enter"," "].includes(e.key)){e.preventDefault();b.click();pop.firstChild?.focus()}};
  b.append(label);if(m.metadata?.reply_to)b.append(quoted(r.items.find(x=>x.id===m.metadata.reply_to)));
+ if(group.length>1){
+  b.classList.add('album');
+  const grid=elem('div','','sjGrid'),links=elem('div','','sjDownloads');
+  group.forEach((item,index)=>{
+   const tile=elem('div',''),slot=elem('div','','inlinePhoto');
+   tile.dataset.photoId=item.id;tile.append(slot);grid.append(tile);
+   slot.loadPhoto=()=>peekImage(cid,item,slot,0,true);
+   if(watchPhotos)watchPhotos.observe(slot);else queueMicrotask(slot.loadPhoto);
+   const btn=action('ดาวน์โหลด '+(index+1),()=>fileDownload(cid,item,btn),'secondary file-link');
+   links.append(btn);
+  });
+  b.append(grid,label,links);
+  if(prev)prev.replaceWith(b);else box.insertBefore(b,box.children[i]||null);
+  return;
+ }
  b.append(document.createTextNode(m.file&&(!m.body||m.body===m.filename)?'':m.body||'['+m.message_type+']'));
  if(m.file){
  if(m.message_type==='image'||/\.(jpe?g|png|webp)$/i.test(m.filename||'')){
@@ -1306,7 +1349,7 @@ function fitChat(){
 }
 window.visualViewport?.addEventListener('resize',fitChat);
 fitChat();
-let fileTurn=0;
+
 async function shrinkPhoto(file){
  const url=URL.createObjectURL(file);
  try{
@@ -1321,7 +1364,7 @@ async function shrinkPhoto(file){
   throw Error();
  }finally{URL.revokeObjectURL(url)}
 }
-let instantFile=false;
+
 for(const input of [$('fileInput'),$('mediaPick'),$('docPick')]){
  input.onclick=e=>{
   if(!selected||sending||$('sendForm').hidden){e.preventDefault();return}
@@ -1329,41 +1372,75 @@ for(const input of [$('fileInput'),$('mediaPick'),$('docPick')]){
  };
  input.onchange=chooseAttachment
 }
+function setSending(value){
+ sending=value;
+ for(const id of ['exitRoom','sendButton','attachFile','removeFile','message','quickReplies'])$(id).disabled=value;
+ if(value)$('sendError').textContent='';
+}
+async function sendSingleFile(file,cid){
+ const replyId=replying?.id;
+ if((/^image\/(jpeg|png|webp|heic|heif|gif|avif)$/i.test(file.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name))&&
+    (file.size>1048576||!/\.(jpe?g|png|webp)$/i.test(file.name))){
+  try{file=await shrinkPhoto(file)}catch{throw Error('ย่อรูปไม่สำเร็จ')}
+ }
+ if(!file.size||file.size>1048576||!/\.(jpe?g|png|webp|pdf|mp4|mov)$/i.test(file.name))
+  throw Error('รองรับ JPG, PNG, WebP, PDF, MP4 หรือ MOV ไม่เกิน 1 MB');
+ const upload=await readFile(file);
+ if(selected!==cid||!token)throw Error('ออกจากห้องแล้ว');
+ await api('/conversations/'+cid+'/messages',{method:'POST',body:JSON.stringify({
+  body:'',reply_to:replyId,upload,filename:file.name,ref:crypto.randomUUID().replaceAll('-','')
+ })});
+ if(replyId&&selected===cid)resetReply();
+}
 async function chooseAttachment(e){
- if(sending||pickedRoom!==selected||!selected)return;
- tray();
- const el=e.target;let files=[...(el.files||[])];el.value='';if(!files.length)return;if(files.length>10){alert('ส่งได้สูงสุด 10 ภาพต่อครั้ง');files=files.slice(0,10)}const cid=selected;instantFile=el.id!=='fileInput'||files.length>1;for(let f of files){if(selected!==cid||!token)break;
- clearFile();const turn=fileTurn;
- if((/^image\/(jpeg|png|webp|heic|heif|gif|avif)$/i.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name))&&(f.size>1048576||!/\.(jpe?g|png|webp)$/i.test(f.name))){
-  $('attachNote').textContent='กำลังย่อรูป…';
-  try{f=await shrinkPhoto(f)}catch{if(turn===fileTurn){clearFile();$('sendError').textContent='ย่อรูปไม่สำเร็จ กรุณาเลือกรูปอื่น'}if(instantFile)continue;return}
-  if(turn!==fileTurn||selected!==cid||!token)break;
+ const input=e.target,files=Array.from(input.files||[]),cid=selected;
+ input.value='';
+ if(!files.length||sending||pickedRoom!==cid||!cid)return;
+ if(files.length>10){alert('ส่งได้สูงสุด 10 ไฟล์ต่อครั้ง');return}
+ tray();setSending(true);
+ const note=$('attachNote'),errors=[];
+ note.setAttribute('role','status');
+ try{
+  for(const [i,file] of files.entries()){
+   if(selected!==cid||!token)return;
+   note.textContent='กำลังส่ง '+(i+1)+'/'+files.length+'... '+file.name;
+   let url;
+   try{
+    if(/^(image|video)\//.test(file.type)){
+     const preview=document.createElement(file.type.startsWith('video/')?'video':'img');
+     preview.alt=file.name;preview.muted=true;preview.playsInline=true;
+     preview.src=url=URL.createObjectURL(file);note.prepend(preview);
+    }
+    await sendSingleFile(file,cid);
+   }catch(err){errors.push(file.name+' · '+err.message)}
+   finally{if(url)URL.revokeObjectURL(url)}
+  }
+  if(selected!==cid||!token)return;
+  note.textContent='ส่งแล้ว '+(files.length-errors.length)+'/'+files.length+' ไฟล์';
+  $('sendError').textContent=errors.join(' / ');
+  try{await loadMessages();await loadRooms()}catch(err){$('sendError').textContent+=' '+err.message}
+  if(selected===cid)$('messages').scrollTop=$('messages').scrollHeight;
+ }finally{
+  setSending(false);
+  if(selected===cid)note.textContent='';
  }
- if(!f.size||f.size>1048576||!/\.(jpe?g|png|webp|pdf|mp4|mov)$/i.test(f.name)){
-  $('sendError').textContent='รองรับ JPG, PNG, WebP, PDF, MP4 หรือ MOV ไม่เกิน 1 MB';if(instantFile)continue;return
- }
-
- selectedFile=f;pendingRef=null;$('attachNote').textContent='แนบไฟล์: '+f.name+' · ดูได้ 7 วัน';$('removeFile').hidden=false;$('sendError').textContent='';
- if(instantFile){
-  $('attachNote').textContent='กำลังส่ง '+f.name;
-  await $('sendForm').onsubmit({preventDefault(){}});continue
- }
- if(/\.(png|jpe?g|webp|mov|mp4)$/i.test(f.name)){
-  const media=elem(/\.(mov|mp4)$/i.test(f.name)?'video':'img','');
-  media.controls=true;media.playsInline=true;media.src=localPreview=URL.createObjectURL(f);$('attachNote').prepend(media)
- } }
-};
+}
 $('removeFile').onclick=clearFile;
-$('message').oninput=()=>{if(!instantFile)pendingRef=null;const el=$('message');el.style.height='44px';el.style.height=Math.min(120,Math.max(44,el.scrollHeight))+'px'};
+$('message').oninput=()=>{pendingRef=null;const el=$('message');el.style.height='44px';el.style.height=Math.min(120,Math.max(44,el.scrollHeight))+'px'};
 $('message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sendForm').requestSubmit()}};
 function readFile(f){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('อ่านไฟล์ไม่สำเร็จ'));reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(f)})}
 $('sendForm').onsubmit=async e=>{
- e.preventDefault();if(!selected||sending||$('attachNote').textContent==='กำลังย่อรูป…')return;
- const onlyFile=instantFile&&!!selectedFile;
- const body=onlyFile?'':$('message').value.trim(),f=selectedFile,cid=selected;if(!body&&!f)return;
- $('exitRoom').disabled=true; sending=true;$('sendButton').disabled=true;$('attachFile').disabled=true;$('removeFile').disabled=true;$('message').disabled=true;$('quickReplies').disabled=true;$('sendError').textContent='';
- try{const upload=f?await readFile(f):undefined;if(selected!==cid||!token)return;pendingRef=pendingRef||crypto.randomUUID().replaceAll('-','');await api('/conversations/'+cid+'/messages',{method:'POST',body:JSON.stringify({body,reply_to:replying?.id,upload,filename:f?.name,ref:pendingRef})});if(selected!==cid)return;if(!onlyFile){$('message').value='';$('message').style.height='44px'}resetReply();clearFile();await loadMessages();await loadRooms();$('messages').scrollTop=$('messages').scrollHeight}
- catch(err){if(onlyFile&&selectedFile===f)$('attachNote').textContent='ยังยืนยันการส่งไม่ได้ · กดส่งเพื่อลองอีกครั้ง · '+f.name;showError(err)}finally{sending=false;$('exitRoom').disabled=false;$('sendButton').disabled=false;$('attachFile').disabled=false;$('removeFile').disabled=false;$('message').disabled=false;$('quickReplies').disabled=false}
+ e.preventDefault();
+ const cid=selected,body=$('message').value.trim();
+ if(!cid||sending||!body)return;
+ setSending(true);
+ try{
+  pendingRef=pendingRef||crypto.randomUUID().replaceAll('-','');
+  await api('/conversations/'+cid+'/messages',{method:'POST',body:JSON.stringify({body,reply_to:replying?.id,ref:pendingRef})});
+  if(selected!==cid)return;
+  $('message').value='';$('message').style.height='44px';resetReply();clearFile();
+  await loadMessages();await loadRooms();$('messages').scrollTop=$('messages').scrollHeight
+ }catch(err){showError(err)}finally{setSending(false)}
 };
 async function loadReplies(){const r=await api('/quick-replies');replies=r.items;$('quickReplies').replaceChildren(new Option('เลือกข้อความตอบกลับ',''));replies.forEach(x=>$('quickReplies').append(new Option(x.title,x.id)));if(!$('replyModal').hidden)renderReplyManager()}
 function useReply(r){if(!selected||$('sendForm').hidden||sending)return;$('message').value=r.body.replaceAll('{{shop}}','SAIJAI T-Shirt').replaceAll('{{customer}}',()=>chatRoom?.customer_name||'ลูกค้า');$('message').dispatchEvent(new Event('input'));pendingRef=null;closeReplyManager();$('message').focus()}
