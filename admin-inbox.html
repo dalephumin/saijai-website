@@ -477,7 +477,10 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 @media(max-width:720px){
   #inbox .chathead .live-bar{margin:4px auto 0;justify-content:center}
 }
-
+@media(min-width:721px){
+   #inbox .chathead{flex-direction:row-reverse;justify-content:flex-end;gap:10px}
+   #inbox .chathead>div{flex:1;min-width:0}
+}
 .oa-panel{display:none}
 @media(min-width:1024px){
   #inbox .inbox-grid{
