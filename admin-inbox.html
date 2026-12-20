@@ -534,7 +534,7 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
  #inbox .chathead #chatMore{grid-area:1/3;width:44px;margin:0}
  #inbox .chathead #liveBar{margin:4px auto 0;justify-content:center}
 }
-</style><script src="/chat-photos.js?v=89acb45"></script></head>
+</style><script src="/chat-photos.js?v=e9d6bc5"></script></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
 <h1 class="login-brand"><svg viewBox="0 0 340 92" role="img" aria-label="SAIJAI T-Shirt" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0015" d="M4 39 36 7H59V85H31V39L18 52Z"/><path fill="#fff" d="M65 7H88L120 39 106 52 93 39V85H65Z"/><path stroke="#fff" stroke-width="1.2" d="M137 6V86"/><g fill="#fff" font-family="Arial, sans-serif" font-weight="600"><text x="153" y="44" font-size="43" letter-spacing="5">SAIJAI</text><text x="155" y="79" font-size="19" letter-spacing="10">T-SHIRT</text></g></svg></h1>
@@ -619,7 +619,7 @@ function saveToken(value,remember){
  storage.setItem(tokenKey,value);
 }
 let token=readToken(),me=null,selected=null,replies=[],active=false,polling=false,editing=null,sending=false,pendingRef=null,messageSig='',roomSig='',roomRequest=0,messageRequest=0,heartbeatBusy=false;
-const errText={price_not_allowed_on_webchat:'ไม่อนุญาตให้แจ้งราคาผ่านแชทเว็บไซต์ กรุณาให้ลูกค้าติดต่อ LINE เพื่อประเมินงาน',unsupported_file:'รองรับ JPG, PNG, WebP หรือ PDF เท่านั้น',file_too_large:'ไฟล์ต้องไม่เกิน 1 MB',unsupported_conversation_source:'ห้องนี้ไม่ได้เชื่อมกับ Live Chat ใหม่',conversation_not_open:'ห้องสนทนาปิดอยู่',unauthorized:'กรุณาเข้าสู่ระบบใหม่',invalid_credentials:'Username หรือ Password ไม่ถูกต้อง'};
+const errText={price_not_allowed_on_webchat:'ไม่อนุญาตให้แจ้งราคาผ่านแชทเว็บไซต์ กรุณาให้ลูกค้าติดต่อ LINE เพื่อประเมินงาน',unsupported_file:'รองรับ JPG, PNG, WebP หรือ PDF เท่านั้น',file_too_large:'ไฟล์ต้องไม่เกิน 3 MB',unsupported_conversation_source:'ห้องนี้ไม่ได้เชื่อมกับ Live Chat ใหม่',conversation_not_open:'ห้องสนทนาปิดอยู่',unauthorized:'กรุณาเข้าสู่ระบบใหม่',invalid_credentials:'Username หรือ Password ไม่ถูกต้อง'};
 async function api(path,options={}){
  const sentToken=token;
  const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;
@@ -1386,7 +1386,7 @@ async function shrinkPhoto(file){
   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
   for(const quality of [.86,.7,.5,.35]){
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
-   if(blob&&blob.size<=1048576)return new File([blob],'photo.jpg',{type:'image/jpeg'});
+   if(blob&&blob.size<=3145728)return new File([blob],'photo.jpg',{type:'image/jpeg'});
   }
   throw Error();
  }finally{URL.revokeObjectURL(url)}
@@ -1407,11 +1407,11 @@ function setSending(value){
 async function sendSingleFile(file,cid,album){
  const replyId=replying?.id;
  if((/^image\/(jpeg|png|webp|heic|heif|gif|avif)$/i.test(file.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name))&&
-    (file.size>1048576||!/\.(jpe?g|png|webp)$/i.test(file.name))){
+    (file.size>3145728||!/\.(jpe?g|png|webp)$/i.test(file.name))){
   try{file=await shrinkPhoto(file)}catch{throw Error('ย่อรูปไม่สำเร็จ')}
  }
- if(!file.size||file.size>1048576||!/\.(jpe?g|png|webp|pdf|mp4|mov)$/i.test(file.name))
-  throw Error('รองรับ JPG, PNG, WebP, PDF, MP4 หรือ MOV ไม่เกิน 1 MB');
+ if(!file.size||file.size>3145728||!/\.(jpe?g|png|webp|pdf|mp4|mov)$/i.test(file.name))
+  throw Error('รองรับ JPG, PNG, WebP, PDF, MP4 หรือ MOV ไม่เกิน 3 MB');
  const upload=await readFile(file);
  if(selected!==cid||!token)throw Error('ออกจากห้องแล้ว');
  await api('/conversations/'+cid+'/messages',{method:'POST',body:JSON.stringify({
@@ -1719,4 +1719,4 @@ saveRoomFlags = function(f){
 setInterval(() => {
   if (chatRoom && Number(chatRoom.live_until || 0) > 0) renderLiveBar(chatRoom);
 }, 1000);
-</script><script src="/admin-push.js?v=customer-2"></script></body></html>
+</script><script src="/admin-push.js?v=each-3"></script></body></html>
