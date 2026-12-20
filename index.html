@@ -1281,11 +1281,14 @@ const _sjImgCache=new Map();
 function attach(el,m,key,staff){
  if(!m.file)return;
  const name=m.filename||m.body||'ไฟล์แนบ';
- const isImg=/\.(jpe?g|png|webp|gif)$/i.test(name);
+ const isImg=m.message_type==='image'||/\.(jpe?g|png|webp|gif)$/i.test(name);
  const fetchFile=async()=>{
-  const r=await fetch(staff?'/staff':'https://saijai-t-shirt-bot-sg.onrender.com/api/inbox/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(staff?{key,action:'file',file:m.file}:{session:key,action:'file',file:m.file})});
-  if(!r.ok||!r.headers.get('content-type')?.startsWith('application/octet-stream'))throw Error();
-  return r.blob();
+  const r=await fetch(staff?'/staff':'https://saijai-t-shirt-bot-sg.onrender.com/api/inbox/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json',Accept:isImg?'image/*':'application/octet-stream'},body:JSON.stringify(staff?{key,action:'file',file:m.file}:{session:key,action:'file',file:m.file})});
+  if(!r.ok)throw Error();
+  const blob=await r.blob();
+  if(!isImg||/^image\/(jpeg|png|webp|gif)$/i.test(blob.type))return blob;
+  const ext=name.split('.').pop().toLowerCase();
+  return blob.slice(0,blob.size,'image/'+(ext==='jpg'?'jpeg':ext));
  };
  const getUrl=()=>{
   const k=(staff?'s:':'c:')+m.file;
@@ -1301,7 +1304,9 @@ function attach(el,m,key,staff){
   img.style.cssText='display:block;max-width:100%;max-height:260px;width:auto;height:auto;border-radius:12px;margin:6px 0;object-fit:contain;background:#edf2f8;cursor:pointer';
   img.tabIndex=0;img.setAttribute('role','button');img.dataset.gallery=m.id;
   img.gallery={from:m.role==='ลูกค้า'?'คุณ':'SAIJAI T-Shirt',time:m.stamp,name,src:getUrl};
-  img.onclick=()=>{
+  img.style.webkitTouchCallout='none';img.draggable=false;
+  img.onclick=e=>{
+   e.preventDefault();e.stopPropagation();
    const photos=[...log.querySelectorAll('img[data-gallery]')];
    showChatPhotos(photoDialog,photos.map(pic=>pic.gallery),photos.indexOf(img));
   };
@@ -1559,14 +1564,14 @@ async function loginFetch(path,body){
  }finally{clearTimeout(timer)}
 }
 pruneFlows();
-let auth=null,last=0,pending,busy=false,seq=0,until=0,upload='',uploadName='';
+let preparing=false,auth=null,last=0,pending,busy=false,seq=0,until=0,upload='',uploadName='';
 function validAuth(x){return x&&typeof x.session==='string'&&x.expiresAt>Math.floor(Date.now()/1000)&&typeof x.profile?.displayName==='string'}
 try{const x=JSON.parse(localStorage.getItem(sessionKey)||'null');if(validAuth(x))auth=x;else localStorage.removeItem(sessionKey)}catch{}
 function renderLogin(){
  const active=!!validAuth(auth);
  d.dataset.auth=active?'active':'guest';
  $('#login-start').hidden=active;$('#login-fallback').hidden=active;$('#login-note').hidden=active;$('#login-profile').hidden=!active;
- input.disabled=!active;$('#plus').disabled=!active;$('form button:last-child').disabled=!active||busy;
+ input.disabled=!active||preparing;$('#plus').disabled=!active||preparing;$('form button:last-child').disabled=!active||busy||preparing;
  input.placeholder=active?'ข้อความ หรือ + แนบไฟล์':'เข้าสู่ระบบเพื่อเริ่มแชท';
  if(active){
    $('#login-name').textContent=auth.profile.displayName;
@@ -1695,29 +1700,82 @@ $('#close').onclick=()=>d.close();
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerText);$('#copy').textContent='✓';setTimeout(()=>$('#copy').textContent='⧉',1600)}catch{warn.textContent='เลือกข้อความเพื่อคัดลอกได้เลยค่ะ'}};
 
  $('#plus').onclick=()=>{if(auth)$('#pick').click()};
+async function shrinkPhoto(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.width,img.height));
+  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  for(const quality of [.86,.7,.5,.35]){
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+   if(blob&&blob.size<=1048576)return new File([blob],'photo.jpg',{type:'image/jpeg'});
+  }
+  throw Error();
+ }finally{URL.revokeObjectURL(url)}
+}
  $('#pick').onchange=async()=>{
- const el=$('#pick');let files=[...(el.files||[])];el.value='';if(!files.length||busy||!auth)return;if(files.length>10){alert('ส่งได้สูงสุด 10 ภาพต่อครั้ง');files=files.slice(0,10)}if(files.length>1){const selectedSession=auth.session;for(const f of files){if(!auth||auth.session!==selectedSession)break;if(f.size>1048576||!f.size){warn.textContent='เลือก JPG, PNG, WebP หรือ PDF ไม่เกิน 1 MB';continue}const dataUrl=await new Promise(ok=>{const rd=new FileReader();rd.onload=()=>ok(String(rd.result||''));rd.onerror=()=>ok('');rd.readAsDataURL(f)});if(!dataUrl)continue;if(!auth||auth.session!==selectedSession)break;upload=dataUrl.split(',')[1];uploadName=f.name;pending=null;await sync(f.name,f!==files.at(-1));if(!auth||warn.textContent.includes('ส่งถี่เกินไป')||upload)break}return}const f=files[0];
- if(f.size>1048576||!f.size){warn.textContent='เลือก JPG, PNG, WebP หรือ PDF ไม่เกิน 1 MB';return}
- const selectedSession=auth.session;const rd=new FileReader();rd.onload=()=>{if(auth?.session!==selectedSession)return;upload=rd.result.split(',')[1];uploadName=f.name;pending=null;warn.textContent='แนบ '+f.name+' · แตะที่นี่เพื่อยกเลิก';warn.onclick=()=>{upload='';uploadName='';pending=null;warn.textContent=''}};rd.readAsDataURL(f)
+  const el=$('#pick'),files=Array.from(el.files||[]);
+  el.value='';
+  if(!files.length||busy||preparing||!auth)return;
+  if(files.length>10){alert('ส่งได้สูงสุด 10 ไฟล์ต่อครั้ง');return}
+  const session=auth.session,album=hex(),ready=[],failed=[];
+  preparing=true;renderLogin();warn.onclick=null;
+  upload='';uploadName='';pending=null;
+  try{
+   for(let f of files){
+    if(auth?.session!==session)return;
+    warn.textContent='กำลังเตรียม '+f.name;
+    try{
+     if(f.type.startsWith('image/')&&(f.size>1048576||!/^image\/(jpeg|png|webp)$/i.test(f.type)))f=await shrinkPhoto(f);
+     if(!f.size||f.size>1048576)throw Error();
+     ready.push(f);
+    }catch{failed.push(f.name)}
+   }
+   for(const [index,f] of ready.entries()){
+    if(auth?.session!==session)return;
+    warn.textContent='กำลังส่ง '+(index+1)+'/'+ready.length+'...';
+    const data=await new Promise(resolve=>{
+     const rd=new FileReader();rd.onload=()=>resolve(rd.result.split(',')[1]);
+     rd.onerror=rd.onabort=()=>resolve('');rd.readAsDataURL(f);
+    });
+    if(auth?.session!==session)return;
+    if(!data){failed.push(f.name);continue}
+    upload=data;uploadName=f.name;pending=null;
+    if(files.length===1){
+     warn.textContent='แนบ '+f.name+' · แตะที่นี่เพื่อยกเลิก';
+     warn.onclick=()=>{upload='';uploadName='';pending=null;warn.textContent=''};
+     return;
+    }
+    await sync(f.name,index<ready.length-1,album);
+    if(auth?.session!==session||upload)return;
+   }
+   if(auth?.session===session&&failed.length)warn.textContent='เตรียมไฟล์ไม่ได้: '+failed.join(', ')+' · ลองใช้ JPG, PNG, WebP หรือ PDF ไม่เกิน 1 MB';
+  }finally{preparing=false;renderLogin()}
  };
  input.required=false;
 function photoGroups(items){
  const groups=[];
- const photo=m=>m?.file&&(m.message_type==='image'||/\.(jpe?g|png|webp|gif)$/i.test(m.filename||''));
+ const photo=m=>m?.file&&(m.message_type==='image'||/\.(jpe?g|png|webp|gif)$/i.test(m.filename||m.body||''));
  const stamp=m=>m.stamp??Date.parse(m.created_at);
+ const album=m=>m.album||m.metadata?.album;
+ const receipt=m=>(m?.sender_type==='assistant'||m?.role==='ตัวช่วยอัตโนมัติ')&&m.body==='ได้รับไฟล์แล้วค่ะ กรุณารอแอดมินตรวจสอบ';
  for(const m of items){
-  const group=groups.at(-1),prev=group?.at(-1);
+  const ack=receipt(groups.at(-1)?.[0]);
+  const group=groups.at(ack?-2:-1),prev=group?.at(-1);
   if(photo(prev)&&photo(m)&&prev.sender_type===m.sender_type&&prev.role===m.role&&
      prev.sender_admin_id===m.sender_admin_id&&prev.senderKey===m.senderKey&&
-     Math.abs(stamp(m)-stamp(prev))<=120000)group.push(m);
-  else groups.push([m]);
+     ((album(m)&&album(m)===album(prev))||Math.abs(stamp(m)-stamp(prev))<=120000)){
+   if(ack)groups.pop();
+   group.push(m);
+  }else groups.push([m]);
  }
  return groups;
 }
- async function sync(message,moreImages=false){
+ async function sync(message,moreImages=false,album){
  if(!validAuth(auth)){if(auth){clearLogin();resetLoginButton()}return}if(busy)return;
  const ticket=++seq,session=auth.session;
- if(message){busy=true;$('form button').disabled=true;warn.textContent='';if(pending?.message!==message)pending={message,ref:hex(),upload,filename:uploadName,more_images:moreImages}}
+ if(message){busy=true;$('form button').disabled=true;warn.textContent='';if(pending?.message!==message)pending={message,ref:hex(),upload,filename:uploadName,album,more_images:moreImages}}
  try{
  const r=await fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/inbox/customer',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(message?{session,action:'send',...pending}:{session,action:'read'}),signal:AbortSignal.timeout(message?45000:20000)});
  if(r.status===401){if(ticket===seq){clearLogin();warn.textContent='เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่';resetLoginButton()}return}if(!r.ok)throw Error(r.status);
@@ -1765,7 +1823,7 @@ function photoGroups(items){
  }catch(e){if(ticket!==seq)return;status.textContent='เชื่อมต่อไม่ได้ · ติดต่อผ่าน LINE';if(message)warn.textContent=e.message==="413"?"ไฟล์มีขนาดใหญ่เกินไป กรุณาเลือกไฟล์ไม่เกิน 1 MB":e.message==="415"?"รองรับ JPG PNG WebP และ PDF เท่านั้น":e.message==='429'?'ส่งถี่เกินไป กรุณารอ 1 นาที':'ยังยืนยันการส่งไม่ได้ ลองอีกครั้งหรือทัก LINE'}
  finally{if(message&&ticket===seq){busy=false;renderLogin()}}
 }
-$('form').onsubmit=e=>{e.preventDefault();if(input.value.trim()||upload)sync(upload?'ไฟล์แนบ':input.value)};
+$('form').onsubmit=e=>{e.preventDefault();if(!preparing&&(input.value.trim()||upload))sync(upload?'ไฟล์แนบ':input.value)};
 const quickAnswers=['รับสกรีนเสื้อเริ่มต้น 1 ตัวค่ะ','เลือกไซซ์จากตารางขนาดเสื้อ หรือสอบถามร้านพร้อมแจ้งรอบอกและขนาดเสื้อที่ใส่สบาย','DTG พิมพ์ลงบนผ้าคอตตอนโดยตรง เหมาะกับลายละเอียดและภาพถ่าย ส่วน DTF พิมพ์ผ่านฟิล์มแล้วถ่ายลงผ้า ใช้ได้กับผ้าหลายประเภท','ระยะเวลาขึ้นกับคิว จำนวน และแบบงาน หากมีไฟล์พร้อมพิมพ์ กดเช็กคิวเพื่อดูรอบมาตรฐานค่ะ'];
 root.querySelectorAll('nav button:not(#sample-open):not(#queue-open)').forEach((b,i)=>b.onclick=()=>{
  if(!validAuth(auth))return;
