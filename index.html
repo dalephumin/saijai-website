@@ -1668,7 +1668,14 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerTe
  for(const m of msgs){
  const el=document.createElement('article'),label=document.createElement('small');
  label.textContent=(m.role==='ลูกค้า'?'คุณ':m.role)+' · '+new Date(m.stamp).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
- el.append(label,m.body);if(m.role==='ลูกค้า')el.className='mine';attach(el,m,session,false);log.append(el)
+ el.append(label);
+ if(m.reply_to){
+  const src=msgs.find(x=>x.id===m.reply_to),quote=document.createElement('div');
+  quote.style.cssText='border-left:3px solid #c81020;padding:4px 9px;margin:6px 0;background:#edf2f8;color:#10263d;font-size:14px;overflow-wrap:anywhere';
+  quote.textContent=src?'↩ '+(src.role==='ลูกค้า'?'คุณ':src.role)+' · '+(src.filename?'📎 '+src.filename:String(src.body).slice(0,120)):'↩ ข้อความก่อนหน้า';
+  el.append(quote);
+ }
+ el.append(m.body);if(m.role==='ลูกค้า')el.className='mine';attach(el,m,session,false);log.append(el)
  }
  supplementLatest(msgs);
  if(!d.open&&msgs.at(-1)?.role==='ร้าน'){btn.style.outline='4px solid #081e37';btn.setAttribute('aria-label','ข้อความใหม่จากร้าน')}
