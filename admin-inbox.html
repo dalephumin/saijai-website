@@ -621,7 +621,7 @@ const menu=$('manage');
 let targetRoom=null, previewSeq=0;
 function flagKey(c){return 'sj_room:'+me.id+':'+c.id}
 function flags(c){
- try{return JSON.parse(localStorage.getItem(flagKey(c)))||{}}catch{return {}}
+ let local={};try{local=JSON.parse(localStorage.getItem(flagKey(c)))||{}}catch{}if(c&&c.flags&&typeof c.flags==='object')return {...local,...c.flags};return local;}function syncRoomFlags(c,f){if(!c||!c.id)return;c.flags=f;try{localStorage.setItem(flagKey(c),JSON.stringify(f))}catch{}api('/conversations/'+c.id+'/flags',{method:'POST',body:JSON.stringify(f)}).catch(()=>{})
 }
 function hideManage(){
  targetRoom=null;previewSeq++;menu.close();
@@ -690,7 +690,7 @@ $('chatMore').onclick=()=>{
  sheetSeq++;sheetHome();sheet.showModal();muteTool.querySelector('span').textContent='แจ้งเตือน';deviceMute(false);
 };
 function saveRoomFlags(f){
- localStorage.setItem(flagKey(chatRoom),JSON.stringify(f));
+ syncRoomFlags(chatRoom,f);
  $('customer').textContent=f.alias||chatRoom.customer_name||'ลูกค้าเว็บไซต์';
  shutSheet();roomSig='';loadRooms().catch(showError);
 }
@@ -757,7 +757,7 @@ function editTags(){
   createTag();
   const latest=catalog();
   if(!keep(key,[...new Set([...chosen,...latest.all,...all])]))return;
-  if(keep(flagKey(chatRoom),{...flags(chatRoom),tags:[...chosen]})){
+  const nextFlags={...flags(chatRoom),tags:[...chosen]};if(keep(flagKey(chatRoom),nextFlags)){syncRoomFlags(chatRoom,nextFlags);
    roomSig='';loadRooms().catch(showError);toTools();
   }
  };
@@ -770,7 +770,7 @@ function listNotes(){
  function save(next){
   const f=flags(chatRoom);
   if(JSON.stringify(f.notes||[])!==JSON.stringify(original)){alert('โน้ตมีการเปลี่ยนแปลง กรุณาตรวจสอบอีกครั้ง');listNotes();return}
-  if(keep(flagKey(chatRoom),{...f,notes:next})){sheetHome();listNotes()}
+  const nextFlags={...f,notes:next};if(keep(flagKey(chatRoom),nextFlags)){syncRoomFlags(chatRoom,nextFlags);sheetHome();listNotes()}
  }
  function write(i=-1){
   const n=notes[i];
@@ -1008,7 +1008,7 @@ $('choices').onclick=async e=>{
    await api('/conversations/'+c.id,{method:'DELETE'});
   }else{
    const f=flags(c);f[action]=!f[action];if(action==='todo')f.done=false;
-   localStorage.setItem(flagKey(c),JSON.stringify(f));
+   syncRoomFlags(c,f);
    hideManage();
   }
   roomSig='';await loadRooms();
