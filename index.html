@@ -1687,6 +1687,7 @@ async function completeLogin(){
  history.replaceState(null,'',url.pathname+url.search+url.hash);
  if(!d.open)d.showModal();
  if(error||!code||!saved){
+  if(!error&&code&&!saved&&validAuth(auth)){callbackInProgress=false;resetLoginButton();renderLogin();warn.textContent='';await sync();return true;}
   callbackInProgress=false;resetLoginButton();
   warn.textContent=error?'ยังไม่ได้อนุญาต LINE Login กรุณาลองอีกครั้ง':'ยืนยัน LINE ไม่สำเร็จ กรุณาลองเข้าสู่ระบบผ่านเบราว์เซอร์';
   return true;
@@ -1831,10 +1832,10 @@ function photoGroups(items){
  if(!d.open&&msgs.at(-1)?.role==='ร้าน'){btn.style.outline='4px solid #081e37';btn.setAttribute('aria-label','ข้อความใหม่จากร้าน')}
  if(bottom||message||!last)main.scrollTop=main.scrollHeight;
  last=next
- }catch(e){if(ticket!==seq)return;status.textContent='เชื่อมต่อไม่ได้ · ติดต่อผ่าน LINE';if(message)warn.textContent=e.message==="413"?"ไฟล์มีขนาดใหญ่เกินไป กรุณาเลือกไฟล์ไม่เกิน 3 MB":e.message==="415"?"รองรับ JPG PNG WebP และ PDF เท่านั้น":e.message==='429'?'ส่งถี่เกินไป กรุณารอ 1 นาที':'ยังยืนยันการส่งไม่ได้ ลองอีกครั้งหรือทัก LINE'}
+ }catch(e){if(ticket!==seq)return;status.textContent='เชื่อมต่อไม่ได้ · ติดต่อผ่าน LINE';if(message)warn.textContent=e.message==="413"?"ไฟล์มีขนาดใหญ่เกินไป กรุณาเลือกไฟล์ไม่เกิน 3 MB":e.message==="415"?"รองรับ JPG PNG WebP และ PDF เท่านั้น":e.message==='429'?'ส่งถี่เกินไป กรุณารอ 1 นาที':upload?'ส่งไฟล์ไม่สำเร็จ กดส่งเพื่อลองอีกครั้ง หรือเลือกไฟล์ใหม่':'ยังยืนยันการส่งไม่ได้ ลองอีกครั้งหรือทัก LINE'}
  finally{if(message&&ticket===seq){busy=false;renderLogin()}}
 }
-$('form').onsubmit=e=>{e.preventDefault();if(!preparing&&(input.value.trim()||upload))sync(upload?'ไฟล์แนบ':input.value)};
+$('form').onsubmit=e=>{e.preventDefault();if(!preparing&&(input.value.trim()||upload))sync(upload?(pending?.message||'ไฟล์แนบ'):input.value)};
 const quickAnswers=['รับสกรีนเสื้อเริ่มต้น 1 ตัวค่ะ','เลือกไซซ์จากตารางขนาดเสื้อ หรือสอบถามร้านพร้อมแจ้งรอบอกและขนาดเสื้อที่ใส่สบาย','DTG พิมพ์ลงบนผ้าคอตตอนโดยตรง เหมาะกับลายละเอียดและภาพถ่าย ส่วน DTF พิมพ์ผ่านฟิล์มแล้วถ่ายลงผ้า ใช้ได้กับผ้าหลายประเภท','ระยะเวลาขึ้นกับคิว จำนวน และแบบงาน หากมีไฟล์พร้อมพิมพ์ กดเช็กคิวเพื่อดูรอบมาตรฐานค่ะ'];
 root.querySelectorAll('nav button:not(#sample-open):not(#queue-open)').forEach((b,i)=>b.onclick=()=>{
  if(!validAuth(auth))return;
