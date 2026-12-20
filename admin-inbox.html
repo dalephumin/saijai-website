@@ -527,6 +527,13 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #attachNote:not(:empty){display:flex;align-items:center;gap:8px;font-size:13px}
 #attachNote :is(img,video){height:48px;width:48px;object-fit:cover;margin:0}
 .live-bar,.live-bar.is-live{background:#73767b;color:white}
+@media(min-width:821px){
+ #inbox .chathead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+ #inbox .chathead>div{grid-area:1/2;text-align:center;padding:0}
+ #inbox .chathead #exitRoom{grid-area:1/1;width:44px;margin:0}
+ #inbox .chathead #chatMore{grid-area:1/3;width:44px;margin:0}
+ #inbox .chathead #liveBar{margin:4px auto 0;justify-content:center}
+}
 </style><script src="/chat-photos.js?v=89acb45"></script></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -950,7 +957,7 @@ function forgetPhotos(){resetReply();
 async function peekImage(cid,m,slot,seq,live=false){
  const stale=()=>live?(!slot.isConnected||selected!==cid):seq!==previewSeq;
  try{
-  const r=await fetch(API+'/conversations/'+cid+'/files/'+m.file,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  const r=await fetch(API+'/conversations/'+cid+'/files/'+m.file,{headers:{Accept:'image/*',Authorization:'Bearer '+token},cache:'no-store'});
   if(stale())return;
   if(r.status===401){logout();return}
   if(!r.ok)return;
@@ -1160,7 +1167,7 @@ function registerPhoto(slot,m,cid){
   src:async()=>{
    const url=slot.querySelector('img')?.src;
    if(url)return url;
-   const response=await fetch(API+'/conversations/'+cid+'/files/'+m.file,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+   const response=await fetch(API+'/conversations/'+cid+'/files/'+m.file,{headers:{Accept:'image/*',Authorization:'Bearer '+token},cache:'no-store'});
    if(!response.ok)throw Error();
    return response.blob();
   }
@@ -1268,14 +1275,19 @@ function restoreScroll(box,anchor){
 }
 function photoGroups(items){
  const groups=[];
- const photo=m=>m?.file&&(m.message_type==='image'||/\.(jpe?g|png|webp|gif)$/i.test(m.filename||''));
+ const photo=m=>m?.file&&(m.message_type==='image'||/\.(jpe?g|png|webp|gif)$/i.test(m.filename||m.body||''));
  const stamp=m=>m.stamp??Date.parse(m.created_at);
+ const album=m=>m.album||m.metadata?.album;
+ const receipt=m=>(m?.sender_type==='assistant'||m?.role==='ตัวช่วยอัตโนมัติ')&&m.body==='ได้รับไฟล์แล้วค่ะ กรุณารอแอดมินตรวจสอบ';
  for(const m of items){
-  const group=groups.at(-1),prev=group?.at(-1);
+  const ack=receipt(groups.at(-1)?.[0]);
+  const group=groups.at(ack?-2:-1),prev=group?.at(-1);
   if(photo(prev)&&photo(m)&&prev.sender_type===m.sender_type&&prev.role===m.role&&
      prev.sender_admin_id===m.sender_admin_id&&prev.senderKey===m.senderKey&&
-     Math.abs(stamp(m)-stamp(prev))<=120000)group.push(m);
-  else groups.push([m]);
+     ((album(m)&&album(m)===album(prev))||Math.abs(stamp(m)-stamp(prev))<=120000)){
+   if(ack)groups.pop();
+   group.push(m);
+  }else groups.push([m]);
  }
  return groups;
 }
@@ -1392,7 +1404,7 @@ function setSending(value){
  for(const id of ['exitRoom','sendButton','attachFile','removeFile','message','quickReplies'])$(id).disabled=value;
  if(value)$('sendError').textContent='';
 }
-async function sendSingleFile(file,cid){
+async function sendSingleFile(file,cid,album){
  const replyId=replying?.id;
  if((/^image\/(jpeg|png|webp|heic|heif|gif|avif)$/i.test(file.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name))&&
     (file.size>1048576||!/\.(jpe?g|png|webp)$/i.test(file.name))){
@@ -1403,7 +1415,7 @@ async function sendSingleFile(file,cid){
  const upload=await readFile(file);
  if(selected!==cid||!token)throw Error('ออกจากห้องแล้ว');
  await api('/conversations/'+cid+'/messages',{method:'POST',body:JSON.stringify({
-  body:'',reply_to:replyId,upload,filename:file.name,ref:crypto.randomUUID().replaceAll('-','')
+  body:'',album,reply_to:replyId,upload,filename:file.name,ref:crypto.randomUUID().replaceAll('-','')
  })});
  if(replyId&&selected===cid)resetReply();
 }
@@ -1413,7 +1425,7 @@ async function chooseAttachment(e){
  if(!files.length||sending||pickedRoom!==cid||!cid)return;
  if(files.length>10){alert('ส่งได้สูงสุด 10 ไฟล์ต่อครั้ง');return}
  tray();setSending(true);
- const note=$('attachNote'),errors=[];
+ const note=$('attachNote'),errors=[],album=crypto.randomUUID().replaceAll('-','');
  note.setAttribute('role','status');
  try{
   for(const [i,file] of files.entries()){
@@ -1426,7 +1438,7 @@ async function chooseAttachment(e){
      preview.alt=file.name;preview.muted=true;preview.playsInline=true;
      preview.src=url=URL.createObjectURL(file);note.prepend(preview);
     }
-    await sendSingleFile(file,cid);
+    await sendSingleFile(file,cid,album);
    }catch(err){errors.push(file.name+' · '+err.message)}
    finally{if(url)URL.revokeObjectURL(url)}
   }
