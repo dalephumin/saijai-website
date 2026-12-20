@@ -539,8 +539,8 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 <div id="liveBar" class="live-bar" hidden><button type="button" id="liveToggle">แชทสด</button><span id="liveStatus" class="live-time"></span><button type="button" id="liveExtend" class="live-ext" hidden>+60 นาที</button></div></div><button type="button" id="exitRoom" aria-label="ออกจากห้องแชท" title="ออกจากห้องแชท (Esc)" aria-keyshortcuts="Escape" hidden>‹</button></header>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
 <div class="tools" id="replyTools" hidden><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button type="button" class="secondary" id="manageReplies">+ สร้าง / จัดการ</button></div>
-<form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
-<button type="button" data-pick="camera"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5a2 2 0 0 1 2 2v11H1V8a2 2 0 0 1 2-2 M12 8a5 5 0 1 0 .01 0M12 10a3 3 0 1 0 .01 0"/></svg>กล้อง</button><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 2h20v20H2z M4 18l6-9 4 6 2-3 4 6z M16 5a2 2 0 1 0 .01 0"/></svg>รูป & วิดีโอ<input id="mediaPick" type="file" accept="image/*,video/*" aria-label="เลือกรูปหรือวิดีโอแล้วส่งทันที"></label><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 1h18v15l-6 6H3z M6 5v2h9V5z M6 9v2h7V9z M14 15v7l7-7z"/></svg>ไฟล์<input id="docPick" type="file" accept="application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.mp4,.mov" aria-label="เลือกไฟล์แล้วส่งทันที"></label><button type="button" data-pick="replies"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2C-1 2-1 14 5 18L4 23 10 20C26 21 27 2 12 2Z M7 10a1.2 1.2 0 1 0 .01 0 M12 10a1.2 1.2 0 1 0 .01 0 M17 10a1.2 1.2 0 1 0 .01 0"/></svg>ข้อความตอบกลับ</button>
+<form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
+<button type="button" data-pick="camera"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5a2 2 0 0 1 2 2v11H1V8a2 2 0 0 1 2-2 M12 8a5 5 0 1 0 .01 0M12 10a3 3 0 1 0 .01 0"/></svg>กล้อง</button><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 2h20v20H2z M4 18l6-9 4 6 2-3 4 6z M16 5a2 2 0 1 0 .01 0"/></svg>รูป & วิดีโอ<input id="mediaPick" type="file" accept="image/*,video/*" multiple aria-label="เลือกรูปหรือวิดีโอแล้วส่งทันที"></label><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 1h18v15l-6 6H3z M6 5v2h9V5z M6 9v2h7V9z M14 15v7l7-7z"/></svg>ไฟล์<input id="docPick" type="file" accept="application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.mp4,.mov" multiple aria-label="เลือกไฟล์แล้วส่งทันที"></label><button type="button" data-pick="replies"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2C-1 2-1 14 5 18L4 23 10 20C26 21 27 2 12 2Z M7 10a1.2 1.2 0 1 0 .01 0 M12 10a1.2 1.2 0 1 0 .01 0 M17 10a1.2 1.2 0 1 0 .01 0"/></svg>ข้อความตอบกลับ</button>
 </div><div id="faces" hidden></div>
 </section>
 <aside id="oaPanel" class="oa-panel" aria-label="ข้อมูลลูกค้า"><p class="oa-muted">เลือกห้องแชทเพื่อดูรายละเอียดลูกค้า</p></aside>
@@ -1332,26 +1332,26 @@ for(const input of [$('fileInput'),$('mediaPick'),$('docPick')]){
 async function chooseAttachment(e){
  if(sending||pickedRoom!==selected||!selected)return;
  tray();
- let f=e.target.files[0];if(!f)return;
+ const el=e.target;let files=[...(el.files||[])];el.value='';if(!files.length)return;if(files.length>10){alert('ส่งได้สูงสุด 10 ภาพต่อครั้ง');files=files.slice(0,10)}const cid=selected;instantFile=el.id!=='fileInput'||files.length>1;for(let f of files){if(selected!==cid||!token)break;
  clearFile();const turn=fileTurn;
  if((/^image\/(jpeg|png|webp|heic|heif|gif|avif)$/i.test(f.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name))&&(f.size>1048576||!/\.(jpe?g|png|webp)$/i.test(f.name))){
   $('attachNote').textContent='กำลังย่อรูป…';
-  try{f=await shrinkPhoto(f)}catch{if(turn===fileTurn){clearFile();$('sendError').textContent='ย่อรูปไม่สำเร็จ กรุณาเลือกรูปอื่น'}return}
-  if(turn!==fileTurn)return;
+  try{f=await shrinkPhoto(f)}catch{if(turn===fileTurn){clearFile();$('sendError').textContent='ย่อรูปไม่สำเร็จ กรุณาเลือกรูปอื่น'}if(instantFile)continue;return}
+  if(turn!==fileTurn||selected!==cid||!token)break;
  }
  if(!f.size||f.size>1048576||!/\.(jpe?g|png|webp|pdf|mp4|mov)$/i.test(f.name)){
-  $('sendError').textContent='รองรับ JPG, PNG, WebP, PDF, MP4 หรือ MOV ไม่เกิน 1 MB';return
+  $('sendError').textContent='รองรับ JPG, PNG, WebP, PDF, MP4 หรือ MOV ไม่เกิน 1 MB';if(instantFile)continue;return
  }
- instantFile=e.target.id!=='fileInput';
+
  selectedFile=f;pendingRef=null;$('attachNote').textContent='แนบไฟล์: '+f.name+' · ดูได้ 7 วัน';$('removeFile').hidden=false;$('sendError').textContent='';
  if(instantFile){
   $('attachNote').textContent='กำลังส่ง '+f.name;
-  $('sendForm').requestSubmit();return
+  await $('sendForm').onsubmit({preventDefault(){}});continue
  }
  if(/\.(png|jpe?g|webp|mov|mp4)$/i.test(f.name)){
   const media=elem(/\.(mov|mp4)$/i.test(f.name)?'video':'img','');
   media.controls=true;media.playsInline=true;media.src=localPreview=URL.createObjectURL(f);$('attachNote').prepend(media)
- }
+ } }
 };
 $('removeFile').onclick=clearFile;
 $('message').oninput=()=>{if(!instantFile)pendingRef=null;const el=$('message');el.style.height='44px';el.style.height=Math.min(120,Math.max(44,el.scrollHeight))+'px'};
