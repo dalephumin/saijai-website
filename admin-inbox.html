@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2035">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SAIJAI T-Shirt | Admin Inbox</title>
 <link rel="icon" href="/favicon.ico?v=sj261219" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=sj261219">
@@ -420,7 +423,25 @@ html body,body #inbox *,body dialog *,body #login *,body .modal *,body .msgActio
 #inbox .quoteLine img{width:30px;height:30px;object-fit:cover;border-radius:50%;margin:0}
 #inbox .quoteLine .qThumb{border-radius:4px;width:42px;height:42px}
 #messages .quoteLine{border-bottom:1px solid #0b20352b;padding-bottom:8px;margin-bottom:7px;min-width:min(155px,42vw);max-width:55vw}
-</style><style>#inbox .quoteLine .quotedImage{flex:0 0 40px}#inbox .quotedImage img{border-radius:4px;width:40px;height:40px}</style></head>
+</style><style>#inbox .quoteLine .quotedImage{flex:0 0 40px}#inbox .quotedImage img{border-radius:4px;width:40px;height:40px}</style><style>
+html:has(#inbox:not([hidden])),body:has(#inbox:not([hidden])){overflow:hidden;overscroll-behavior:none;height:100%;background:#0b2035}
+#inbox:not([hidden]){position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden}
+#inbox .app-header{background:#0b2035;padding-top:calc(15px + env(safe-area-inset-top,0px))}
+#inbox .inbox-grid,#inbox .sidebar{min-height:0;overflow:hidden}
+#inbox .inbox-grid{grid-template-rows:minmax(0,1fr)}
+#inbox .room-heading,#rooms .room{flex:none}
+#rooms{flex:1 1 0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+#messages .bubble:has(>.inlinePhoto),#messages .inlinePhoto,#messages .inlinePhoto img{background:transparent!important;border:0;box-shadow:none;padding:0}
+#messages .inlinePhoto img{touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+#sendForm #smile{display:grid;place-items:center;color:#727b91}
+@media(max-width:820px){
+ #inbox.room-open .chat{padding:0;background:#f9f9fb}
+ #inbox.room-open .chathead{background:#fff}
+ #inbox.room-open #sendForm{padding-bottom:calc(8px + max(32px,env(safe-area-inset-bottom)))}
+ #inbox.room-open.keyboard #sendForm,#inbox.room-open #sendForm:has(~ #extras:not([hidden]),~ #faces:not([hidden])){padding-bottom:8px}
+ #inbox.room-open .chathead{border-top:env(safe-area-inset-top) solid #0b2035;padding-top:5px}
+}
+</style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
 <h1 class="login-brand"><svg viewBox="0 0 340 92" role="img" aria-label="SAIJAI T-Shirt" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0015" d="M4 39 36 7H59V85H31V39L18 52Z"/><path fill="#fff" d="M65 7H88L120 39 106 52 93 39V85H65Z"/><path stroke="#fff" stroke-width="1.2" d="M137 6V86"/><g fill="#fff" font-family="Arial, sans-serif" font-weight="600"><text x="153" y="44" font-size="43" letter-spacing="5">SAIJAI</text><text x="155" y="79" font-size="19" letter-spacing="10">T-SHIRT</text></g></svg></h1>
@@ -443,7 +464,7 @@ html body,body #inbox *,body dialog *,body #login *,body .modal *,body .msgActio
 <section class="chat"><header class="chathead"><button id="chatMore" type="button" aria-label="เมนูห้องแชท" aria-haspopup="dialog" hidden>•••</button><div><strong id="customer">ห้องสนทนา</strong><div id="roomMeta" class="muted"></div></div><button type="button" id="exitRoom" aria-label="ออกจากห้องแชท" title="ออกจากห้องแชท (Esc)" aria-keyshortcuts="Escape" hidden>‹</button></header>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
 <div class="tools" id="replyTools" hidden><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button type="button" class="secondary" id="manageReplies">+ สร้าง / จัดการ</button></div>
-<form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ">☺</button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
+<form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
 <button type="button" data-pick="camera"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5a2 2 0 0 1 2 2v11H1V8a2 2 0 0 1 2-2 M12 8a5 5 0 1 0 .01 0M12 10a3 3 0 1 0 .01 0"/></svg>กล้อง</button><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 2h20v20H2z M4 18l6-9 4 6 2-3 4 6z M16 5a2 2 0 1 0 .01 0"/></svg>รูป & วิดีโอ<input type="file" id="mediaPick" accept="image/*,video/*" aria-label="รูปและวิดีโอ"></label><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 1h18v15l-6 6H3z M6 5v2h9V5z M6 9v2h7V9z M14 15v7l7-7z"/></svg>ไฟล์<input type="file" id="docPick" accept=".pdf,.jpg,.jpeg,.png,.webp,.mp4,.mov" aria-label="ไฟล์"></label><button type="button" data-pick="replies"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2C-1 2-1 14 5 18L4 23 10 20C26 21 27 2 12 2Z M7 10a1.2 1.2 0 1 0 .01 0 M12 10a1.2 1.2 0 1 0 .01 0 M17 10a1.2 1.2 0 1 0 .01 0"/></svg>ข้อความตอบกลับ</button>
 </div><div id="faces" hidden></div>
 </section></div></main>
@@ -816,8 +837,7 @@ function messageActions(ev,b,m){
   const btn=action(title,()=>{pop.replaceChildren();if(cid===selected&&!sending)fn()});btn.prepend(elem('span',icon));pop.append(btn)
  }
  async function copy(value){try{await navigator.clipboard.writeText(value)}catch{prompt('คัดลอก',value)}}
- if(img)option('⤢','ดูรูป',()=>openPhoto(img,m));
- else if(m.body)option('⧉','คัดลอกข้อความ',()=>copy(m.body));
+ if(!img&&m.body)option('⧉','คัดลอกข้อความ',()=>copy(m.body));
  if(!$('sendForm').hidden)option('↶','ตอบกลับ',()=>{
   replying=m;pendingRef=null;tray();
   const x=action('×',()=>{if(!sending)resetReply()});x.setAttribute('aria-label','ยกเลิกการตอบกลับ');
@@ -857,8 +877,9 @@ async function peekImage(cid,m,slot,seq,live=false){
    if(stale())return;
    const box=live?$('messages'):$('peek'),bottom=box.scrollHeight-box.clientHeight-box.scrollTop<6;
    const anchor=live?rememberScroll(box):null;
-   img.tabIndex=0;img.setAttribute('role','button');img.onclick=ev=>{ev.stopPropagation();if(live&&!slot.classList.contains("quotedImage"))messageActions(ev,img.closest(".bubble"),m);else openPhoto(img,m)};
+   img.tabIndex=0;img.setAttribute('role','button');img.onclick=ev=>{ev.stopPropagation();openPhoto(img,m)};
    img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
+   if(live&&slot.classList.contains("inlinePhoto"))bindChatPhoto(img,m);
    slot.replaceChildren(img);if(bottom)box.scrollTop=box.scrollHeight;else restoreScroll(box,anchor);
   };
   img.src=url;
@@ -942,6 +963,7 @@ function stopFinder(){
 $('stopFind').onclick=stopFinder;
 finder.oncancel=e=>{e.preventDefault();stopFinder()};
 async function showFinder(){
+ finderFromSheet=sheet.open;
  if(!me||finder.open||sending)return;
  shutSheet();tabIndexNow=0;finder.showModal();qbox.focus();
  results.textContent='กำลังโหลด…';
@@ -1004,6 +1026,34 @@ function drawFind(){
   if(!tabIndexNow&&items.length>5)results.append(action('ดู'+tabNames[i]+'ทั้งหมด',()=>choose(i),'seeAll'));
  }
 }
+function bindChatPhoto(img,m){
+ let timer,held=false;
+ const stop=()=>clearTimeout(timer);
+ function show(e){
+  stop();
+  if(held||!img.isConnected)return;
+  held=true;messageActions(e,img.closest('.bubble'),m)
+ }
+ img.draggable=false;
+ img.onpointerdown=e=>{
+  stop();held=false;
+  if(e.pointerType==='mouse'||!e.isPrimary||e.button!==0)return;
+  const x=e.clientX,y=e.clientY;
+  img.onpointermove=p=>{if(Math.hypot(p.clientX-x,p.clientY-y)>10)stop()};
+  timer=setTimeout(()=>show(e),480)
+ };
+ img.onpointerup=img.onpointercancel=img.onpointerleave=stop;
+ img.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();show(e)};
+ img.onclick=e=>{
+  stop();e.stopPropagation();
+  if(held){held=false;return}
+  pop.replaceChildren();openPhoto(img,m)
+ };
+ img.onkeydown=e=>{
+  if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){held=false;img.oncontextmenu(e);pop.firstChild?.focus()}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();held=false;img.click()}
+ }
+}
 function openPhoto(img,m){
  $('largePic').src=img.src;
  $('photoFrom').textContent=m.sender_type==='customer'?$('customer').textContent:'SAIJAI T-Shirt';
@@ -1045,10 +1095,55 @@ function exitRoom(){
  $('rooms').closest('aside').scrollIntoView({block:'nearest'});
 }
 $('exitRoom').onclick=exitRoom;
-let swipe=null;
-document.querySelector('.chat').addEventListener('touchstart',e=>{const t=e.touches[0];swipe=selected&&t.clientX<32&&!e.target.closest('input,textarea,button,select')?{x:t.clientX,y:t.clientY}:null},{passive:true});
-document.querySelector('.chat').addEventListener('touchend',e=>{if(!swipe)return;const t=e.changedTouches[0];if(t.clientX-swipe.x>75&&Math.abs(t.clientY-swipe.y)<65)exitRoom();swipe=null},{passive:true});
-document.querySelector('.chat').addEventListener('touchcancel',()=>swipe=null,{passive:true});
+let swipe=null, finderFromSheet=false;
+function swipeBack(){
+ if(photoView.open){photoView.close();return}
+ if(menu.open){
+  if(menu.classList.contains('reading')){const c=targetRoom;hideManage();if(c)manageRoom(c)}
+  else hideManage();
+  return
+ }
+ if(finder.open){
+  if(tabIndexNow){tabIndexNow=0;drawFind();results.scrollTop=0;return}
+  stopFinder();if(finderFromSheet&&selected)$('chatMore').click();return
+ }
+ if(sheet.open){
+  if(!book.hidden)$('bookBack').click();
+  else if(!$('sheetEdit').hidden)sheetHome();
+  else shutSheet();
+  return
+ }
+ if(!$('replyModal').hidden){
+  if(!$('replyEditor').hidden)$('cancelReply').click();else closeReplyManager();
+  return
+ }
+ if(!$('headerActions').hidden){closeHeaderMenu(true);return}
+ if(pop.childElementCount){pop.replaceChildren();return}
+ if(['extras','faces','replyTools'].some(k=>!$(k).hidden)){tray();return}
+ if(selected)exitRoom()
+}
+function isBackSwipe(dx,dy,x){
+ return (dx<=-68||(x<32&&dx>=75))&&Math.abs(dx)>Math.abs(dy)*1.8
+}
+document.addEventListener('touchstart',e=>{
+ swipe=null;
+ if(!token||e.touches.length!==1||e.target.closest('input:not([readonly]),textarea,select,video')||window.visualViewport?.scale>1.01)return;
+ const t=e.touches[0];swipe={x:t.clientX,y:t.clientY,id:t.identifier}
+},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{
+ if(!swipe)return;
+ const t=e.touches[0];
+ if(e.touches.length!==1||Math.abs(t.clientY-swipe.y)>Math.max(16,Math.abs(t.clientX-swipe.x)))swipe=null
+},{capture:true,passive:true});
+document.addEventListener('touchend',e=>{
+ const start=swipe;swipe=null;
+ if(!start||e.touches.length)return;
+ const t=e.changedTouches[0];
+ if(t.identifier!==start.id||!isBackSwipe(t.clientX-start.x,t.clientY-start.y,start.x))return;
+ if(e.cancelable)e.preventDefault();
+ swipeBack()
+},{capture:true,passive:false});
+document.addEventListener('touchcancel',()=>swipe=null,{capture:true,passive:true});
 async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim()||selectedFile)&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();chatRoom=c;$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
 async function fileDownload(cid,m,button){
  button.disabled=true;try{
@@ -1123,6 +1218,7 @@ function fitChat(){
  const v=window.visualViewport;
  if(!v)return;
  const box=$('messages'),bottom=box.scrollHeight-box.scrollTop-box.clientHeight<6;
+ $('inbox').classList.toggle('keyboard',innerHeight-v.height>120);
  $('inbox').style.setProperty('--sjheight',v.height+'px');
  $('inbox').style.setProperty('--sjtop',v.offsetTop+'px');
  if(bottom)box.scrollTop=box.scrollHeight;
