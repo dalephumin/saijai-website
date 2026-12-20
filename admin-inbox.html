@@ -402,7 +402,7 @@ body:has(#roomSheet[open]){overflow:hidden}
 #insertions button{padding:6px;background:white;color:#46515f;border:1px solid #cad2dd;border-radius:5px}
 #replyEditor #saveReply{flex:1}#saveReply:disabled{opacity:.45}
 </style><style>
-html body,body #inbox *,body dialog *,body #login *,body .modal *,body .msgActions button{font-family:-apple-system,BlinkMacSystemFont,"Thonburi","Noto Sans Thai","Segoe UI",sans-serif!important;letter-spacing:normal}
+html body,body #inbox *,body dialog *,body #login *,body .modal *,body .msgActions button{font-family:"Noto Sans Thai","Thonburi","Segoe UI",sans-serif!important;letter-spacing:normal}
 #messages .bubble{cursor:pointer;font-size:16px;line-height:1.42;color:#354150;-webkit-touch-callout:none}
 #messages .bubble.admin{background:#dce7f7;color:#0b2035}
 #sendForm #sendButton,#extras .pickFile:active{color:#c81020}
@@ -441,6 +441,21 @@ html:has(#inbox:not([hidden])),body:has(#inbox:not([hidden])){overflow:hidden;ov
  #inbox.room-open.keyboard #sendForm,#inbox.room-open #sendForm:has(~ #extras:not([hidden]),~ #faces:not([hidden])){padding-bottom:8px}
  #inbox.room-open .chathead{border-top:env(safe-area-inset-top) solid #0b2035;padding-top:5px}
 }
+</style><style>
+#rooms .workStatus{display:block;width:fit-content;color:#c81020;background:#fff;border:1px solid currentColor;padding:1px 9px;border-radius:18px;margin-top:5px;font-size:12px;font-weight:500;line-height:1.55}
+#rooms .room:has(.workStatus){height:auto;max-height:none}
+#roomSheet .shortcuts button:is([data-tool=done],[data-tool=todo])[aria-pressed=true] i,
+#roomSheet #book .green:enabled,#roomSheet #sheetSave:enabled,#replyModal :is(#newReply,#saveReply):enabled,#inbox #manageReplies:enabled{background:#c81020;color:white;border-color:#c81020}
+#roomSheet #bookAdd,#roomSheet .shortcuts button:is([data-tool=done],[data-tool=todo])[aria-pressed=true]{color:#c81020}
+#replyModal #saveReply:disabled{background:#dedfe2;color:#666}
+#mediaGrid{border:0;border-radius:16px;padding:0;width:min(96vw,520px);max-height:85dvh;overflow:auto;background:white;color:#0b2035;font-family:"Noto Sans Thai",sans-serif}
+#mediaGrid::backdrop{background:#091d3466}
+#mediaGrid header{position:sticky;top:0;background:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;z-index:1}
+#mediaGrid header button{background:none;color:#0b2035;font-size:22px}
+#mediaItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px}
+#mediaItems button{padding:0;aspect-ratio:1;border:0;border-radius:0;overflow:hidden;background:#eef2f6;color:#0b2035;position:relative}
+#mediaItems :is(img,video){width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#mediaItems span{position:absolute;bottom:0;left:0;width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;background:#0b2035b8;color:white;font-size:11px;padding:4px}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -465,13 +480,13 @@ html:has(#inbox:not([hidden])),body:has(#inbox:not([hidden])){overflow:hidden;ov
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
 <div class="tools" id="replyTools" hidden><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button type="button" class="secondary" id="manageReplies">+ สร้าง / จัดการ</button></div>
 <form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
-<button type="button" data-pick="camera"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5a2 2 0 0 1 2 2v11H1V8a2 2 0 0 1 2-2 M12 8a5 5 0 1 0 .01 0M12 10a3 3 0 1 0 .01 0"/></svg>กล้อง</button><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 2h20v20H2z M4 18l6-9 4 6 2-3 4 6z M16 5a2 2 0 1 0 .01 0"/></svg>รูป & วิดีโอ<input type="file" id="mediaPick" accept="image/*,video/*" aria-label="รูปและวิดีโอ"></label><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 1h18v15l-6 6H3z M6 5v2h9V5z M6 9v2h7V9z M14 15v7l7-7z"/></svg>ไฟล์<input type="file" id="docPick" accept=".pdf,.jpg,.jpeg,.png,.webp,.mp4,.mov" aria-label="ไฟล์"></label><button type="button" data-pick="replies"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2C-1 2-1 14 5 18L4 23 10 20C26 21 27 2 12 2Z M7 10a1.2 1.2 0 1 0 .01 0 M12 10a1.2 1.2 0 1 0 .01 0 M17 10a1.2 1.2 0 1 0 .01 0"/></svg>ข้อความตอบกลับ</button>
+<button type="button" data-pick="camera"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5a2 2 0 0 1 2 2v11H1V8a2 2 0 0 1 2-2 M12 8a5 5 0 1 0 .01 0M12 10a3 3 0 1 0 .01 0"/></svg>กล้อง</button><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 2h20v20H2z M4 18l6-9 4 6 2-3 4 6z M16 5a2 2 0 1 0 .01 0"/></svg>รูป & วิดีโอ<input type="file" id="mediaPick" multiple accept="image/*,video/*" aria-label="รูปและวิดีโอ"></label><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 1h18v15l-6 6H3z M6 5v2h9V5z M6 9v2h7V9z M14 15v7l7-7z"/></svg>ไฟล์<input type="file" id="docPick" accept="application/pdf,application/octet-stream,.pdf,.jpg,.jpeg,.png,.webp,.mov,.mp4" aria-label="ไฟล์"></label><button type="button" data-pick="replies"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2C-1 2-1 14 5 18L4 23 10 20C26 21 27 2 12 2Z M7 10a1.2 1.2 0 1 0 .01 0 M12 10a1.2 1.2 0 1 0 .01 0 M17 10a1.2 1.2 0 1 0 .01 0"/></svg>ข้อความตอบกลับ</button>
 </div><div id="faces" hidden></div>
 </section></div></main>
 <div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle"><div class="modal-card"><div class="modal-head"><h2 id="replyModalTitle">ข้อความตอบกลับ</h2><button type="button" class="secondary" id="closeReplyModal" aria-label="ปิด">×</button></div><div class="modal-actions"><input id="replySearch" placeholder="ค้นหาข้อความตอบกลับ" aria-label="ค้นหาข้อความตอบกลับ"></div><div id="sortReply"><select id="replyType" aria-label="หมวด"><option>ทั้งหมด</option><option>รายการโปรด</option></select><select id="replyOrder" aria-label="เรียงตาม"><option>สร้างขึ้นล่าสุด</option><option>สร้างก่อน</option><option>ตามชื่อ</option></select></div><form id="replyEditor" class="reply-editor" hidden><label for="replyTitle">ชื่อ<span id="countName"></span></label><input id="replyTitle" required maxlength="100"><label for="replyBody">ข้อความ<span id="countBody"></span></label><textarea id="replyBody" required maxlength="2000"></textarea><div id="insertions"><button type="button" data-add="😊">อีโมจิ</button> <button type="button" data-add="{{customer}}">ชื่อผู้ใช้</button> <button type="button" data-add="{{shop}}">ชื่อบัญชี</button></div><div class="reply-editor-actions"><button type="submit" id="saveReply">บันทึก</button><button type="button" class="secondary" id="cancelReply">ยกเลิก</button></div><p id="replyError" class="error" role="alert"></p></form><div id="replyList" class="reply-list"></div><button type="button" id="newReply">สร้างข้อความตอบกลับ</button></div></div>
 <dialog id="finder" aria-label="ค้นหา"><div class="findbar"><input type="search" id="findQ" maxlength="100" placeholder="ค้นหา" aria-label="ค้นหา"><button id="stopFind">ยกเลิก</button></div><div id="findTabs"></div><div id="results"></div></dialog>
 <dialog id="photoView" aria-label="ดูภาพ"><div><strong id="photoFrom"></strong><small id="photoDate"></small><button id="photoX" aria-label="ปิด">×</button></div><img id="largePic" alt="รูปภาพแนบ"><div class="photoFoot"><button id="picInfo" aria-label="ข้อมูลภาพ">ⓘ</button><a id="picSave" download aria-label="ดาวน์โหลด"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v15m-7-7 7 7 7-7M3 21h18"/></svg></a></div></dialog>
-<dialog id="roomSheet" aria-label="เมนูห้องแชท">
+<dialog id="mediaGrid" aria-label="เลือกสื่อ"><header>เลือก 1 รายการเพื่อแนบ<button type="button" id="mediaClose" aria-label="ปิด">×</button></header><div id="mediaItems"></div></dialog><dialog id="roomSheet" aria-label="เมนูห้องแชท">
 <button id="sheetClose" aria-label="ปิด">×</button>
 <section id="book" hidden>
 <div class="bar"><button id="bookBack" aria-label="ย้อนกลับ">‹</button><strong id="bookTitle"></strong><button id="bookAdd" aria-label="เพิ่มโน้ต">＋</button></div>
@@ -855,7 +870,7 @@ let incoming=location.hash.match(/^#reply=([\da-f-]+)\/([\da-f-]+)$/i);
 if(incoming)$('status').value='all';
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#reply=')){incoming=location.hash.match(/^#reply=([\da-f-]+)\/([\da-f-]+)$/i);$('status').value='all';roomSig='';if(token)loadRooms().catch(showError)}});
 
-function forgetPhotos(){resetReply();
+function forgetPhotos(){$('mediaGrid').close();resetReply();
  watchPhotos?.disconnect();for(const url of chatURLs)URL.revokeObjectURL(url);chatURLs.clear()
 }
 async function peekImage(cid,m,slot,seq,live=false){
@@ -949,7 +964,9 @@ async function loadRooms(){
  .sort((a,b)=>Number(!!b.marks.pin)-Number(!!a.marks.pin));
  const sig=JSON.stringify([selected,mode,r.items]);if(sig===roomSig)return;roomSig=sig;
  $('rooms').replaceChildren();if(!r.items.length){const p=document.createElement('p');p.className='muted';p.textContent='ยังไม่มีห้องสนทนา';$('rooms').append(p)}
- r.items.forEach(c=>{const el=document.createElement('div');el.className='room'+(selected===c.id?' active':'')+(Number(c.unread_count)>0?' unread':'');el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRoom(c).catch(showError)}};const name=document.createElement('strong');name.textContent=(c.marks.pin?'📌 ':'')+(c.marks.alias||c.customer_name||'ลูกค้าเว็บไซต์');const msg=document.createElement('small');msg.textContent=(c.marks.todo?'[ต้องดำเนินการ] ':c.marks.done?'[ดำเนินการแล้ว] ':'')+(c.last_message||'ยังไม่มีข้อความ');const copy=document.createElement("div");copy.className="room-copy";copy.append(name,msg);const avatar=document.createElement("span");avatar.className="avatar";avatar.textContent=(c.customer_name||"ลูกค้า").trim().slice(0,1);const photo=c.picture_url||c.customer_picture_url||c.avatar_url||c.profile_picture_url;if(typeof photo==="string"&&/^https:\/\//i.test(photo)){const img=document.createElement("img");img.alt="";img.referrerPolicy="no-referrer";const fallback=avatar.textContent;img.onerror=()=>{avatar.textContent=fallback};img.src=photo;avatar.replaceChildren(img)}const time=document.createElement("span");time.className="room-time";const d=new Date(c.last_message_at||c.updated_at||c.created_at||"");if(!isNaN(d))time.textContent=d.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});el.append(avatar,copy,time);bindRoom(el,c);$('rooms').append(el)});filterRooms()
+ r.items.forEach(c=>{const el=document.createElement('div');el.className='room'+(selected===c.id?' active':'')+(Number(c.unread_count)>0?' unread':'');el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRoom(c).catch(showError)}};const name=document.createElement('strong');name.textContent=(c.marks.pin?'📌 ':'')+(c.marks.alias||c.customer_name||'ลูกค้าเว็บไซต์');const msg=document.createElement('small');msg.textContent=(c.last_message||'ยังไม่มีข้อความ');const copy=document.createElement("div");copy.className="room-copy";copy.append(name,msg);
+ if(c.marks.done||c.marks.todo)copy.append(elem('span',c.marks.done?'✓ ดำเนินการแล้ว':'ต้องดำเนินการ','workStatus'));
+ const avatar=document.createElement("span");avatar.className="avatar";avatar.textContent=(c.customer_name||"ลูกค้า").trim().slice(0,1);const photo=c.picture_url||c.customer_picture_url||c.avatar_url||c.profile_picture_url;if(typeof photo==="string"&&/^https:\/\//i.test(photo)){const img=document.createElement("img");img.alt="";img.referrerPolicy="no-referrer";const fallback=avatar.textContent;img.onerror=()=>{avatar.textContent=fallback};img.src=photo;avatar.replaceChildren(img)}const time=document.createElement("span");time.className="room-time";const d=new Date(c.last_message_at||c.updated_at||c.created_at||"");if(!isNaN(d))time.textContent=d.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});el.append(avatar,copy,time);bindRoom(el,c);$('rooms').append(el)});filterRooms()
  if(incoming){const [,room,id]=incoming;incoming=null;
  const c=r.items.find(x=>x.id===room);
  if(c){await openRoom(c);if(selected===room)jumpTo(id)}else alert('ไม่พบห้องในรายการที่โหลดไว้')}
@@ -1097,6 +1114,7 @@ function exitRoom(){
 $('exitRoom').onclick=exitRoom;
 let swipe=null, finderFromSheet=false;
 function swipeBack(){
+ if($('mediaGrid').open){$('mediaGrid').close();return}
  if(photoView.open){photoView.close();return}
  if(menu.open){
   if(menu.classList.contains('reading')){const c=targetRoom;hideManage();if(c)manageRoom(c)}
@@ -1241,8 +1259,43 @@ async function shrinkPhoto(file){
  }finally{URL.revokeObjectURL(url)}
 }
 for(const input of [$('fileInput'),$('mediaPick'),$('docPick')]){
- input.addEventListener('click',e=>{if(!selected||sending){e.preventDefault();return}pickedRoom=selected;input.value=''});
- input.onchange=chooseAttachment
+ input.addEventListener('click',async e=>{
+  if(!selected||sending){e.preventDefault();return}
+  pickedRoom=selected;input.value='';
+  if(input.id!=='docPick'||typeof window.showOpenFilePicker!=='function'||input.dataset.native)return;
+  e.preventDefault();
+  const room=selected;
+  try{
+   const [handle]=await window.showOpenFilePicker({id:'sj-documents',startIn:'documents',types:[{description:'PDF และสื่อ',accept:{'application/pdf':['.pdf'],'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp'],'video/mp4':['.mp4'],'video/quicktime':['.mov']}}]});
+   const file=await handle.getFile();
+   if(room===selected)chooseAttachment({target:{files:[file]}})
+  }catch(err){
+   if(err.name!=='AbortError'){input.dataset.native='1';$('sendError').textContent='กรุณาแตะไฟล์อีกครั้งเพื่อใช้ตัวเลือกไฟล์ของเครื่อง'}
+  }
+ });
+ input.onchange=e=>{
+  if(input.id==='mediaPick'&&input.files.length>1)showMediaGrid([...input.files]);
+  else chooseAttachment(e)
+ }
+}
+const gridDialog=$('mediaGrid'),mediaItems=$('mediaItems');
+$('mediaClose').onclick=()=>gridDialog.close();
+gridDialog.onclose=()=>{
+ for(const item of mediaItems.querySelectorAll('img,video'))URL.revokeObjectURL(item.src);
+ mediaItems.replaceChildren();$('mediaPick').value=''
+};
+function showMediaGrid(files){
+ if(!selected||selected!==pickedRoom||sending)return;
+ tray();
+ for(const file of files){
+  const tile=action('',()=>{
+   gridDialog.close();chooseAttachment({target:{files:[file]}})
+  });
+  const video=file.type.startsWith('video/'),preview=elem(video?'video':'img','');
+  preview.muted=true;preview.playsInline=true;preview.preload='metadata';preview.loading='lazy';
+  preview.src=URL.createObjectURL(file);tile.append(preview,elem('span',(video?'▶ ':'')+file.name));mediaItems.append(tile);
+ }
+ gridDialog.showModal()
 }
 async function chooseAttachment(e){
  if(sending||pickedRoom!==selected||!selected)return;
