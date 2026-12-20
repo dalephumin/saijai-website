@@ -1,6 +1,6 @@
 const sjScope = '/admin-inbox.html';
 function sjRegister() {
-  return navigator.serviceWorker.register('/admin-push-sw.js?v=customer-2', {
+  return navigator.serviceWorker.register('/admin-push-sw.js?v=each-3', {
     scope: sjScope, updateViaCache: 'none'
   });
 }
