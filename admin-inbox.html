@@ -458,6 +458,60 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #replyEditor input,#replyEditor textarea{padding:12px;border-radius:5px}
 #replyEditor textarea{min-height:210px}
 #replyEditor label span{font-weight:400}
+.live-bar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin-top:4px;padding:4px 8px;border-radius:8px;
+  background:#eef1f4;color:#475569;font-size:12px;width:fit-content;max-width:100%;
+}
+.live-bar.is-live{background:#e6f4ea;color:#14532d}
+.live-bar button{
+  border:1px solid #cbd5e1;background:#fff;color:#0f172a;
+  border-radius:6px;padding:3px 9px;font-size:12px;font-weight:600;
+  cursor:pointer;line-height:1.3;white-space:nowrap;
+}
+.live-bar button:disabled{opacity:.6;cursor:wait}
+.live-bar .live-end{background:#e31827;border-color:#e31827;color:#fff}
+.live-bar .live-ext{background:#f8fafc;border-color:#94a3b8;color:#0f172a}
+.live-bar .live-time{font-variant-numeric:tabular-nums;font-weight:600}
+
+@media(max-width:720px){
+  #inbox .chathead .live-bar{margin:4px auto 0;justify-content:center}
+}
+
+.oa-panel{display:none}
+@media(min-width:1024px){
+  #inbox .inbox-grid{
+    grid-template-columns:minmax(270px,310px) minmax(0,1fr) 280px;
+  }
+  .oa-panel{
+    display:flex;flex-direction:column;gap:14px;
+    border-left:1px solid #e4e8ec;background:#fafbfc;
+    padding:16px;overflow-y:auto;min-height:0;
+  }
+  .oa-profile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding-bottom:12px;border-bottom:1px solid #e4e8ec}
+  .oa-profile .oa-avatar{
+    width:64px;height:64px;border-radius:50%;overflow:hidden;
+    background:#0b2239;color:#fff;font-size:24px;font-weight:700;
+    display:grid;place-items:center;
+  }
+  .oa-profile .oa-avatar img{width:100%;height:100%;object-fit:cover}
+  .oa-profile strong{font-size:15px;color:#0b2239;word-break:break-word}
+  .oa-profile small{color:#64748b;font-size:12px}
+  .oa-sec{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid #e4e8ec}
+  .oa-sec-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#334155}
+  .oa-sec-head button{border:0;background:transparent;color:#0284c7;font-size:12px;font-weight:600;cursor:pointer;padding:2px 4px}
+  .oa-tags{display:flex;flex-wrap:wrap;gap:5px}
+  .oa-tags span{background:#e2e8f0;color:#1e293b;padding:3px 8px;border-radius:999px;font-size:12px}
+  .oa-notes{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#334155}
+  .oa-note-item{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;white-space:pre-wrap;word-break:break-word}
+  .oa-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .oa-actions button{
+    border:1px solid #cbd5e1;background:#fff;color:#0f172a;
+    border-radius:8px;padding:7px 6px;font-size:12px;font-weight:600;cursor:pointer;
+  }
+  .oa-actions button[aria-pressed="true"]{background:#0b2239;border-color:#0b2239;color:#fff}
+  .oa-muted{font-size:12px;color:#94a3b8;margin:0}
+}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -478,13 +532,16 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 <button type="button" class="menu-choice" id="logout"><span class="menu-icon" aria-hidden="true">⇥</span><span class="menu-label">ออกจากระบบ</span><span class="menu-arrow" aria-hidden="true"></span></button>
 </nav></div></header>
 <div class="inbox-grid"><aside class="sidebar"><div class="room-heading"><h2>กล่องข้อความ</h2><p class="muted">รายการห้องสนทนาล่าสุด</p><select id="status" aria-label="กรองสถานะห้อง"><option value="all">ทั้งหมด</option><option value="open">แชทที่เปิดอยู่</option><option value="closed">ปิดแล้ว</option><option value="todo">ต้องดำเนินการ</option><option value="pin">ปักหมุด</option><option value="spam">สแปม</option></select><input id="roomSearch" type="search" placeholder="ค้นหาชื่อลูกค้าหรือข้อความ" aria-label="ค้นหาห้องสนทนา"></div><div id="rooms" class="rooms"></div></aside>
-<section class="chat"><header class="chathead"><button id="chatMore" type="button" aria-label="เมนูห้องแชท" aria-haspopup="dialog" hidden>•••</button><div><strong id="customer">ห้องสนทนา</strong><div id="roomMeta" class="muted"></div></div><button type="button" id="exitRoom" aria-label="ออกจากห้องแชท" title="ออกจากห้องแชท (Esc)" aria-keyshortcuts="Escape" hidden>‹</button></header>
+<section class="chat"><header class="chathead"><button id="chatMore" type="button" aria-label="เมนูห้องแชท" aria-haspopup="dialog" hidden>•••</button><div><strong id="customer">ห้องสนทนา</strong><div id="roomMeta" class="muted"></div>
+<div id="liveBar" class="live-bar" hidden><button type="button" id="liveToggle">แชทสด</button><span id="liveStatus" class="live-time"></span><button type="button" id="liveExtend" class="live-ext" hidden>+60 นาที</button></div></div><button type="button" id="exitRoom" aria-label="ออกจากห้องแชท" title="ออกจากห้องแชท (Esc)" aria-keyshortcuts="Escape" hidden>‹</button></header>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
 <div class="tools" id="replyTools" hidden><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button type="button" class="secondary" id="manageReplies">+ สร้าง / จัดการ</button></div>
 <form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
 <button type="button" data-pick="camera"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5a2 2 0 0 1 2 2v11H1V8a2 2 0 0 1 2-2 M12 8a5 5 0 1 0 .01 0M12 10a3 3 0 1 0 .01 0"/></svg>กล้อง</button><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 2h20v20H2z M4 18l6-9 4 6 2-3 4 6z M16 5a2 2 0 1 0 .01 0"/></svg>รูป & วิดีโอ<input id="mediaPick" type="file" accept="image/*,video/*" aria-label="เลือกรูปหรือวิดีโอแล้วส่งทันที"></label><label class="pickFile"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 1h18v15l-6 6H3z M6 5v2h9V5z M6 9v2h7V9z M14 15v7l7-7z"/></svg>ไฟล์<input id="docPick" type="file" accept="application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.mp4,.mov" aria-label="เลือกไฟล์แล้วส่งทันที"></label><button type="button" data-pick="replies"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2C-1 2-1 14 5 18L4 23 10 20C26 21 27 2 12 2Z M7 10a1.2 1.2 0 1 0 .01 0 M12 10a1.2 1.2 0 1 0 .01 0 M17 10a1.2 1.2 0 1 0 .01 0"/></svg>ข้อความตอบกลับ</button>
 </div><div id="faces" hidden></div>
-</section></div></main>
+</section>
+<aside id="oaPanel" class="oa-panel" aria-label="ข้อมูลลูกค้า"><p class="oa-muted">เลือกห้องแชทเพื่อดูรายละเอียดลูกค้า</p></aside>
+</div></main>
 <div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle"><div class="modal-card"><div class="modal-head"><h2 id="replyModalTitle">ข้อความตอบกลับ</h2><button type="button" class="secondary" id="closeReplyModal" aria-label="ปิด">×</button></div><div class="modal-actions"><input id="replySearch" placeholder="ค้นหาข้อความตอบกลับ" aria-label="ค้นหาข้อความตอบกลับ"></div><div id="sortReply"><select id="replyType" aria-label="หมวด"><option>ทั้งหมด</option><option>รายการโปรด</option></select><select id="replyOrder" aria-label="เรียงตาม"><option>สร้างขึ้นล่าสุด</option><option>สร้างก่อน</option><option>ตามชื่อ</option></select></div><form id="replyEditor" class="reply-editor" hidden><label for="replyTitle">ชื่อ<span id="countName"></span></label><input id="replyTitle" required maxlength="100"><label for="replyBody">ข้อความ<span id="countBody"></span></label><textarea id="replyBody" required maxlength="2000"></textarea><div id="insertions"><button type="button" data-add="😊">อีโมจิ</button> <button type="button" data-add="{{customer}}">ชื่อผู้ใช้</button> <button type="button" data-add="{{shop}}">ชื่อบัญชี</button></div><div class="reply-editor-actions"><button type="submit" id="saveReply">บันทึก</button><button type="button" class="secondary" id="cancelReply">ยกเลิก</button></div><p id="replyError" class="error" role="alert"></p></form><div id="replyList" class="reply-list"></div><button type="button" id="newReply">สร้างข้อความตอบกลับ</button></div></div>
 <dialog id="finder" aria-label="ค้นหา"><div class="findbar"><input type="search" id="findQ" maxlength="100" placeholder="ค้นหา" aria-label="ค้นหา"><button id="stopFind">ยกเลิก</button></div><div id="findTabs"></div><div id="results"></div></dialog>
 <dialog id="photoView" aria-label="ดูภาพ"><div><strong id="photoFrom"></strong><small id="photoDate"></small><button id="photoX" aria-label="ปิด">×</button></div><img id="largePic" alt="รูปภาพแนบ"><div class="photoFoot"><button id="picInfo" aria-label="ข้อมูลภาพ">ⓘ</button><a id="picSave" download aria-label="ดาวน์โหลด"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v15m-7-7 7 7 7-7M3 21h18"/></svg></a></div></dialog>
@@ -1376,4 +1433,183 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token){re
  catch{ $('loginError').textContent=token?'เชื่อมต่อไม่สำเร็จ กรุณารีเฟรชเพื่อลองอีกครั้ง':'กรุณาเข้าสู่ระบบใหม่' }
  finally{button.disabled=false}
 })();
+let liveBusy = false;
+function formatLiveLeft(untilSec){
+  const diff = Math.max(0, Math.floor(Number(untilSec || 0) - Date.now() / 1000));
+  const m = Math.floor(diff / 60), s = diff % 60;
+  return diff > 0 ? `เหลือ ${m}:${String(s).padStart(2, '0')} นาที` : '';
+}
+function renderLiveBar(c){
+  const bar = $('liveBar'), btn = $('liveToggle'), st = $('liveStatus'), ext = $('liveExtend');
+  if (!bar || !btn || !st || !ext) return;
+  if (!c) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const nowSec = Date.now() / 1000;
+  const until = Number(c.live_until || 0);
+  const isLive = until > nowSec;
+  bar.classList.toggle('is-live', isLive);
+  btn.disabled = liveBusy;
+  ext.disabled = liveBusy;
+  if (isLive) {
+    btn.textContent = 'สิ้นสุดแชทสด';
+    btn.className = 'live-end';
+    btn.dataset.next = 'false';
+    st.textContent = (c.live_owner ? c.live_owner + ' · ' : '') + formatLiveLeft(until);
+    ext.hidden = false;
+  } else {
+    btn.textContent = 'แชทสด';
+    btn.className = '';
+    btn.dataset.next = 'true';
+    st.textContent = c.shop_online ? 'ร้านออนไลน์ (บอตยังตอบ FAQ ราคา)' : 'บอตตอบอัตโนมัติ';
+    ext.hidden = true;
+  }
+}
+async function setRoomLive(live){
+  if (!selected || !chatRoom || liveBusy) return;
+  const cid = selected;
+  liveBusy = true;
+  renderLiveBar(chatRoom);
+  try {
+    const res = await api('/conversations/' + cid + '/live', {
+      method: 'POST',
+      body: JSON.stringify({ live: !!live })
+    });
+    if (selected === cid && chatRoom) {
+      chatRoom = {
+        ...chatRoom,
+        live_until: res.live_until ?? (live ? Math.floor(Date.now() / 1000) + 3600 : 0),
+        live_owner: res.live_owner ?? (live ? (me?.displayName || '') : '')
+      };
+      renderLiveBar(chatRoom);
+      renderOaPanel(chatRoom);
+    }
+    roomSig = '';
+    await loadRooms();
+  } catch (e) {
+    alert('เปลี่ยนโหมดแชทสดไม่สำเร็จ: ' + e.message);
+  } finally {
+    liveBusy = false;
+    renderLiveBar(chatRoom);
+  }
+}
+$('liveToggle')?.addEventListener('click', () => {
+  setRoomLive($('liveToggle').dataset.next === 'true');
+});
+$('liveExtend')?.addEventListener('click', () => setRoomLive(true));
+function triggerSheetTool(tool){
+  if (!selected || !me) return;
+  sheetSeq++;
+  sheetHome();
+  sheet.showModal();
+  const target = $('sheetMain').querySelector(`[data-tool="${tool}"]`);
+  if (target) target.click();
+}
+function renderOaPanel(c){
+  const panel = $('oaPanel');
+  if (!panel) return;
+  if (!c) {
+    panel.replaceChildren(elem('p', 'เลือกห้องแชทเพื่อดูรายละเอียดลูกค้า', 'oa-muted'));
+    return;
+  }
+  const f = flags(c);
+  const displayName = f.alias || c.customer_name || 'ลูกค้าเว็บไซต์';
+  const prof = document.createElement('div');
+  prof.className = 'oa-profile';
+  const av = document.createElement('div');
+  av.className = 'oa-avatar';
+  const initial = displayName.trim().slice(0, 1) || 'ล';
+  av.textContent = initial;
+  const photo = c.picture_url || c.customer_picture_url || c.avatar_url || c.profile_picture_url;
+  if (typeof photo === 'string' && /^https:\/\//i.test(photo)) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.onerror = () => { av.textContent = initial; };
+    img.src = photo;
+    av.replaceChildren(img);
+  }
+  const nm = document.createElement('strong');
+  nm.textContent = displayName;
+  const sub = document.createElement('small');
+  sub.textContent = `${c.source || '-'} · ${c.status || '-'}`;
+  const renameBtn = elem('button', 'จัดการชื่อเรียก');
+  renameBtn.type = 'button';
+  renameBtn.style.cssText = 'border:0;background:transparent;color:#0284c7;font-size:12px;cursor:pointer;font-weight:600';
+  renameBtn.onclick = () => triggerSheetTool('alias');
+  prof.append(av, nm, sub, renameBtn);
+  const actSec = document.createElement('div');
+  actSec.className = 'oa-sec';
+  const actGrid = document.createElement('div');
+  actGrid.className = 'oa-actions';
+  for (const [key, label] of [['todo', 'ต้องดำเนินการ'], ['done', 'ดำเนินการแล้ว']]) {
+    const b = elem('button', label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(!!f[key]));
+    b.onclick = () => {
+      const nf = flags(chatRoom);
+      nf[key] = !nf[key];
+      nf[key === 'todo' ? 'done' : 'todo'] = false;
+      saveRoomFlags(nf);
+      renderOaPanel(chatRoom);
+    };
+    actGrid.append(b);
+  }
+  actSec.append(actGrid);
+  const tagSec = document.createElement('div');
+  tagSec.className = 'oa-sec';
+  const tagHead = document.createElement('div');
+  tagHead.className = 'oa-sec-head';
+  const tagEdit = elem('button', 'แก้ไข');
+  tagEdit.type = 'button';
+  tagEdit.onclick = () => triggerSheetTool('tags');
+  tagHead.append(elem('span', `แท็ก (${(f.tags || []).length})`), tagEdit);
+  const tagWrap = document.createElement('div');
+  tagWrap.className = 'oa-tags';
+  if ((f.tags || []).length) {
+    tagWrap.append(...f.tags.map(t => elem('span', t)));
+  } else {
+    tagWrap.append(elem('p', 'ยังไม่มีแท็ก', 'oa-muted'));
+  }
+  tagSec.append(tagHead, tagWrap);
+  const noteSec = document.createElement('div');
+  noteSec.className = 'oa-sec';
+  const noteHead = document.createElement('div');
+  noteHead.className = 'oa-sec-head';
+  const noteEdit = elem('button', 'จัดการ');
+  noteEdit.type = 'button';
+  noteEdit.onclick = () => triggerSheetTool('notes');
+  noteHead.append(elem('span', `โน้ต (${(f.notes || []).length})`), noteEdit);
+  const noteWrap = document.createElement('div');
+  noteWrap.className = 'oa-notes';
+  if ((f.notes || []).length) {
+    noteWrap.append(...f.notes.map(n => elem('div', n, 'oa-note-item')));
+  } else {
+    noteWrap.append(elem('p', 'ยังไม่มีโน้ต', 'oa-muted'));
+  }
+  noteSec.append(noteHead, noteWrap);
+  panel.replaceChildren(prof, actSec, tagSec, noteSec);
+}
+const _origOpenRoom = openRoom;
+openRoom = async function(c){
+  const out = await _origOpenRoom.apply(this, arguments);
+  renderLiveBar(chatRoom);
+  renderOaPanel(chatRoom);
+  return out;
+};
+const _origExitRoom = exitRoom;
+exitRoom = function(){
+  const out = _origExitRoom.apply(this, arguments);
+  renderLiveBar(chatRoom);
+  renderOaPanel(chatRoom);
+  return out;
+};
+const _origSaveRoomFlags = saveRoomFlags;
+saveRoomFlags = function(f){
+  const out = _origSaveRoomFlags.apply(this, arguments);
+  renderOaPanel(chatRoom);
+  return out;
+};
+setInterval(() => {
+  if (chatRoom && Number(chatRoom.live_until || 0) > 0) renderLiveBar(chatRoom);
+}, 1000);
 </script><script src="/admin-push.js?v=customer-2"></script></body></html>
