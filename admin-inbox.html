@@ -655,6 +655,27 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
   background:transparent!important;color:#ef4444!important;font-size:15px!important;font-weight:500!important;text-align:center!important;
 }#replyEditor[hidden]{display:none!important}
 #replyEditor .oa-save-btn{flex:0 0 auto!important;height:48px!important}
+/* ปุ่มบันทึกสีแดงโทนของร้าน SAIJAI */
+#replyEditor .oa-save-btn:enabled{background:#e31827!important;color:#fff!important}
+#replyEditor .oa-save-btn:enabled:hover{background:#c81020!important}
+#replyEditor .oa-save-btn:disabled{background:#e5e7eb!important;color:#9ca3af!important}
+
+/* ปรับขนาดหน้าต่างแก้ไขข้อความตอบกลับให้สมดุล (เฉพาะในคอม) */
+@media(min-width:900px){
+  #replyModal:has(#replyEditor:not([hidden])) .oa-reply-card{
+    width:min(92vw,680px)!important;
+    height:auto!important;
+    max-height:86dvh!important;
+    border-radius:16px!important;
+  }
+  #replyModal #replyEditor{
+    padding:20px 28px 26px!important;
+  }
+  #replyModal #replyEditor textarea{
+    min-height:240px!important;
+    line-height:1.6!important;
+  }
+}
 </style><script src="/chat-photos.js?v=e9d6bc5"></script></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
