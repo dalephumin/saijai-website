@@ -298,7 +298,37 @@ body:has(#manage[open]){overflow:hidden}
 #sheetHits p{background:#f2f5f8;padding:10px;border-radius:12px;white-space:pre-wrap}
 #sheetInfo{margin:0 20px;font-size:14px}
 body:has(#roomSheet[open]){overflow:hidden}
-@media(prefers-reduced-motion:no-preference){#roomSheet[open]{animation:riseSheet .18s ease-out}@keyframes riseSheet{from{transform:translateY(100%)}}}</style></head>
+@media(prefers-reduced-motion:no-preference){#roomSheet[open]{animation:riseSheet .18s ease-out}@keyframes riseSheet{from{transform:translateY(100%)}}}</style><style>#roomSheet #book[hidden],#book [hidden]{display:none!important}
+#roomSheet.book{inset:0;margin:auto;max-height:100dvh;height:100dvh;max-width:600px;width:100%;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+#roomSheet.book>:not(#book){display:none!important}
+#book{height:100%;display:flex;flex-direction:column;font-size:16px;color:#343a40}
+#book .bar{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;border-bottom:1px solid #dae0e6;min-height:56px;font-size:20px}
+#book .bar button{font:normal 30px Arial}
+#book .page{overflow:auto;overscroll-behavior:contain;flex:1;padding:18px 22px;min-height:0}
+#book .entry{border:1px solid #dce1e6;padding:12px}
+#book input,#book textarea{font:inherit;padding:10px 12px;width:100%;border:1px solid #d7dce0;border-radius:4px;background:white;color:#343a40}
+#book textarea{height:210px;resize:vertical;margin:10px 0 18px}
+#book .chips{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+#book .chips button{background:#e8eaed;border-radius:4px;min-height:32px;padding:4px 9px;font-size:14px;overflow-wrap:anywhere;max-width:100%}
+#book .chips button[aria-pressed=true],#book .picked button{background:#dcf7e8;color:#007839}
+#book .green{background:#00b950;color:white;border-radius:5px;padding:0 18px;min-height:47px;font-weight:600}
+#book .green:disabled{background:#e4e4e4;opacity:1}
+#book .wide{display:block;width:100%}
+#book .foot{padding:15px 16px;border-top:1px solid #eee}
+#book .line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#book .empty{margin:auto;text-align:center;padding:32px 6px;max-width:390px}
+#book .empty svg{display:block;width:60%;margin:0 auto 22px}
+#book .empty p{color:#717e8c;line-height:1.6;text-align:left;margin:12px 0 24px}
+#book article{position:relative;border-bottom:1px solid #dce1e6;padding:14px 20px 4px;overflow-wrap:anywhere}
+#book article p{margin:0;white-space:pre-wrap}
+#book article small{color:#788594}
+#book article button{min-width:44px}
+#book .pop{position:absolute;right:18px;top:calc(100% - 10px);width:156px;box-shadow:0 3px 15px #14233214;border:1px solid #ddd;z-index:2;background:white}
+#book .pop button{display:block;width:100%;border-radius:0}
+#book .pop button+button{border-top:1px solid #eee;color:#ef2845}
+#book .list{padding:0 0 120px;display:flex;flex-direction:column}
+#book .list article{flex:none}
+@media(min-width:650px){#roomSheet.book{height:90dvh;border-radius:14px}}</style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
 <h1 class="login-brand"><svg viewBox="0 0 340 92" role="img" aria-label="SAIJAI T-Shirt" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0015" d="M4 39 36 7H59V85H31V39L18 52Z"/><path fill="#fff" d="M65 7H88L120 39 106 52 93 39V85H65Z"/><path stroke="#fff" stroke-width="1.2" d="M137 6V86"/><g fill="#fff" font-family="Arial, sans-serif" font-weight="600"><text x="153" y="44" font-size="43" letter-spacing="5">SAIJAI</text><text x="155" y="79" font-size="19" letter-spacing="10">T-SHIRT</text></g></svg></h1>
@@ -326,6 +356,11 @@ body:has(#roomSheet[open]){overflow:hidden}
 <div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle"><div class="modal-card"><div class="modal-head"><h2 id="replyModalTitle">จัดการข้อความตอบกลับ</h2><button type="button" class="secondary" id="closeReplyModal">ปิด</button></div><div class="modal-actions"><input id="replySearch" placeholder="ค้นหาข้อความตอบกลับ" aria-label="ค้นหาข้อความตอบกลับ"><button type="button" id="newReply">+ สร้างข้อความตอบกลับ</button></div><form id="replyEditor" class="reply-editor" hidden><label for="replyTitle">ชื่อข้อความ</label><input id="replyTitle" required maxlength="100"><label for="replyBody">ข้อความตอบกลับ</label><textarea id="replyBody" required maxlength="2000"></textarea><div class="reply-editor-actions"><button type="submit" id="saveReply">บันทึก</button><button type="button" class="secondary" id="cancelReply">ยกเลิก</button></div><p id="replyError" class="error" role="alert"></p></form><div id="replyList" class="reply-list"></div></div></div>
 <dialog id="roomSheet" aria-label="เมนูห้องแชท">
 <button id="sheetClose" aria-label="ปิด">×</button>
+<section id="book" hidden>
+<div class="bar"><button id="bookBack" aria-label="ย้อนกลับ">‹</button><strong id="bookTitle"></strong><button id="bookAdd" aria-label="เพิ่มโน้ต">＋</button></div>
+<div class="page" id="bookPage"></div>
+<div class="foot" id="bookFoot"><button id="bookSave" class="green wide">บันทึก</button></div>
+</section>
 <div id="sheetMain">
 <div class="shortcuts">
 <button data-tool="mute"><i><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14"/></svg></i><span>แจ้งเตือน</span></button><button data-tool="todo"><i><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 14a7 7 0 1 1 11-9 M7 13a7 7 0 1 1 6 7l-5 2 1-5z"/></svg></i><span>ต้องดำเนินการ</span></button><button data-tool="done"><i><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 16a9 9 0 1 1 7 5l-7 1 1-5z M8 12l3 3 5-6"/></svg></i><span>ดำเนินการแล้ว</span></button><button data-tool="search"><i><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6"/></svg></i><span>ค้นหา</span></button>
@@ -425,11 +460,11 @@ const peekURLs=new Set();
 const sheet=$('roomSheet'),field=$('sheetValue'),infoLine=$('sheetInfo');
 let chatRoom=null,editKey='',sheetSeq=0;
 const muteTool=sheet.querySelector('[data-tool=mute]');
-function shutSheet(){
+function shutSheet(){endBook();
  sheetSeq++;sheet.close();field.value='';$('sheetHits').replaceChildren();infoLine.textContent='';
 }
 $('sheetClose').onclick=shutSheet;
-sheet.oncancel=e=>{e.preventDefault();shutSheet()};
+sheet.oncancel=e=>{e.preventDefault();if(!book.hidden)$('bookBack').click();else shutSheet()};
 sheet.onclick=e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)shutSheet()};
 function sheetHome(){
  $('sheetMain').hidden=false;$('sheetEdit').hidden=true;infoLine.textContent='';
@@ -466,9 +501,124 @@ function saveRoomFlags(f){
  $('customer').textContent=f.alias||chatRoom.customer_name||'ลูกค้าเว็บไซต์';
  shutSheet();roomSig='';loadRooms().catch(showError);
 }
+const book=$('book'),page=$('bookPage'),bookSave=$('bookSave');
+function endBook(){
+ $('bookAdd').onclick=null;$('bookBack').onclick=null;
+ sheet.classList.remove('book');book.hidden=true;page.replaceChildren();bookSave.onclick=null;
+}
+function bookPage(title,back,add=false){
+ sheet.classList.add('book');book.hidden=false;infoLine.textContent='';
+ $('bookTitle').textContent=title;$('bookBack').onclick=back;$('bookAdd').hidden=!add;
+ $('bookFoot').hidden=true;page.className='page';page.replaceChildren();page.scrollTop=0;
+ $('bookBack').focus();
+}
+function toTools(){endBook();sheetHome()}
+function elem(tag,txt,cls=''){
+ const node=document.createElement(tag);node.className=cls;node.textContent=txt;return node;
+}
+function action(label,fn,cls=''){
+ const b=elem('button',label,cls);b.type='button';b.onclick=fn;return b;
+}
+function keep(key,data){
+ try{localStorage.setItem(key,JSON.stringify(data));return true}
+ catch{alert('บันทึกไม่ได้ กรุณาตรวจสอบพื้นที่เก็บข้อมูลในเครื่อง');return false}
+}
+function catalog(){
+ const key='sj_tags:'+me.id;
+ const all=new Set(JSON.parse(localStorage.getItem(key)||'[]'));
+ for(const k of Object.keys(localStorage)){
+  if(!k.startsWith('sj_room:'+me.id+':'))continue;
+  try{for(const tag of JSON.parse(localStorage.getItem(k)).tags||[])all.add(tag)}catch{}
+ }
+ return {key,all};
+}
+function editTags(){
+ bookPage('แก้ไขแท็ก',toTools);
+ const {key,all}=catalog(),initial=flags(chatRoom).tags||[],chosen=new Set(initial);
+ const entry=elem('div','','entry'),picked=elem('div','','chips picked'),row=elem('div','','line');
+ const input=elem('input',''),pool=elem('div','','chips');
+ input.placeholder='ใส่แท็ก';input.setAttribute('aria-label','ใส่แท็ก');
+ function normalize(v){return v.trim().toLowerCase()}
+ function createTag(){
+  const v=input.value.trim();if(!v)return;
+  const t=[...all].find(x=>normalize(x)===normalize(v))||v;
+  all.add(t);chosen.add(t);input.value='';draw();
+ }
+ const create=action('เพิ่ม',createTag,'green');
+ row.append(input,create);entry.append(picked,row);
+ page.append(entry,elem('h3','แท็กที่มี'),pool);$('bookFoot').hidden=false;
+ function draw(){
+  const q=normalize(input.value);create.disabled=!q;
+  picked.replaceChildren();pool.replaceChildren();
+  for(const tag of chosen)picked.append(action(tag+'  ×',()=>{chosen.delete(tag);draw()}));
+  for(const tag of all){
+   if(!normalize(tag).includes(q))continue;
+   const chip=action(tag,()=>{if(chosen.has(tag))chosen.delete(tag);else chosen.add(tag);input.value='';draw()});
+   chip.setAttribute('aria-pressed',String(chosen.has(tag)));pool.append(chip);
+  }
+  if(!pool.children.length)pool.textContent=q?'กดเพิ่มเพื่อใช้แท็กนี้':'พิมพ์ชื่อแท็กแล้วกดเพิ่ม';
+  bookSave.disabled=!q&&initial.length===chosen.size&&initial.every(t=>chosen.has(t));
+ }
+ input.oninput=draw;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();createTag()}};
+ bookSave.onclick=()=>{
+  createTag();
+  const latest=catalog();
+  if(!keep(key,[...new Set([...chosen,...latest.all,...all])]))return;
+  if(keep(flagKey(chatRoom),{...flags(chatRoom),tags:[...chosen]})){
+   roomSig='';loadRooms().catch(showError);toTools();
+  }
+ };
+ draw();
+}
+function listNotes(){
+ bookPage('โน้ต',toTools,true);page.classList.add('list');
+ const original=flags(chatRoom).notes||[];
+ const notes=original.map(n=>typeof n==='string'?{text:n}:n);
+ function save(next){
+  const f=flags(chatRoom);
+  if(JSON.stringify(f.notes||[])!==JSON.stringify(original)){alert('โน้ตมีการเปลี่ยนแปลง กรุณาตรวจสอบอีกครั้ง');listNotes();return}
+  if(keep(flagKey(chatRoom),{...f,notes:next})){sheetHome();listNotes()}
+ }
+ function write(i=-1){
+  const n=notes[i];
+  bookPage(n?'แก้ไขโน้ต':'เพิ่มโน้ต',listNotes);
+  const row=elem('div','','line'),count=elem('span',''),box=elem('textarea','');
+  const label=elem('label','โน้ต');label.htmlFor='noteBody';box.id='noteBody';box.maxLength=300;
+  box.placeholder='ใส่ข้อความ';box.value=n?.text||'';
+  const button=action('บันทึก',()=>{
+   const text=box.value.trim();if(!text||text.length>300)return;
+   const item={text,author:me.displayName||me.username,time:Date.now()};
+   const next=notes.slice();if(n)next[i]=item;else next.unshift(item);save(next);
+  },'green wide');
+  box.oninput=()=>{count.textContent=box.value.length+'/300';button.disabled=!box.value.trim()||box.value.length>300||box.value.trim()===n?.text};
+  row.append(label,count);page.append(row,box,button);box.oninput();box.focus();
+ }
+ $('bookAdd').onclick=()=>write();
+ if(!notes.length){
+  const empty=elem('div','','empty');
+  empty.innerHTML='<svg viewBox="0 0 200 185" aria-hidden="true"><g stroke="#23272a" stroke-width="2.5" stroke-linejoin="round"><path fill="#31d781" d="M10 23L147 7l17 148-137 17z"/><path fill="white" d="M46 27h142v130l-19 19H46z"/><path fill="#eff2f5" d="M169 176v-19h19"/></g><circle cx="77" cy="58" r="18" fill="#e5e9ed"/><circle cx="77" cy="53" r="7" fill="#283945"/><path d="M64 70q13-20 26 0" fill="#283945"/><path stroke="#ced4da" stroke-width="4" d="M106 51h60m-60 12h39M61 94h110M61 109h110M61 124h110M61 139h69"/></svg>';
+  empty.append(elem('strong','บันทึกบทสนทนากับผู้ใช้'),elem('p','บันทึกข้อมูลลูกค้าและรายละเอียดงานได้ที่นี่ ลูกค้าจะไม่เห็นโน้ตนี้ ข้อมูลเก็บไว้ในบัญชีแอดมินบนเครื่องนี้'),action('เพิ่มโน้ต',()=>write(),'green'));
+  page.append(empty);return;
+ }
+ notes.forEach((n,i)=>{
+  const a=elem('article',''),row=elem('div','','line'),pop=elem('div','','pop');
+  const date=n.time?new Date(n.time).toLocaleString('th-TH-u-ca-gregory',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'โน้ตเดิม';
+  const more=action('•••',()=>{
+   const show=pop.hidden;page.querySelectorAll('.pop').forEach(p=>p.hidden=true);pop.hidden=!show;
+   if(show)pop.scrollIntoView({block:'nearest'});
+  });
+  more.setAttribute('aria-label','จัดการโน้ต');pop.hidden=true;
+  pop.append(action('✎  แก้ไข',()=>write(i)),action('ลบ',()=>{if(confirm('ลบโน้ตนี้ใช่ไหม?'))save(notes.filter((_,j)=>i!==j))}));
+  row.append(elem('small',date+'   '+(n.author||'')),more);a.append(elem('p',n.text),row,pop);page.append(a);
+ });
+}
+book.onclick=e=>{if(!e.target.closest('button'))book.querySelectorAll('.pop').forEach(p=>p.hidden=true)};
+
 $('sheetMain').onclick=e=>{
  const k=e.target.closest('button')?.dataset.tool;if(!k)return;
  const f=flags(chatRoom);
+ if(k==='tags')return editTags();
+ if(k==='notes')return listNotes();
  if(k==='mute')return deviceMute(true);
  if(k==='todo'||k==='done'){
   f[k]=!f[k];f[k==='todo'?'done':'todo']=false;saveRoomFlags(f);return;
