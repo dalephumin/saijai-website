@@ -246,6 +246,9 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 <h1 class="login-brand"><svg viewBox="0 0 340 92" role="img" aria-label="SAIJAI T-Shirt" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0015" d="M4 39 36 7H59V85H31V39L18 52Z"/><path fill="#fff" d="M65 7H88L120 39 106 52 93 39V85H65Z"/><path stroke="#fff" stroke-width="1.2" d="M137 6V86"/><g fill="#fff" font-family="Arial, sans-serif" font-weight="600"><text x="153" y="44" font-size="43" letter-spacing="5">SAIJAI</text><text x="155" y="79" font-size="19" letter-spacing="10">T-SHIRT</text></g></svg></h1>
 <label for="username">Username</label><input id="username" autocomplete="username" required maxlength="40">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<label for="rememberMe" style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px">
+<input id="rememberMe" type="checkbox" checked style="width:20px;height:20px;min-height:20px;margin:0;padding:0;accent-color:#0b2035">จดจำการเข้าสู่ระบบ (7 วัน)
+</label>
 <button style="width:100%;margin-top:20px">เข้าสู่ระบบ</button><p id="loginError" class="error" role="alert"></p>
 </form></section>
 <main id="inbox" class="app" hidden>
@@ -266,11 +269,30 @@ button.secondary{background:#e8edf2;color:var(--navy)}button.secondary:hover{bac
 <script>
 const API='https://saijai-t-shirt-bot-sg.onrender.com/api/inbox';
 const $=id=>document.getElementById(id);
-let token=sessionStorage.getItem('sj_inbox_token')||'',me=null,selected=null,replies=[],active=false,polling=false,editing=null,selectedFile=null,sending=false,pendingRef=null,messageSig='',roomSig='',roomRequest=0,messageRequest=0,heartbeatBusy=false;
+const tokenKey='sj_inbox_token';
+function readToken(){
+ for(const key of ['localStorage','sessionStorage']){
+  try {const value=window[key].getItem(tokenKey);if(value)return value} catch {}
+ }
+ return '';
+}
+function clearToken(){
+ for(const key of ['localStorage','sessionStorage']){
+  try {window[key].removeItem(tokenKey)} catch {}
+ }
+}
+function saveToken(value,remember){
+ clearToken();
+ const storage=remember?window.localStorage:window.sessionStorage;
+ storage.setItem(tokenKey,value);
+}
+let token=readToken(),me=null,selected=null,replies=[],active=false,polling=false,editing=null,selectedFile=null,sending=false,pendingRef=null,messageSig='',roomSig='',roomRequest=0,messageRequest=0,heartbeatBusy=false;
 const errText={price_not_allowed_on_webchat:'ไม่อนุญาตให้แจ้งราคาผ่านแชทเว็บไซต์ กรุณาให้ลูกค้าติดต่อ LINE เพื่อประเมินงาน',attachment_limit:'ห้องนี้มีไฟล์ครบ 12 ไฟล์แล้ว',unsupported_file:'รองรับ JPG, PNG, WebP หรือ PDF เท่านั้น',file_too_large:'ไฟล์ต้องไม่เกิน 1 MB',unsupported_conversation_source:'ห้องนี้ไม่ได้เชื่อมกับ Live Chat ใหม่',conversation_not_open:'ห้องสนทนาปิดอยู่',unauthorized:'กรุณาเข้าสู่ระบบใหม่',invalid_credentials:'Username หรือ Password ไม่ถูกต้อง'};
 async function api(path,options={}){
+ const sentToken=token;
  const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;
  const r=await fetch(API+path,{...options,headers,cache:'no-store'});let data={};try{data=await r.json()}catch{}
+ if(sentToken!==token&&path!=='/logout')throw Error('เซสชันเปลี่ยนแล้ว');
  if(r.status===401&&path!=='/login')logout();
  if(!r.ok)throw Error(errText[data.error]||data.error||'ติดต่อเซิร์ฟเวอร์ไม่สำเร็จ');
  return data
@@ -278,9 +300,12 @@ async function api(path,options={}){
 function clearFile(){selectedFile=null;$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
 function showApp(){ $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
 function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presenceLabel').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
-function logout(){closeHeaderMenu();sessionStorage.removeItem('sj_inbox_token');token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
-$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;try{const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});token=r.token;sessionStorage.setItem('sj_inbox_token',token);$('password').value='';await init()}catch(err){$('loginError').textContent=err.message}finally{button.disabled=false}};
-$('logout').onclick=async()=>{closeHeaderMenu();try{await api('/logout',{method:'POST',body:'{}'})}catch{}logout()};
+window.addEventListener('storage',e=>{
+ if(e.key===tokenKey&&token&&e.oldValue===token&&e.newValue!==token)logout(false);
+});
+function logout(clear=true){closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init()}catch(err){$('loginError').textContent=err.message}finally{button.disabled=false}};
+$('logout').onclick=async()=>{closeHeaderMenu();const request=api('/logout',{method:'POST',body:'{}',keepalive:true});logout();await request.catch(()=>{if(!token)$('loginError').textContent='ออกจากเครื่องแล้ว แต่ยืนยันการออกจากระบบกับเซิร์ฟเวอร์ไม่ได้'})};
 async function init(){me=await api('/me');presenceUI();showApp();await Promise.all([loadRooms(),loadReplies()])}
 async function loadRooms(){
  const ticket=++roomRequest;const r=await api('/conversations?status='+$('status').value);if(!token||ticket!==roomRequest)return;
@@ -313,7 +338,9 @@ document.querySelector('.chat').addEventListener('touchcancel',()=>swipe=null,{p
 async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim()||selectedFile)&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=c.status!=='open';$('sendForm').hidden=c.status!=='open';$('customer').textContent=c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
 async function fileDownload(cid,m,button){
  button.disabled=true;try{
+ const sentToken=token;
  const r=await fetch(API+'/conversations/'+cid+'/files/'+m.file,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+ if(sentToken!==token)return;
  if(r.status===401){logout();throw Error('กรุณาเข้าสู่ระบบใหม่')}
  if(!r.ok||!r.headers.get('content-type')?.startsWith('application/octet-stream'))throw Error('ไฟล์ไม่พร้อมดาวน์โหลด หรือหมดอายุแล้ว');
  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=m.filename||m.body||'SAIJAI-file';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
@@ -393,5 +420,13 @@ setInterval(()=>{if(active&&!document.hidden)heartbeat(true)},15000);
 async function refresh(){if(!token||polling||document.hidden)return;polling=true;try{await loadRooms();if(selected&&!sending)await loadMessages()}catch(e){if(token)showError(e)}finally{polling=false}}
 $('refresh').onclick=()=>{closeHeaderMenu(true);return Promise.all([refresh(),loadReplies()]).catch(showError)};$('status').onchange=()=>loadRooms().catch(showError);setInterval(refresh,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token){refresh();if(active)heartbeat(true)}});
-(async()=>{if(token){try{await init()}catch{logout()}}})();
+(async()=>{
+ if(!token)return;
+ const button=$('loginForm').querySelector('button');
+ button.disabled=true;
+ $('loginError').textContent='กำลังตรวจสอบการเข้าสู่ระบบ…';
+ try{await init();$('loginError').textContent=''}
+ catch{ $('loginError').textContent=token?'เชื่อมต่อไม่สำเร็จ กรุณารีเฟรชเพื่อลองอีกครั้ง':'กรุณาเข้าสู่ระบบใหม่' }
+ finally{button.disabled=false}
+})();
 </script><script src="/admin-push.js?v=customer-2"></script></body></html>
