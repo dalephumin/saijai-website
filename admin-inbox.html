@@ -373,12 +373,7 @@ body:has(#roomSheet[open]){overflow:hidden}
 .hit time{font-size:12px;margin-left:auto;color:#8995a3;white-space:nowrap}
 .hit small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#707c8a}
 #photoView{background:#0006;color:white;width:100vw;text-align:center;overflow:hidden}
-#photoView>div:first-child{padding:15px 48px;overflow-wrap:anywhere}
-#photoDate{display:block;color:#dbe0e7}
-#photoView #photoX{position:absolute;top:env(safe-area-inset-top);right:6px;font-size:28px}
-#largePic{min-height:0;width:100%;object-fit:contain;flex:1}
-.photoFoot{justify-content:space-between;border:none;padding:8px 16px}
-#picSave{color:white;padding:10px}#photoView #picInfo{font-size:23px}
+#photoView>div:first-child{padding:0;min-height:0}
 #replyModal{padding:0;align-items:end}
 #replyModal .modal-card{height:92dvh;max-height:92dvh;width:min(100%,620px);padding:14px 16px max(16px,env(safe-area-inset-bottom));border-radius:14px 14px 0 0;display:flex;flex-direction:column;gap:10px;background:white}
 #replyModal .modal-head,#replyModal .modal-actions{margin:0;flex:none}
@@ -515,18 +510,24 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
   .oa-actions button[aria-pressed="true"]{background:#0b2239;border-color:#0b2239;color:#fff}
   .oa-muted{font-size:12px;color:#94a3b8;margin:0}
 }
-</style><style>.sjGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border-radius:14px;max-width:min(260px,100%);width:65vw;overflow:hidden}
-.sjGrid>:last-child:nth-child(odd){grid-column:1 / -1}
-.sjGrid>div{min-width:0;width:100%;height:min(32vw,129px);overflow:hidden}
+</style><style>.sjGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border-radius:14px;width:min(260px,54vw);max-width:100%;overflow:hidden;background:white}
+.sjGrid>div{min-width:0;min-height:0;aspect-ratio:1;overflow:hidden;background:#edf1f5}
+.sjGrid>:last-child:nth-child(odd){grid-column:1 / -1;aspect-ratio:2}
+.sjAlbumLinks{font:13px/1.6 system-ui;color:#68768a;text-align:left}
+.sjAlbumLinks summary{cursor:pointer;list-style:none;padding:5px 0}
+.sjAlbumLinks summary::-webkit-details-marker{display:none}
+.sjAlbumLinks summary:hover{text-decoration:underline}
 .sjGrid>div img{display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;border-radius:0!important;margin:0!important}
-.sjDownloads{display:flex;gap:4px;flex-wrap:wrap;width:min(260px,65vw);max-width:100%}
+.sjDownloads{display:flex;gap:4px;flex-wrap:wrap;width:min(260px,54vw);max-width:100%}
 
-#messages .sjGrid .inlinePhoto{width:100%;height:100%;min-height:0}
+#messages .sjGrid .inlinePhoto{width:100%;height:100%;min-height:0;display:block}
+#messages .sjGrid .inlinePhoto img{width:100%!important;height:100%!important;object-fit:cover!important;margin:0!important;border-radius:0!important}
+#messages .album .msg-label{display:block;margin:5px 0 0;font-size:11px;line-height:1.4}
 #messages .bubble.album{padding:0;background:transparent}
 #attachNote:not(:empty){display:flex;align-items:center;gap:8px;font-size:13px}
 #attachNote :is(img,video){height:48px;width:48px;object-fit:cover;margin:0}
 .live-bar,.live-bar.is-live{background:#73767b;color:white}
-</style></head>
+</style><script src="/chat-photos.js?v=89acb45"></script></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
 <h1 class="login-brand"><svg viewBox="0 0 340 92" role="img" aria-label="SAIJAI T-Shirt" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0015" d="M4 39 36 7H59V85H31V39L18 52Z"/><path fill="#fff" d="M65 7H88L120 39 106 52 93 39V85H65Z"/><path stroke="#fff" stroke-width="1.2" d="M137 6V86"/><g fill="#fff" font-family="Arial, sans-serif" font-weight="600"><text x="153" y="44" font-size="43" letter-spacing="5">SAIJAI</text><text x="155" y="79" font-size="19" letter-spacing="10">T-SHIRT</text></g></svg></h1>
@@ -558,7 +559,7 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 </div></main>
 <div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle"><div class="modal-card"><div class="modal-head"><h2 id="replyModalTitle">ข้อความตอบกลับ</h2><button type="button" class="secondary" id="closeReplyModal" aria-label="ปิด">×</button></div><div class="modal-actions"><input id="replySearch" placeholder="ค้นหาข้อความตอบกลับ" aria-label="ค้นหาข้อความตอบกลับ"></div><div id="sortReply"><select id="replyType" aria-label="หมวด"><option>ทั้งหมด</option><option>รายการโปรด</option></select><select id="replyOrder" aria-label="เรียงตาม"><option>สร้างขึ้นล่าสุด</option><option>สร้างก่อน</option><option>ตามชื่อ</option></select></div><form id="replyEditor" class="reply-editor" hidden><label for="replyTitle">ชื่อ<span id="countName"></span></label><input id="replyTitle" required maxlength="100"><label for="replyBody">ข้อความ<span id="countBody"></span></label><textarea id="replyBody" required maxlength="2000"></textarea><div id="insertions"><button type="button" data-add="😊">อีโมจิ</button> <button type="button" data-add="{{customer}}">ชื่อผู้ใช้</button> <button type="button" data-add="{{shop}}">ชื่อบัญชี</button></div><div class="reply-editor-actions"><button type="submit" id="saveReply">บันทึก</button><button type="button" class="secondary" id="cancelReply">ยกเลิก</button></div><p id="replyError" class="error" role="alert"></p></form><div id="replyList" class="reply-list"></div><button type="button" id="newReply">สร้างข้อความตอบกลับ</button></div></div>
 <dialog id="finder" aria-label="ค้นหา"><div class="findbar"><input type="search" id="findQ" maxlength="100" placeholder="ค้นหา" aria-label="ค้นหา"><button id="stopFind">ยกเลิก</button></div><div id="findTabs"></div><div id="results"></div></dialog>
-<dialog id="photoView" aria-label="ดูภาพ"><div><strong id="photoFrom"></strong><small id="photoDate"></small><button id="photoX" aria-label="ปิด">×</button></div><img id="largePic" alt="รูปภาพแนบ"><div class="photoFoot"><button id="picInfo" aria-label="ข้อมูลภาพ">ⓘ</button><a id="picSave" download aria-label="ดาวน์โหลด"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v15m-7-7 7 7 7-7M3 21h18"/></svg></a></div></dialog>
+<dialog id="photoView" aria-label="ดูภาพ"></dialog>
 <dialog id="roomSheet" aria-label="เมนูห้องแชท">
 <button id="sheetClose" aria-label="ปิด">×</button>
 <section id="book" hidden>
@@ -611,7 +612,7 @@ function saveToken(value,remember){
  storage.setItem(tokenKey,value);
 }
 let token=readToken(),me=null,selected=null,replies=[],active=false,polling=false,editing=null,sending=false,pendingRef=null,messageSig='',roomSig='',roomRequest=0,messageRequest=0,heartbeatBusy=false;
-const errText={price_not_allowed_on_webchat:'ไม่อนุญาตให้แจ้งราคาผ่านแชทเว็บไซต์ กรุณาให้ลูกค้าติดต่อ LINE เพื่อประเมินงาน',attachment_limit:'ห้องนี้มีไฟล์ครบ 12 ไฟล์แล้ว',unsupported_file:'รองรับ JPG, PNG, WebP หรือ PDF เท่านั้น',file_too_large:'ไฟล์ต้องไม่เกิน 1 MB',unsupported_conversation_source:'ห้องนี้ไม่ได้เชื่อมกับ Live Chat ใหม่',conversation_not_open:'ห้องสนทนาปิดอยู่',unauthorized:'กรุณาเข้าสู่ระบบใหม่',invalid_credentials:'Username หรือ Password ไม่ถูกต้อง'};
+const errText={price_not_allowed_on_webchat:'ไม่อนุญาตให้แจ้งราคาผ่านแชทเว็บไซต์ กรุณาให้ลูกค้าติดต่อ LINE เพื่อประเมินงาน',unsupported_file:'รองรับ JPG, PNG, WebP หรือ PDF เท่านั้น',file_too_large:'ไฟล์ต้องไม่เกิน 1 MB',unsupported_conversation_source:'ห้องนี้ไม่ได้เชื่อมกับ Live Chat ใหม่',conversation_not_open:'ห้องสนทนาปิดอยู่',unauthorized:'กรุณาเข้าสู่ระบบใหม่',invalid_credentials:'Username หรือ Password ไม่ถูกต้อง'};
 async function api(path,options={}){
  const sentToken=token;
  const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;
@@ -967,6 +968,7 @@ async function peekImage(cid,m,slot,seq,live=false){
    const anchor=live?rememberScroll(box):null;
    img.tabIndex=0;img.setAttribute('role','button');img.onclick=ev=>{ev.stopPropagation();openPhoto(img,m)};
    img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
+   if(!live)registerPhoto(slot,m,cid);
    if(live&&slot.classList.contains("inlinePhoto"))bindChatPhoto(img,m);
    slot.replaceChildren(img);if(bottom)box.scrollTop=box.scrollHeight;else restoreScroll(box,anchor);
   };
@@ -1145,15 +1147,25 @@ function bindChatPhoto(img,m){
  }
 }
 function openPhoto(img,m){
- $('largePic').src=img.src;
- $('photoFrom').textContent=m.sender_type==='customer'?$('customer').textContent:'SAIJAI T-Shirt';
- $('photoDate').textContent=new Date(m.created_at).toLocaleString('th-TH-u-ca-gregory');
- $('picSave').href=img.src;$('picSave').download=m.filename||'photo';
- $('picInfo').onclick=()=>alert((m.filename||'รูปภาพ')+' · '+img.naturalWidth+' × '+img.naturalHeight+' px');
- photoView.showModal();
+ const container=img.closest('#peek')||$('messages');
+ const slots=[...container.querySelectorAll('[data-gallery]')];
+ const items=slots.map(slot=>slot.gallery);
+ showChatPhotos(photoView,items,slots.indexOf(img.parentElement));
 }
-$('photoX').onclick=()=>photoView.close();
-photoView.onclose=()=>{$('largePic').removeAttribute('src');$('picSave').removeAttribute('href');$('picInfo').onclick=null};
+function registerPhoto(slot,m,cid){
+ slot.dataset.gallery=m.id;
+ slot.gallery={
+  name:m.filename||'photo.jpg',time:m.created_at,
+  from:m.sender_type==='customer'?$('customer').textContent:'SAIJAI T-Shirt',
+  src:async()=>{
+   const url=slot.querySelector('img')?.src;
+   if(url)return url;
+   const response=await fetch(API+'/conversations/'+cid+'/files/'+m.file,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+   if(!response.ok)throw Error();
+   return response.blob();
+  }
+ };
+}
 function updateCounter(){
  const title=$('replyTitle'),body=$('replyBody');
  $('countName').textContent=title.value.length+'/'+title.maxLength;
@@ -1218,7 +1230,7 @@ function isBackSwipe(dx,dy,x){
 }
 document.addEventListener('touchstart',e=>{
  swipe=null;
- if(!token||e.touches.length!==1||e.target.closest('input:not([readonly]),textarea,select,video')||window.visualViewport?.scale>1.01)return;
+ if(photoView.open||!token||e.touches.length!==1||e.target.closest('input:not([readonly]),textarea,select,video')||window.visualViewport?.scale>1.01)return;
  const t=e.touches[0];swipe={x:t.clientX,y:t.clientY,id:t.identifier}
 },{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{
@@ -1294,12 +1306,15 @@ async function loadMessages(){
   group.forEach((item,index)=>{
    const tile=elem('div',''),slot=elem('div','','inlinePhoto');
    tile.dataset.photoId=item.id;tile.append(slot);grid.append(tile);
-   slot.loadPhoto=()=>peekImage(cid,item,slot,0,true);
+   registerPhoto(slot,item,cid);slot.loadPhoto=()=>peekImage(cid,item,slot,0,true);
    if(watchPhotos)watchPhotos.observe(slot);else queueMicrotask(slot.loadPhoto);
    const btn=action('ดาวน์โหลด '+(index+1),()=>fileDownload(cid,item,btn),'secondary file-link');
    links.append(btn);
   });
-  b.append(grid,label,links);
+  const downloads=elem('details','','sjAlbumLinks');
+  downloads.onclick=e=>e.stopPropagation();
+  downloads.append(elem('summary','ดาวน์โหลด'),links);
+  b.append(grid,label,downloads);
   if(prev)prev.replaceWith(b);else box.insertBefore(b,box.children[i]||null);
   return;
  }
@@ -1307,7 +1322,7 @@ async function loadMessages(){
  if(m.file){
  if(m.message_type==='image'||/\.(jpe?g|png|webp)$/i.test(m.filename||'')){
   const slot=elem('div','','inlinePhoto');b.append(slot);
-  slot.loadPhoto=()=>peekImage(cid,m,slot,0,true);
+  registerPhoto(slot,m,cid);slot.loadPhoto=()=>peekImage(cid,m,slot,0,true);
   if(watchPhotos)watchPhotos.observe(slot);else queueMicrotask(slot.loadPhoto)
  }
  const btn=document.createElement('button');btn.type='button';btn.className='secondary file-link';btn.textContent=b.querySelector('.inlinePhoto')?'ดาวน์โหลด':'📎 ดาวน์โหลด '+(m.filename||m.body);btn.onclick=()=>fileDownload(cid,m,btn);b.append(btn)}else if(['file','image'].includes(m.message_type)){const note=document.createElement('small');note.className='msg-label';note.textContent='ไฟล์ไม่มีให้ดาวน์โหลดหรือหมดอายุแล้ว';b.append(note)}if(prev)prev.replaceWith(b);else box.insertBefore(b,box.children[i]||null)});
