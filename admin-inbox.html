@@ -661,19 +661,33 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #replyEditor .oa-save-btn:disabled{background:#e5e7eb!important;color:#9ca3af!important}
 
 /* ปรับขนาดหน้าต่างแก้ไขข้อความตอบกลับให้สมดุล (เฉพาะในคอม) */
-@media(min-width:900px){
+@media(min-width:600px){
   #replyModal:has(#replyEditor:not([hidden])) .oa-reply-card{
     width:min(92vw,640px)!important;
-    height:min(86dvh,720px)!important;
-    max-height:86dvh!important;
+    height:min(88dvh,720px)!important;
+    max-height:88dvh!important;
     border-radius:16px!important;
+    display:flex!important;
+    flex-direction:column!important;
   }
-  #replyModal #replyEditor{
-    padding:20px 28px 26px!important;
+  #replyModal #replyEditor:not([hidden]){
+    flex:1 1 auto!important;
+    min-height:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    padding:20px 28px 22px!important;
+    overflow-y:auto!important;
   }
   #replyModal #replyEditor textarea{
-    min-height:240px!important;
+    flex:1 1 auto!important;
+    min-height:220px!important;
     line-height:1.6!important;
+    resize:none!important;
+  }
+  #replyModal #replyEditor .oa-save-btn{
+    flex:0 0 auto!important;
+    height:48px!important;
+    margin-top:14px!important;
   }
 }
 </style><script src="/chat-photos.js?v=e9d6bc5"></script></head>
