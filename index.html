@@ -1273,18 +1273,43 @@ var qrcodegen;
 })();
 </script>
 <script>(()=>{
+const _sjImgCache=new Map();
 function attach(el,m,key,staff){
  if(!m.file)return;
+ const name=m.filename||m.body||'ไฟล์แนบ';
+ const isImg=/\.(jpe?g|png|webp|gif)$/i.test(name);
+ const fetchFile=async()=>{
+  const r=await fetch(staff?'/staff':'https://saijai-t-shirt-bot-sg.onrender.com/api/inbox/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(staff?{key,action:'file',file:m.file}:{session:key,action:'file',file:m.file})});
+  if(!r.ok||!r.headers.get('content-type')?.startsWith('application/octet-stream'))throw Error();
+  return r.blob();
+ };
+ const getUrl=()=>{
+  const k=(staff?'s:':'c:')+m.file;
+  if(!_sjImgCache.has(k)){
+   const p=fetchFile().then(b=>URL.createObjectURL(b)).catch(e=>{_sjImgCache.delete(k);throw e});
+   _sjImgCache.set(k,p);
+  }
+  return _sjImgCache.get(k);
+ };
+ if(isImg){
+  const img=document.createElement('img');
+  img.alt=name;
+  img.style.cssText='display:block;max-width:100%;max-height:260px;width:auto;height:auto;border-radius:12px;margin:6px 0;object-fit:contain;background:#edf2f8;cursor:pointer';
+  img.onclick=()=>{if(img.src)window.open(img.src,'_blank','noopener')};
+  getUrl().then(u=>{img.src=u}).catch(()=>{img.remove()});
+  el.append(img);
+ }
  const button=document.createElement('button');
- button.style.cssText='display:block;background:#fff;color:#153563;border:1px solid #abc;padding:8px;max-width:100%;white-space:normal;overflow-wrap:anywhere';
- button.textContent='📎 ดาวน์โหลด '+(m.filename||m.body);
+ button.style.cssText=isImg
+  ?'display:inline-block;background:#fff;color:#153563;border:1px solid #cbd5e1;padding:4px 10px;font-size:12px;margin-top:2px;max-width:100%;white-space:normal;overflow-wrap:anywhere'
+  :'display:block;background:#fff;color:#153563;border:1px solid #abc;padding:8px;max-width:100%;white-space:normal;overflow-wrap:anywhere';
+ button.textContent=isImg?'ดาวน์โหลด':'📎 ดาวน์โหลด '+name;
  button.onclick=async()=>{
- button.disabled=true;
- try{
- const r=await fetch(staff?'/staff':'https://saijai-t-shirt-bot-sg.onrender.com/api/inbox/customer',{method:'POST',credentials:staff?'same-origin':'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(staff?{key,action:'file',file:m.file}:{session:key,action:'file',file:m.file})});
- if(!r.ok||!r.headers.get('content-type')?.startsWith('application/octet-stream'))throw Error();
- const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=m.filename||m.body;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
- }catch{alert('ดาวน์โหลดไม่ได้ กรุณาลองใหม่')}finally{button.disabled=false}
+  button.disabled=true;
+  try{
+   const url=await getUrl();
+   const a=document.createElement('a');a.href=url;a.download=name;a.click();
+  }catch{alert('ดาวน์โหลดไม่ได้ กรุณาลองใหม่')}finally{button.disabled=false}
  };el.append(button)
 }
 
@@ -1675,7 +1700,7 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerTe
   quote.textContent=src?'↩ '+(src.role==='ลูกค้า'?'คุณ':src.role)+' · '+(src.filename?'📎 '+src.filename:String(src.body).slice(0,120)):'↩ ข้อความก่อนหน้า';
   el.append(quote);
  }
- el.append(m.body);if(m.role==='ลูกค้า')el.className='mine';attach(el,m,session,false);log.append(el)
+ if(!(m.file&&(!m.body||m.body===m.filename)))el.append(m.body);if(m.role==='ลูกค้า')el.className='mine';attach(el,m,session,false);log.append(el)
  }
  supplementLatest(msgs);
  if(!d.open&&msgs.at(-1)?.role==='ร้าน'){btn.style.outline='4px solid #081e37';btn.setAttribute('aria-label','ข้อความใหม่จากร้าน')}
