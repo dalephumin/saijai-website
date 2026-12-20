@@ -621,7 +621,7 @@ const menu=$('manage');
 let targetRoom=null, previewSeq=0;
 function flagKey(c){return 'sj_room:'+me.id+':'+c.id}
 function flags(c){
- let local={};try{local=JSON.parse(localStorage.getItem(flagKey(c)))||{}}catch{}if(c&&c.flags&&typeof c.flags==='object')return {...local,...c.flags};return local;}function syncRoomFlags(c,f){if(!c||!c.id)return;c.flags=f;try{localStorage.setItem(flagKey(c),JSON.stringify(f))}catch{}api('/conversations/'+c.id+'/flags',{method:'POST',body:JSON.stringify(f)}).catch(()=>{})
+ let local={};try{local=JSON.parse(localStorage.getItem(flagKey(c)))||{}}catch{}if(c&&c.flags&&typeof c.flags==='object')return {...local,...c.flags};return local;}const _migratedFlags=new Set();function syncRoomFlags(c,f){if(!c||!c.id||c.status==='deleted')return;c.flags=f;try{localStorage.setItem(flagKey(c),JSON.stringify(f))}catch{}api('/conversations/'+c.id+'/flags',{method:'POST',body:JSON.stringify(f)}).catch(()=>{})
 }
 function hideManage(){
  targetRoom=null;previewSeq++;menu.close();
@@ -1018,7 +1018,7 @@ $('choices').onclick=async e=>{
 async function loadRooms(){
  const mode=$('status').value;
  const ticket=++roomRequest;const r=await api('/conversations?status='+(['open','closed'].includes(mode)?mode:'all'));if(!token||ticket!==roomRequest)return;
- r.items=r.items.filter(c=>c.status!=='deleted').map(c=>({...c,marks:flags(c)}))
+ r.items=r.items.filter(c=>c.status!=='deleted').map(c=>{if(c&&c.id&&!_migratedFlags.has(c.id)&&(!c.flags||typeof c.flags!=='object')){try{const raw=localStorage.getItem(flagKey(c));if(raw){const local=JSON.parse(raw);if(local&&typeof local==='object'&&['todo','done','pin','spam','alias','tags','notes'].some(k=>{const v=local[k];return Array.isArray(v)?v.length>0:!!v})){_migratedFlags.add(c.id);syncRoomFlags(c,local)}}}catch{}}return {...c,marks:flags(c)}})
  .filter(({marks:m})=>mode==='spam'?m.spam:!m.spam&&(!['todo','pin'].includes(mode)||m[mode]))
  .sort((a,b)=>Number(!!b.marks.pin)-Number(!!a.marks.pin));
  const sig=JSON.stringify([selected,mode,r.items]);if(sig===roomSig)return;roomSig=sig;
