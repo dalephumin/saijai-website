@@ -534,7 +534,126 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
  #inbox .chathead #chatMore{grid-area:1/3;width:44px;margin:0}
  #inbox .chathead #liveBar{margin:4px auto 0;justify-content:center}
 }
-</style><script src="/chat-photos.js?v=e9d6bc5"></script></head>
+
+/* ===== หน้าต่างข้อความตอบกลับสไตล์ LINE OA (แก้บั๊กแถบเทา/แดงบนมือถือ) ===== */
+#replyModal{padding:0!important;align-items:stretch!important;justify-content:center!important;background:#0007!important}
+#replyModal .oa-reply-card{
+  width:min(100%,560px)!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  border-radius:0!important;
+  padding:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  background:#fff!important;
+  overflow:hidden!important;
+  box-shadow:none!important;
+}
+@media(min-width:650px){
+  #replyModal{padding:24px!important;align-items:center!important}
+  #replyModal .oa-reply-card{height:min(86dvh,760px)!important;border-radius:14px!important;box-shadow:0 20px 60px #0003!important}
+}
+#replyModal .oa-reply-head{
+  display:grid!important;
+  grid-template-columns:48px minmax(0,1fr) 48px!important;
+  align-items:center!important;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px!important;
+  border-bottom:1px solid #e5e7eb!important;
+  background:#fff!important;
+  flex:none!important;
+}
+#replyModalTitle{margin:0!important;text-align:center!important;font-size:18px!important;font-weight:600!important;color:#111827!important}
+#replyModal .oa-icon-btn{
+  width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
+  border:0!important;background:transparent!important;color:#111827!important;
+  font-size:30px!important;font-weight:300!important;line-height:1!important;
+  display:grid!important;place-items:center!important;border-radius:50%!important;
+}
+#replyModal .oa-icon-btn:active{background:#f3f4f6!important}
+#replyModal .oa-reply-tools{padding:12px 14px 8px;background:#fff;flex:none;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #eceff3}
+#replyModal .modal-actions{padding:0!important;margin:0!important}
+#replyModal #replySearch{background:#fff!important;border:1px solid #d1d5db!important;border-radius:6px!important;padding:10px 12px!important;font-size:15px!important}
+#replyModal #sortReply{display:flex!important;gap:8px!important;padding:0!important;border:0!important;justify-content:flex-start!important}
+#replyModal #sortReply select{width:auto!important;min-width:130px;padding:7px 10px!important;border:1px solid #d1d5db!important;border-radius:6px!important;background:#fff!important;font-size:14px!important;color:#374151!important}
+#replyModal:has(#replyEditor:not([hidden])) .oa-reply-tools,
+#replyModal:has(#replyEditor:not([hidden])) #replyList,
+#replyModal:has(#replyEditor:not([hidden])) #newReply{display:none!important}
+#replyModal:has(#replyEditor:not([hidden])) #newReply{visibility:hidden!important}
+
+/* รายการแถวสะอาดแบบ LINE OA */
+#replyList{
+  flex:1 1 0!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  border:0!important;
+  padding:0 0 calc(20px + env(safe-area-inset-bottom,0px))!important;
+  background:#fff!important;
+}
+#replyList .reply-row{
+  flex:0 0 auto!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:8px!important;
+  padding:13px 10px 13px 16px!important;
+  border:0!important;
+  border-bottom:1px solid #eceff3!important;
+  border-radius:0!important;
+  background:#fff!important;
+  width:100%!important;
+}
+#replyList .reply-row:active{background:#f3f4f6!important}
+#replyList .reply-info{flex:1 1 auto!important;min-width:0!important;cursor:pointer!important}
+#replyList .reply-info strong{display:block!important;font-size:16px!important;font-weight:600!important;color:#111827!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0 0 3px!important}
+#replyList .reply-info p{display:block!important;-webkit-line-clamp:unset!important;font-size:14px!important;color:#6b7280!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important}
+#replyList .oa-edit-btn{
+  flex:0 0 auto!important;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;
+  border:0!important;background:transparent!important;color:#6b7280!important;font-size:16px!important;border-radius:50%!important;
+}
+#replyList .star{
+  flex:0 0 auto!important;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;
+  border:0!important;background:transparent!important;font-size:24px!important;color:#cbd5e1!important;line-height:1!important;
+}
+#replyList .star.is-on{color:#06c755!important}
+
+/* หน้าสร้าง / แก้ไขข้อความตอบกลับ */
+#replyEditor{
+  flex:1 1 0!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  padding:16px 18px calc(28px + env(safe-area-inset-bottom,0px))!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#fff!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+#replyEditor .oa-field-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px}
+#replyEditor .oa-field-head label{margin:0!important;font-size:15px!important;font-weight:600!important;color:#111827!important}
+#replyEditor .oa-field-head span{font-size:14px;color:#6b7280}
+#replyEditor input,#replyEditor textarea{border:1px solid #d1d5db!important;border-radius:6px!important;background:#fff!important;padding:12px!important;font-size:16px!important;color:#111827!important}
+#replyEditor textarea{min-height:210px!important;resize:vertical!important}
+#replyEditor .oa-hint{margin:6px 0 14px;font-size:13px;color:#9ca3af}
+#replyEditor .oa-insertions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}
+#replyEditor .oa-insertions button{
+  padding:7px 14px!important;background:#fff!important;color:#374151!important;
+  border:1px solid #d1d5db!important;border-radius:6px!important;font-size:14px!important;font-weight:500!important;
+}
+#replyEditor .oa-save-btn{
+  width:100%!important;min-height:48px!important;border-radius:6px!important;font-size:16px!important;font-weight:600!important;
+  background:#06c755!important;color:#fff!important;border:0!important;
+}
+#replyEditor .oa-save-btn:disabled{background:#e5e7eb!important;color:#9ca3af!important;cursor:not-allowed!important}
+#replyEditor .oa-delete-link{
+  width:100%!important;margin-top:16px!important;padding:10px!important;border:0!important;
+  background:transparent!important;color:#ef4444!important;font-size:15px!important;font-weight:500!important;text-align:center!important;
+}</style><script src="/chat-photos.js?v=e9d6bc5"></script></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
 <h1 class="login-brand"><svg viewBox="0 0 340 92" role="img" aria-label="SAIJAI T-Shirt" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0015" d="M4 39 36 7H59V85H31V39L18 52Z"/><path fill="#fff" d="M65 7H88L120 39 106 52 93 39V85H65Z"/><path stroke="#fff" stroke-width="1.2" d="M137 6V86"/><g fill="#fff" font-family="Arial, sans-serif" font-weight="600"><text x="153" y="44" font-size="43" letter-spacing="5">SAIJAI</text><text x="155" y="79" font-size="19" letter-spacing="10">T-SHIRT</text></g></svg></h1>
@@ -564,8 +683,48 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 </section>
 <aside id="oaPanel" class="oa-panel" aria-label="ข้อมูลลูกค้า"><p class="oa-muted">เลือกห้องแชทเพื่อดูรายละเอียดลูกค้า</p></aside>
 </div></main>
-<div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle"><div class="modal-card"><div class="modal-head"><h2 id="replyModalTitle">ข้อความตอบกลับ</h2><button type="button" class="secondary" id="closeReplyModal" aria-label="ปิด">×</button></div><div class="modal-actions"><input id="replySearch" placeholder="ค้นหาข้อความตอบกลับ" aria-label="ค้นหาข้อความตอบกลับ"></div><div id="sortReply"><select id="replyType" aria-label="หมวด"><option>ทั้งหมด</option><option>รายการโปรด</option></select><select id="replyOrder" aria-label="เรียงตาม"><option>สร้างขึ้นล่าสุด</option><option>สร้างก่อน</option><option>ตามชื่อ</option></select></div><form id="replyEditor" class="reply-editor" hidden><label for="replyTitle">ชื่อ<span id="countName"></span></label><input id="replyTitle" required maxlength="100"><label for="replyBody">ข้อความ<span id="countBody"></span></label><textarea id="replyBody" required maxlength="2000"></textarea><div id="insertions"><button type="button" data-add="😊">อีโมจิ</button> <button type="button" data-add="{{customer}}">ชื่อผู้ใช้</button> <button type="button" data-add="{{shop}}">ชื่อบัญชี</button></div><div class="reply-editor-actions"><button type="submit" id="saveReply">บันทึก</button><button type="button" class="secondary" id="cancelReply">ยกเลิก</button></div><p id="replyError" class="error" role="alert"></p></form><div id="replyList" class="reply-list"></div><button type="button" id="newReply">สร้างข้อความตอบกลับ</button></div></div>
-<dialog id="finder" aria-label="ค้นหา"><div class="findbar"><input type="search" id="findQ" maxlength="100" placeholder="ค้นหา" aria-label="ค้นหา"><button id="stopFind">ยกเลิก</button></div><div id="findTabs"></div><div id="results"></div></dialog>
+<div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle">
+  <div class="modal-card oa-reply-card">
+    <div class="modal-head oa-reply-head">
+      <button type="button" id="closeReplyModal" class="oa-icon-btn" aria-label="ย้อนกลับ">‹</button>
+      <h2 id="replyModalTitle">ข้อความตอบกลับ</h2>
+      <button type="button" id="newReply" class="oa-icon-btn" aria-label="สร้างข้อความตอบกลับ">＋</button>
+    </div>
+
+    <div class="oa-reply-tools">
+      <div class="modal-actions">
+        <input id="replySearch" type="search" placeholder="ค้นหาด้วยชื่อข้อความตอบกลับ" aria-label="ค้นหาข้อความตอบกลับ">
+      </div>
+      <div id="sortReply">
+        <select id="replyType" aria-label="หมวด"><option>ทั้งหมด</option><option>รายการโปรด</option></select>
+        <select id="replyOrder" aria-label="เรียงตาม"><option>สร้างขึ้นล่าสุด</option><option>สร้างก่อน</option><option>ตามชื่อ</option></select>
+      </div>
+    </div>
+
+    <div id="replyList" class="reply-list"></div>
+
+    <form id="replyEditor" class="reply-editor" hidden>
+      <div class="oa-field-head"><label for="replyTitle">ชื่อ</label><span id="countName">0/30</span></div>
+      <input id="replyTitle" required maxlength="30" placeholder="เช่น ราคาหน้า+หลัง (A7+A3)">
+      <p class="oa-hint">ชื่อจะไม่ถูกแสดงต่อลูกค้า</p>
+
+      <div class="oa-field-head"><label for="replyBody">ข้อความ</label><span id="countBody">0/1000</span></div>
+      <textarea id="replyBody" required maxlength="1000" placeholder="พิมพ์ข้อความตอบกลับที่ต้องการบันทึก"></textarea>
+
+      <div id="insertions" class="oa-insertions">
+        <button type="button" data-add="😊">อิโมจิ</button>
+        <button type="button" data-add="{{customer}}">ชื่อผู้ใช้</button>
+        <button type="button" data-add="{{shop}}">ชื่อบัญชี</button>
+      </div>
+
+      <p id="replyError" class="error" role="alert"></p>
+      <button type="submit" id="saveReply" class="oa-save-btn">บันทึก</button>
+      <button type="button" id="deleteReply" class="oa-delete-link" hidden>ลบ</button>
+      <button type="button" id="cancelReply" hidden>ยกเลิก</button>
+    </form>
+  </div>
+</div>
+ <dialog id="finder" aria-label="ค้นหา"><div class="findbar"><input type="search" id="findQ" maxlength="100" placeholder="ค้นหา" aria-label="ค้นหา"><button id="stopFind">ยกเลิก</button></div><div id="findTabs"></div><div id="results"></div></dialog>
 <dialog id="photoView" aria-label="ดูภาพ"></dialog>
 <dialog id="roomSheet" aria-label="เมนูห้องแชท">
 <button id="sheetClose" aria-label="ปิด">×</button>
@@ -1478,21 +1637,49 @@ function renderReplyManager(){
  const list=$('replyList');list.replaceChildren();const query=$('replySearch').value.trim().toLowerCase();const key='sj_star:'+me.id,stars=new Set(JSON.parse(localStorage.getItem(key)||'[]'));
  const type=$('replyType'),order=$('replyOrder').selectedIndex;
  type.options[0].textContent='ทั้งหมด ('+replies.length+')';type.options[1].textContent='รายการโปรด ('+replies.filter(r=>stars.has(r.id)).length+')';
- const filtered=replies.filter(r=>(!type.selectedIndex||stars.has(r.id))&&(r.title+' '+r.body).toLowerCase().includes(query)).sort((a,b)=>order===2?a.title.localeCompare(b.title,'th'):(order===1?1:-1)*(Date.parse(a.created_at)-Date.parse(b.created_at)));
- if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=query?'ไม่พบข้อความที่ค้นหา':'ยังไม่มีข้อความตอบกลับที่บันทึกไว้';list.append(p);return}
- for(const reply of filtered){const row=document.createElement('div');row.className='reply-row';const info=document.createElement('div');info.className='reply-info';const title=document.createElement('strong');title.textContent=reply.title;const body=document.createElement('p');body.textContent=reply.body;info.append(title,body);const actions=document.createElement('div');actions.className='reply-buttons';
- const use=document.createElement('button');use.type='button';use.textContent='ใช้';use.hidden=!selected||$('sendForm').hidden;use.onclick=()=>useReply(reply);
- const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='แก้ไข';edit.onclick=()=>openEditor(reply);
- const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='ลบ';del.onclick=()=>removeReply(reply);const star=action(stars.has(reply.id)?'★':'☆',()=>{if(stars.has(reply.id))stars.delete(reply.id);else stars.add(reply.id);if(keep(key,[...stars]))renderReplyManager()},'star');
- star.setAttribute('aria-label','รายการโปรด '+reply.title);
- info.onclick=()=>use.hidden?openEditor(reply):useReply(reply);
- actions.append(edit,del);row.append(info,star,actions);list.append(row)}
+ const filtered=replies.filter(r=>(!type.selectedIndex||stars.has(r.id))&&(r.title+' '+r.body).toLowerCase().includes(query)).sort((a,b)=>{
+  if(stars.has(a.id)!==stars.has(b.id))return stars.has(b.id)?1:-1;
+  return order===2?a.title.localeCompare(b.title,'th'):(order===1?1:-1)*(Date.parse(a.created_at)-Date.parse(b.created_at));
+ });
+ if(!filtered.length){const p=document.createElement('p');p.className='muted';p.style.padding='24px 16px';p.style.textAlign='center';p.textContent=query?'ไม่พบข้อความที่ค้นหา':'ยังไม่มีข้อความตอบกลับที่บันทึกไว้';list.append(p);return}
+ for(const reply of filtered){
+  const row=document.createElement('div');row.className='reply-row';
+  const info=document.createElement('div');info.className='reply-info';
+  const title=document.createElement('strong');title.textContent=reply.title;
+  const body=document.createElement('p');body.textContent=reply.body.replace(/\s+/g,' ');
+  info.append(title,body);
+  info.onclick=()=>((!selected||$('sendForm').hidden)?openEditor(reply):useReply(reply));
+  const edit=action('✎',()=>openEditor(reply),'oa-edit-btn');
+  edit.setAttribute('aria-label','แก้ไข '+reply.title);
+  const starred=stars.has(reply.id);
+  const star=action(starred?'★':'☆',e=>{
+   e.stopPropagation();
+   if(stars.has(reply.id))stars.delete(reply.id);else stars.add(reply.id);
+   if(keep(key,[...stars]))renderReplyManager();
+  },'star'+(starred?' is-on':''));
+  star.setAttribute('aria-label','รายการโปรด '+reply.title);
+  row.append(info,edit,star);
+  list.append(row);
+ }
 }
 function openEditor(reply=null){
  $('replyModalTitle').textContent=reply?'แก้ไขข้อความตอบกลับ':'สร้างข้อความตอบกลับ';
  $('replyTitle').maxLength=Math.max(30,reply?.title?.length||0);
- $('replyBody').maxLength=Math.max(1000,reply?.body?.length||0);editing=reply?.id||null;$('replyTitle').value=reply?.title||'';$('replyBody').value=reply?.body||'';$('replyError').textContent='';$('replyEditor').hidden=false;updateCounter();$('replyTitle').focus()}
-$('replyEditor').onsubmit=async e=>{e.preventDefault();const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body)return;$('saveReply').disabled=true;
+ $('replyBody').maxLength=Math.max(1000,reply?.body?.length||0);
+ editing=reply?.id||null;
+ $('replyTitle').value=reply?.title||'';
+ $('replyBody').value=reply?.body||'';
+ $('replyError').textContent='';
+ $('deleteReply').hidden=!reply;
+ $('deleteReply').onclick=reply?()=>removeReply(reply):null;
+ $('replyEditor').hidden=false;
+ updateCounter();
+ $('replyTitle').focus();
+}
+$('closeReplyModal').onclick=()=>{
+ if(!$('replyEditor').hidden){$('replyEditor').hidden=true;$('replyModalTitle').textContent='ข้อความตอบกลับ';}
+ else closeReplyManager();
+};$('replyEditor').onsubmit=async e=>{e.preventDefault();const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body)return;$('saveReply').disabled=true;
  try{await api('/quick-replies'+(editing?'/'+editing:''),{method:editing?'PATCH':'POST',body:JSON.stringify({title,body,category:replies.find(x=>x.id===editing)?.category||"ทั่วไป"})});$('replyEditor').hidden=true;$('replyModalTitle').textContent='ข้อความตอบกลับ';$('replyType').selectedIndex=0;$('replySearch').value='';await loadReplies()}catch(e){$('replyError').textContent=e.message}finally{$('saveReply').disabled=false}};
 async function removeReply(reply){if(!confirm('ยืนยันลบข้อความตอบกลับ “'+reply.title+'” หรือไม่?'))return;try{await api('/quick-replies/'+reply.id,{method:'DELETE'});if(editing===reply.id)$('replyEditor').hidden=true;await loadReplies()}catch(e){alert(e.message)}}
 // Explicit open/close state works on iOS Safari as well as desktop.
@@ -1522,7 +1709,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('pagehide',()=>closeHeaderMenu());
 window.addEventListener('pageshow',()=>setHeaderMenu(false));
 // Close inside each actual action, so a hidden ancestor never cancels the click.
-$('allReplies').onclick=()=>{closeHeaderMenu();openReplyManager()};$('manageReplies').onclick=openReplyManager;$('closeReplyModal').onclick=closeReplyManager;$('newReply').onclick=()=>openEditor();$('cancelReply').onclick=()=>{$('replyEditor').hidden=true;$('replyModalTitle').textContent='ข้อความตอบกลับ'};$('replySearch').oninput=renderReplyManager;
+$('allReplies').onclick=()=>{closeHeaderMenu();openReplyManager()};$('manageReplies').onclick=openReplyManager;$('newReply').onclick=()=>openEditor();$('cancelReply').onclick=()=>{$('replyEditor').hidden=true;$('replyModalTitle').textContent='ข้อความตอบกลับ'};$('replySearch').oninput=renderReplyManager;
 $('replyModal').onclick=e=>{if(e.target===$('replyModal'))closeReplyManager()};
 
 async function heartbeat(desired){if(!token||heartbeatBusy)return;heartbeatBusy=true;try{await api('/presence',{method:'POST',body:JSON.stringify({active:desired})});active=desired;presenceUI()}catch(e){active=false;presenceUI();if(desired)alert('ไม่สามารถเปิดรับแชทสดได้: '+e.message)}finally{heartbeatBusy=false}}
