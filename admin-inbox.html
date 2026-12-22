@@ -842,7 +842,33 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
  #directory[open],#headerActions:not([hidden]){position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:none;align-content:start}
  #settingsBack{top:calc(5px + env(safe-area-inset-top))}
 }
-</style><script src="/chat-photos.js?v=e9d6bc5"></script></head>
+</style><script src="/chat-photos.js?v=e9d6bc5"></script><style>
+#deskRail,#deskTools{display:none}
+#rooms .workStatus.done{color:#0b2239;border-color:#0b2239;background:#eef4fa}
+@media(min-width:1024px){
+ #inbox .inbox-grid{--rail:clamp(165px,14vw,232px);grid-template-columns:var(--rail) clamp(240px,21vw,360px) minmax(0,1fr) clamp(220px,20vw,320px)}
+ #inbox .inbox-grid.compact{--rail:60px}
+ #deskRail{display:flex;flex-direction:column;gap:5px;background:#f8f9fb;padding:13px 7px;border-right:1px solid #e1e6eb;overflow:auto}
+ #deskRail button,#deskTools button{display:flex;align-items:center;justify-content:flex-start;gap:10px;background:transparent;color:#414b56;border:0;border-radius:6px;box-shadow:none;padding:12px;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer}
+ #deskRail button:hover,#deskTools button:hover{background:#e9eff5}
+ #deskRail button:first-child{background:#e4ecf5;color:#0b2239;font-weight:700}
+ #deskRail button:last-child{margin-top:auto;border-top:1px solid #dfe4ea}
+ .compact #deskRail span{display:none}
+ .compact #deskRail button{justify-content:center;padding:12px 0}
+ .compact #railToggle svg{transform:rotate(180deg)}
+ #deskTools{display:flex;flex:none;gap:5px;padding:6px 10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;border-bottom:1px solid #e1e6eb}
+ #deskTools[hidden]{display:none}
+ #deskTools button{font-size:13px;gap:5px;border:1px solid #bbc5ce;padding:6px 9px;min-height:34px}
+ #deskTools button[aria-pressed=true]{background:#0b2239;color:white;border-color:#0b2239}
+ #deskTools .avatar{width:34px;height:34px;flex:0 0 34px;margin-right:auto}
+ #inbox .oa-panel{padding:16px 12px;background:white}
+ #inbox .chat{min-width:0}
+ #rooms .room.active{background:#eaf0f6}
+ #rooms .room{padding:12px;gap:9px}
+ #inbox #headerActions{position:fixed;left:12px;top:64px;right:auto;max-height:calc(100dvh - 80px)}
+}
+@media(min-width:1024px) and (max-width:1199px){#inbox .inbox-grid:not(.compact){--rail:150px}#deskTools button{font-size:12px;padding:6px}}
+</style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
 <h1 class="login-brand"><svg viewBox="0 0 340 92" role="img" aria-label="SAIJAI T-Shirt" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0015" d="M4 39 36 7H59V85H31V39L18 52Z"/><path fill="#fff" d="M65 7H88L120 39 106 52 93 39V85H65Z"/><path stroke="#fff" stroke-width="1.2" d="M137 6V86"/><g fill="#fff" font-family="Arial, sans-serif" font-weight="600"><text x="153" y="44" font-size="43" letter-spacing="5">SAIJAI</text><text x="155" y="79" font-size="19" letter-spacing="10">T-SHIRT</text></g></svg></h1>
@@ -866,9 +892,10 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 <button type="button" class="menu-choice" id="tagDirectory"><span class="menu-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1"/></svg></span><span class="menu-label">แท็ก</span><span class="menu-arrow"></span></button>
 <button type="button" class="menu-choice" id="logout"><span class="menu-icon" aria-hidden="true">⇥</span><span class="menu-label">ออกจากระบบ</span><span class="menu-arrow" aria-hidden="true"></span></button>
 </nav></div></header>
-<div class="inbox-grid"><aside class="sidebar"><div class="room-heading"><h2>กล่องข้อความ</h2><p class="muted">รายการห้องสนทนาล่าสุด</p><input id="roomSearch" type="search" placeholder="ค้นหา" aria-label="ค้นหาห้องสนทนา"></div><div id="rooms" class="rooms"></div></aside>
+<div class="inbox-grid"><nav id="deskRail" aria-label="เมนูแชท"></nav><aside class="sidebar"><div class="room-heading"><h2>กล่องข้อความ</h2><p class="muted">รายการห้องสนทนาล่าสุด</p><input id="roomSearch" type="search" placeholder="ค้นหา" aria-label="ค้นหาห้องสนทนา"></div><div id="rooms" class="rooms"></div></aside>
 <section class="chat"><header class="chathead"><button id="chatMore" type="button" aria-label="เมนูห้องแชท" aria-haspopup="dialog" hidden>•••</button><div><strong id="customer">ห้องสนทนา</strong><div id="roomMeta" class="muted"></div>
 <div id="liveBar" class="live-bar" hidden><button type="button" id="liveToggle">แชทสด</button><span id="liveStatus" class="live-time"></span><button type="button" id="liveExtend" class="live-ext" hidden>+60 นาที</button></div></div><button type="button" id="exitRoom" aria-label="ออกจากห้องแชท" title="ออกจากห้องแชท (Esc)" aria-keyshortcuts="Escape" hidden>‹</button></header>
+<div id="deskTools" hidden><span class="avatar" id="deskAvatar"></span><button type="button" id="deskSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>ค้นหา</button></div>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
 <div class="tools" id="replyTools" hidden><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button type="button" class="secondary" id="manageReplies">+ สร้าง / จัดการ</button></div>
 <form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
@@ -1002,7 +1029,7 @@ function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active))
 window.addEventListener('storage',e=>{
  if(e.key===tokenKey&&token&&e.oldValue===token&&e.newValue!==token)logout(false);
 });
-function logout(clear=true){closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+function logout(clear=true){closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;const stop=loginProgress('กำลังเข้าสู่ระบบ…');try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init(r.admin)}catch(err){$('loginError').textContent=err.name==='TimeoutError'?'เซิร์ฟเวอร์ตอบช้า กรุณาลองอีกครั้ง':err.message}finally{stop();button.disabled=false}};
 $('logout').onclick=async()=>{closeHeaderMenu();const request=api('/logout',{method:'POST',body:'{}',keepalive:true});logout();await request.catch(()=>{if(!token)$('loginError').textContent='ออกจากเครื่องแล้ว แต่ยืนยันการออกจากระบบกับเซิร์ฟเวอร์ไม่ได้'})};
 function loginProgress(label){
@@ -1024,7 +1051,7 @@ const menu=$('manage');
 let targetRoom=null, previewSeq=0;
 function flagKey(c){return 'sj_room:'+me.id+':'+c.id}
 function flags(c){
- let local={};try{local=JSON.parse(localStorage.getItem(flagKey(c)))||{}}catch{}if(c&&c.flags&&typeof c.flags==='object')return {...local,...c.flags};return local;}const _migratedFlags=new Set();function syncRoomFlags(c,f){if(!c||!c.id||c.status==='deleted')return;c.flags=f;try{localStorage.setItem(flagKey(c),JSON.stringify(f))}catch{}api('/conversations/'+c.id+'/flags',{method:'POST',body:JSON.stringify(f)}).catch(()=>{})
+ let local={};try{local=JSON.parse(localStorage.getItem(flagKey(c)))||{}}catch{}if(c&&c.flags&&typeof c.flags==='object')return {...local,...c.flags};return local;}const _migratedFlags=new Set();function syncRoomFlags(c,f){if(!c||!c.id||c.status==='deleted')return;c.flags=f;try{localStorage.setItem(flagKey(c),JSON.stringify(f))}catch{}return api('/conversations/'+c.id+'/flags',{method:'POST',body:JSON.stringify(f)}).catch(()=>{})
 }
 function hideManage(){
  targetRoom=null;previewSeq++;menu.close();
@@ -1093,9 +1120,9 @@ $('chatMore').onclick=()=>{
  sheetSeq++;sheetHome();sheet.showModal();muteTool.querySelector('span').textContent='แจ้งเตือน';deviceMute(false);
 };
 function saveRoomFlags(f){
- syncRoomFlags(chatRoom,f);
+ const saved=syncRoomFlags(chatRoom,f);
  $('customer').textContent=f.alias||chatRoom.customer_name||'ลูกค้าเว็บไซต์';
- shutSheet();roomSig='';loadRooms().catch(showError);
+ shutSheet();Promise.resolve(saved).then(()=>{roomSig='';return loadRooms()}).catch(showError);
 }
 const book=$('book'),page=$('bookPage'),bookSave=$('bookSave');
 function endBook(){
@@ -1394,11 +1421,11 @@ $('choices').onclick=async e=>{
   if(action==='preview'){
    menu.classList.add('reading');
    $('manageTitle').textContent='ดูตัวอย่างข้อความที่ได้รับ';
-   const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=(c.customer_name||'ล')[0];
-   const photo=c.picture_url||c.customer_picture_url||c.avatar_url||c.profile_picture_url;
-   if(typeof photo==='string'&&/^https:\/\//i.test(photo)){
-    const img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.onload=()=>avatar.replaceChildren(img);img.src=photo;
-   }
+   const avatar=elem('span','','avatar');drawAvatar(avatar,c);
+
+
+
+
    $('who').prepend(avatar);
    const box=$('peek');$('choices').hidden=true;box.hidden=false;box.textContent='กำลังโหลด…';$('dismiss').textContent='×';$('dismiss').focus();
    const res=await api('/conversations/'+c.id+'/messages?preview=1');
@@ -1422,14 +1449,21 @@ $('choices').onclick=async e=>{
 async function loadRooms(){
  const mode=$('status').value;
  const ticket=++roomRequest;const r=await api('/conversations?status='+(['open','closed'].includes(mode)?mode:'all'));if(!token||ticket!==roomRequest)return;
+ syncProfile(r.items);
  r.items=r.items.filter(c=>c.status!=='deleted').map(c=>{if(c&&c.id&&!_migratedFlags.has(c.id)&&(!c.flags||typeof c.flags!=='object')){try{const raw=localStorage.getItem(flagKey(c));if(raw){const local=JSON.parse(raw);if(local&&typeof local==='object'&&['todo','done','pin','spam','alias','tags','notes'].some(k=>{const v=local[k];return Array.isArray(v)?v.length>0:!!v})){_migratedFlags.add(c.id);syncRoomFlags(c,local)}}}catch{}}return {...c,marks:flags(c)}})
  .filter(({marks:m})=>mode==='spam'?m.spam:!m.spam&&(!['todo','pin'].includes(mode)||m[mode]))
  .sort((a,b)=>Number(!!b.marks.pin)-Number(!!a.marks.pin));
- const sig=JSON.stringify([selected,mode,r.items]);if(sig===roomSig)return;roomSig=sig;
+ const sig=JSON.stringify([selected,mode,r.items]);if(sig===roomSig){
+  for(const el of $('rooms').querySelectorAll('[data-retry]')){
+   const c=r.items.find(x=>String(x.id)===el.dataset.cid);
+   if(c&&Date.now()-Number(el.dataset.retry)>30000)drawAvatar(el,c)
+  }
+  return;
+ }roomSig=sig;
  $('rooms').replaceChildren();if(!r.items.length){const p=document.createElement('p');p.className='muted';p.textContent='ยังไม่มีห้องสนทนา';$('rooms').append(p)}
  r.items.forEach(c=>{const el=document.createElement('div');el.className='room'+(selected===c.id?' active':'')+(Number(c.unread_count)>0?' unread':'');el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRoom(c).catch(showError)}};const name=document.createElement('strong');name.textContent=(c.marks.pin?'📌 ':'')+(c.marks.alias||c.customer_name||'ลูกค้าเว็บไซต์');const msg=document.createElement('small');msg.textContent=(c.last_message||'ยังไม่มีข้อความ');const copy=document.createElement("div");copy.className="room-copy";copy.append(name,msg);
- if(c.marks.done||c.marks.todo)copy.append(elem('span',c.marks.done?'✓ ดำเนินการแล้ว':'ต้องดำเนินการ','workStatus'));
- const avatar=document.createElement("span");avatar.className="avatar";avatar.textContent=(c.customer_name||"ลูกค้า").trim().slice(0,1);const photo=c.picture_url||c.customer_picture_url||c.avatar_url||c.profile_picture_url;if(typeof photo==="string"&&/^https:\/\//i.test(photo)){const img=document.createElement("img");img.alt="";img.referrerPolicy="no-referrer";const fallback=avatar.textContent;img.onerror=()=>{avatar.textContent=fallback};img.src=photo;avatar.replaceChildren(img)}const time=document.createElement("span");time.className="room-time";const d=new Date(c.last_message_at||c.updated_at||c.created_at||"");if(!isNaN(d))time.textContent=d.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});el.append(avatar,copy,time);bindRoom(el,c);$('rooms').append(el)});filterRooms()
+ if(c.marks.done||c.marks.todo)copy.append(elem('span',c.marks.done?'✓ ดำเนินการแล้ว':'ต้องดำเนินการ',c.marks.done?'workStatus done':'workStatus'));
+ const avatar=elem('span','','avatar');avatar.dataset.cid=c.id;drawAvatar(avatar,c);const time=document.createElement("span");time.className="room-time";const d=new Date(c.last_message_at||c.updated_at||c.created_at||"");if(!isNaN(d))time.textContent=d.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});el.append(avatar,copy,time);bindRoom(el,c);$('rooms').append(el)});filterRooms()
  if(incoming){const [,room,id]=incoming;incoming=null;
  const c=r.items.find(x=>x.id===room);
  if(c){await openRoom(c);if(selected===room)jumpTo(id)}else alert('ไม่พบห้องในรายการที่โหลดไว้')}
@@ -1485,8 +1519,8 @@ function drawFind(){
     else alert('ข้อความนี้เก่ากว่า 150 ข้อความล่าสุด\n'+c.body);
    }catch(e){showError(e)}
   },'hit');
-  const avatar=elem('span',name.slice(0,1),'avatar');
-  if(/^https:\/\//i.test(c.customer_picture_url||'')){const img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>avatar.textContent=name.slice(0,1);img.src=c.customer_picture_url;avatar.replaceChildren(img)}
+  const avatar=elem('span','','avatar');drawAvatar(avatar,c);
+
   const copy=elem('span',name);
   if(c.mid)copy.append(elem('small',c.body));
   const date=new Date(c.last_message_at||c.created_at);
@@ -1580,7 +1614,7 @@ function exitRoom(){
  const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';
  $('messages').replaceChildren(empty);
  $('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';
- $('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;$('exitRoom').hidden=$('replyTools').hidden=$('sendForm').hidden=true;
+ $('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);$('exitRoom').hidden=$('replyTools').hidden=$('sendForm').hidden=true;
  (room||$('status')).focus();
  $('rooms').closest('aside').scrollIntoView({block:'nearest'});
 }
@@ -1637,7 +1671,7 @@ document.addEventListener('touchend',e=>{
  swipeBack()
 },{capture:true,passive:false});
 document.addEventListener('touchcancel',()=>swipe=null,{capture:true,passive:true});
-async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim())&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();chatRoom=c;$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
+async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim())&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();chatRoom=c;renderOaPanel(c);$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
 async function fileDownload(cid,m,button){
  button.disabled=true;try{
  const sentToken=token;
@@ -2005,11 +2039,11 @@ function drawDirectory(){
   rows.sort((a,b)=>dirOrder==='recent'?date(b)-date(a):name(a).localeCompare(name(b),'th'));
   for(const c of rows){
    const row=action('',()=>{closeDirectory();openRoom(c).catch(showError)});
-   const avatar=elem('span',name(c).slice(0,1),'avatar');
-   if(/^https:\/\//i.test(c.customer_picture_url)){
-    const img=new Image();img.loading='lazy';img.alt='';img.referrerPolicy='no-referrer';
-    img.onerror=()=>avatar.textContent=name(c).slice(0,1);img.src=c.customer_picture_url;avatar.replaceChildren(img);
-   }
+   const avatar=elem('span','','avatar');drawAvatar(avatar,c);
+
+
+
+
    row.append(avatar,elem('span',name(c)),elem('small',date(c).toLocaleDateString('th-TH-u-ca-gregory',{day:'numeric',month:'short',year:'numeric'})));list.append(row);
   }
  }
@@ -2122,6 +2156,7 @@ function triggerSheetTool(tool){
 function renderOaPanel(c){
   const panel = $('oaPanel');
   if (!panel) return;
+  $('deskTools').hidden=!c;
   if (!c) {
     panel.replaceChildren(elem('p', 'เลือกห้องแชทเพื่อดูรายละเอียดลูกค้า', 'oa-muted'));
     return;
@@ -2132,17 +2167,17 @@ function renderOaPanel(c){
   prof.className = 'oa-profile';
   const av = document.createElement('div');
   av.className = 'oa-avatar';
-  const initial = displayName.trim().slice(0, 1) || 'ล';
-  av.textContent = initial;
-  const photo = c.picture_url || c.customer_picture_url || c.avatar_url || c.profile_picture_url;
-  if (typeof photo === 'string' && /^https:\/\//i.test(photo)) {
-    const img = document.createElement('img');
-    img.alt = '';
-    img.referrerPolicy = 'no-referrer';
-    img.onerror = () => { av.textContent = initial; };
-    img.src = photo;
-    av.replaceChildren(img);
-  }
+  drawAvatar(av,c);drawAvatar($('deskAvatar'),c);
+
+
+
+
+
+
+
+
+
+
   const nm = document.createElement('strong');
   nm.textContent = displayName;
   const sub = document.createElement('small');
@@ -2152,10 +2187,8 @@ function renderOaPanel(c){
   renameBtn.style.cssText = 'border:0;background:transparent;color:#0284c7;font-size:12px;cursor:pointer;font-weight:600';
   renameBtn.onclick = () => triggerSheetTool('alias');
   prof.append(av, nm, sub, renameBtn);
-  const actSec = document.createElement('div');
-  actSec.className = 'oa-sec';
-  const actGrid = document.createElement('div');
-  actGrid.className = 'oa-actions';
+
+  const actGrid = document.createDocumentFragment();
   for (const [key, label] of [['todo', 'ต้องดำเนินการ'], ['done', 'ดำเนินการแล้ว']]) {
     const b = elem('button', label);
     b.type = 'button';
@@ -2169,7 +2202,11 @@ function renderOaPanel(c){
     };
     actGrid.append(b);
   }
-  actSec.append(actGrid);
+  $('deskTools').querySelectorAll('[data-work]').forEach(b=>b.remove());
+  for(const b of [...actGrid.children]){
+    b.dataset.work='true';
+    $('deskSearch').before(b);
+  }
   const tagSec = document.createElement('div');
   tagSec.className = 'oa-sec';
   const tagHead = document.createElement('div');
@@ -2202,7 +2239,7 @@ function renderOaPanel(c){
     noteWrap.append(elem('p', 'ยังไม่มีโน้ต', 'oa-muted'));
   }
   noteSec.append(noteHead, noteWrap);
-  panel.replaceChildren(prof, actSec, tagSec, noteSec);
+  panel.replaceChildren(prof, tagSec, noteSec);
 }
 const _origOpenRoom = openRoom;
 openRoom = async function(c){
@@ -2227,4 +2264,48 @@ saveRoomFlags = function(f){
 setInterval(() => {
   if (chatRoom && Number(chatRoom.live_until || 0) > 0) renderLiveBar(chatRoom);
 }, 1000);
+
+function customerPhoto(c){
+ return c.customer_picture_url||c.picture_url||c.avatar_url||c.profile_picture_url||'';
+}
+function drawAvatar(el,c){
+ const label=flags(c).alias||c.customer_name||'ลูกค้า';
+ const first=Array.from(label.trim())[0];
+ el.textContent=first&&first!=='�'?first:'👤';
+ const src=customerPhoto(c);
+ if(!/^https:\/\//i.test(src))return;
+ const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+ const fallback=el.textContent;
+ img.onerror=()=>{if(img.parentNode===el){el.textContent=fallback;el.dataset.retry=String(Date.now())}};
+ delete el.dataset.retry;img.src=src;el.replaceChildren(img);
+}
+function syncProfile(items){
+ const fresh=items.find(c=>c.id===selected);
+ if(!fresh||!chatRoom||fresh.id!==chatRoom.id)return;
+ if(customerPhoto(fresh)!==customerPhoto(chatRoom)||Date.now()-Number($('oaPanel').querySelector('[data-retry]')?.dataset.retry)>30000){
+  chatRoom.customer_picture_url=customerPhoto(fresh);
+  renderOaPanel(chatRoom);
+ }
+}
+function initRail(){
+ const rail=$('deskRail'),grid=rail.parentElement;
+ const icon=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+ function add(label,svg,fn){
+  const b=elem('button','');b.type='button';b.title=label;b.setAttribute('aria-label',label);
+  b.innerHTML=svg;b.append(elem('span',label));b.onclick=fn;rail.append(b);return b;
+ }
+ add('แชท',icon('M3 4h18v13H9l-6 4z M7 9h10M7 13h6'),()=>{$('status').value='all';$('status').onchange();$('rooms').scrollTop=0});
+ for(const [id,label] of [['contactsBtn','รายชื่อติดต่อ'],['menuToggle','ตั้งค่าแชท']]){
+  add(label,$(id).querySelector('svg').outerHTML,e=>{e.stopPropagation();$(id).click()});
+ }
+ const toggle=add('ซ่อนเมนู',icon('M15 5l-7 7 7 7'),()=>{apply(!grid.classList.contains('compact'));try{localStorage.setItem('sjRailCompact',grid.classList.contains('compact')?'1':'0')}catch{}});
+ toggle.id='railToggle';
+ function apply(compact){
+  grid.classList.toggle('compact',compact);toggle.title=compact?'แสดงเมนู':'ซ่อนเมนู';
+  toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!compact));
+ }
+ try{apply((localStorage.getItem('sjRailCompact')??(innerWidth<1200?'1':'0'))==='1')}catch{}
+ $('deskSearch').onclick=showFinder;
+}
+initRail();
 </script><script src="/admin-push.js?v=each-3"></script></body></html>
