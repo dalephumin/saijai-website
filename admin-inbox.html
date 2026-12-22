@@ -868,6 +868,17 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
  #inbox #headerActions{position:fixed;left:12px;top:64px;right:auto;max-height:calc(100dvh - 80px)}
 }
 @media(min-width:1024px) and (max-width:1199px){#inbox .inbox-grid:not(.compact){--rail:150px}#deskTools button{font-size:12px;padding:6px}}
+</style><style>
+#threadFind{display:none}
+@media(min-width:1024px){
+ #threadFind:not([hidden]){display:flex;flex:none;align-items:center;padding:7px 10px;background:white;border-bottom:1px solid #ddd}
+ #threadFind input{flex:1;width:0;min-width:0;height:38px;border:1px solid #adb5bd;border-radius:5px;padding:6px 10px;background:white;font-size:15px}
+ #threadFind button{height:38px;min-width:35px;background:white;box-shadow:none;color:#495057;border:1px solid #dee2e6;border-radius:4px;padding:0;font-size:16px}
+ #threadFind button:disabled{opacity:.4}
+ #threadFind #findClose{border:0;font-size:24px}
+ #findCount{font-size:12px;color:#596779;margin:0 6px}
+ #messages .threadHit{outline:2px solid #0b2239;outline-offset:2px;background:#fff2bd!important;color:#162638!important}
+}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -896,6 +907,10 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 <section class="chat"><header class="chathead"><button id="chatMore" type="button" aria-label="เมนูห้องแชท" aria-haspopup="dialog" hidden>•••</button><div><strong id="customer">ห้องสนทนา</strong><div id="roomMeta" class="muted"></div>
 <div id="liveBar" class="live-bar" hidden><button type="button" id="liveToggle">แชทสด</button><span id="liveStatus" class="live-time"></span><button type="button" id="liveExtend" class="live-ext" hidden>+60 นาที</button></div></div><button type="button" id="exitRoom" aria-label="ออกจากห้องแชท" title="ออกจากห้องแชท (Esc)" aria-keyshortcuts="Escape" hidden>‹</button></header>
 <div id="deskTools" hidden><span class="avatar" id="deskAvatar"></span><button type="button" id="deskSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>ค้นหา</button></div>
+<div id="threadFind" role="search" hidden>
+<input id="threadQuery" type="search" placeholder="ค้นหาข้อความ" aria-label="ค้นหาใน 150 ข้อความล่าสุด" title="ค้นหาใน 150 ข้อความล่าสุด">
+<span id="findCount" aria-live="polite"></span>
+<button id="findPrev" type="button" aria-label="ข้อความก่อนหน้า" disabled>▴</button><button id="findNext" type="button" aria-label="ข้อความถัดไป" disabled>▾</button><button id="findClose" type="button" aria-label="ปิดการค้นหา">×</button></div>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
 <div class="tools" id="replyTools" hidden><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button type="button" class="secondary" id="manageReplies">+ สร้าง / จัดการ</button></div>
 <form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
@@ -1671,7 +1686,7 @@ document.addEventListener('touchend',e=>{
  swipeBack()
 },{capture:true,passive:false});
 document.addEventListener('touchcancel',()=>swipe=null,{capture:true,passive:true});
-async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim())&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();chatRoom=c;renderOaPanel(c);$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
+async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim())&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();setThreadFind(false,false);chatRoom=c;renderOaPanel(c);$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
 async function fileDownload(cid,m,button){
  button.disabled=true;try{
  const sentToken=token;
@@ -1755,7 +1770,8 @@ async function loadMessages(){
   if(watchPhotos)watchPhotos.observe(slot);else queueMicrotask(slot.loadPhoto)
  }
  const btn=document.createElement('button');btn.type='button';btn.className='secondary file-link';btn.textContent=b.querySelector('.inlinePhoto')?'ดาวน์โหลด':'📎 ดาวน์โหลด '+(m.filename||m.body);btn.onclick=()=>fileDownload(cid,m,btn);b.append(btn)}else if(['file','image'].includes(m.message_type)){const note=document.createElement('small');note.className='msg-label';note.textContent='ไฟล์ไม่มีให้ดาวน์โหลดหรือหมดอายุแล้ว';b.append(note)}if(prev)prev.replaceWith(b);else box.insertBefore(b,box.children[i]||null)});
- if(wasBottom)box.scrollTop=box.scrollHeight;else restoreScroll(box,anchor)
+ if(wasBottom)box.scrollTop=box.scrollHeight;else restoreScroll(box,anchor);
+ if(!$("threadFind").hidden)scanThread(0,true)
 }
 function tray(id){
  const box=$('messages'),bottom=box.scrollHeight-box.scrollTop-box.clientHeight<6;
@@ -2156,6 +2172,7 @@ function triggerSheetTool(tool){
 function renderOaPanel(c){
   const panel = $('oaPanel');
   if (!panel) return;
+  if(!c)setThreadFind(false,false);
   $('deskTools').hidden=!c;
   if (!c) {
     panel.replaceChildren(elem('p', 'เลือกห้องแชทเพื่อดูรายละเอียดลูกค้า', 'oa-muted'));
@@ -2305,7 +2322,37 @@ function initRail(){
   toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!compact));
  }
  try{apply((localStorage.getItem('sjRailCompact')??(innerWidth<1200?'1':'0'))==='1')}catch{}
- $('deskSearch').onclick=showFinder;
+ $('deskSearch').onclick=()=>setThreadFind($('threadFind').hidden);
+ $('findClose').onclick=()=>setThreadFind(false);
+ $('findPrev').onclick=()=>scanThread(-1);
+ $('findNext').onclick=()=>scanThread(1);
+ $('threadQuery').oninput=()=>scanThread(0);
+ $('threadFind').onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'){e.stopPropagation();e.preventDefault();setThreadFind(false)}
+  if(e.key==='Enter'&&e.target===$('threadQuery')){e.preventDefault();scanThread(e.shiftKey?-1:1)}
+ };
+ matchMedia('(min-width:1024px)').addEventListener('change',()=>setThreadFind(false,false));
+}
+function setThreadFind(open,focus=true){
+ $('threadFind').hidden=!open;
+ $('deskSearch').setAttribute('aria-expanded',String(open));
+ if(!open){$('threadQuery').value='';scanThread(0)}
+ if(focus)$(open?'threadQuery':'deskSearch').focus();
+}
+function scanThread(step,keep=false){
+ const box=$('messages'),q=$('threadQuery').value.trim().toLowerCase();
+ const current=box.querySelector('.threadHit');
+ current?.classList.remove('threadHit');
+ const hits=q?[...box.querySelectorAll('.bubble[data-mid]')].filter(b=>JSON.parse(b.dataset.key).some(m=>[m.body,m.filename].some(s=>s?.toLowerCase().includes(q)))):[];
+ const n=hits.length,old=hits.indexOf(current);
+ const idx=!n?-1:old<0?n-1:(old+step+n)%n;
+ $('findCount').textContent=q?(n?(idx+1)+'/'+n:'ไม่พบ'):'';
+ $('findPrev').disabled=$('findNext').disabled=n<2;
+ if(n){
+  hits[idx].classList.add('threadHit');
+  if(!keep||old<0)hits[idx].scrollIntoView({block:'center',inline:'nearest'});
+ }
 }
 initRail();
 </script><script src="/admin-push.js?v=each-3"></script></body></html>
