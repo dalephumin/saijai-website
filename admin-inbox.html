@@ -911,6 +911,36 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
  #inbox #deskTools button{padding:4px;font-size:12px;min-width:0}
  #deskSearch svg{display:none}
 }
+</style><style>
+@media(min-width:1024px){
+ #inbox #headerMenu{visibility:hidden;pointer-events:none;width:84px}
+ #inbox #headerActions,.compact #railOptions,#railOptions[hidden]{display:none!important}
+ #deskRail #railSettings:after{content:'▾';margin-left:auto}
+ #deskRail #railSettings[aria-expanded=true]:after{transform:rotate(180deg)}
+ .compact #deskRail #railSettings:after{display:none}
+ #deskRail #railOptions button{width:100%;padding:9px 2px 9px clamp(14px,2vw,38px);font-size:13px;line-height:1.45;white-space:normal;text-align:left;background:none;border:0;margin:0;color:#424d57;font-weight:400}
+ #deskRail #railOptions button:hover,#deskRail #railOptions button[aria-pressed=true]{background:#e6eef6;color:#0b2239}
+ #deskRail #railOptions button[aria-pressed=true]:after{content:'✓'}
+}
+#dateRail{position:relative;flex:0 0 0;height:0;min-height:0;z-index:6;align-self:stretch;text-align:center}
+#dateRail[hidden],#dayList[hidden]{display:none!important}
+#datePill{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#797f86db;color:white;border:none;border-radius:20px;box-shadow:none;font-size:12px;line-height:18px;padding:4px 14px;min-height:0;white-space:nowrap}
+#dayList{position:absolute;left:50%;top:39px;transform:translateX(-50%);background:white;width:min(230px,90%);border-radius:9px;box-shadow:0 4px 22px #10223624;border:1px solid #ddd;overflow:auto;max-height:min(45dvh,310px);text-align:left}
+#dayList button,#dayList label{display:block;background:white;color:#343a40;box-shadow:none;border:0;text-align:left;border-radius:0;font-size:15px;font-weight:400;padding:11px 16px;width:100%}
+#dayList button:hover{background:#f4f6f8}
+#dayList label{border-top:1px solid #eee}
+#dayPick{display:block;width:100%;margin-top:6px}
+#dayNote:not(:empty){display:block;padding:0 15px 12px;color:#a52a31}
+#messages{padding-top:40px;background:white}
+#messages .bubble{position:relative;overflow:visible;max-width:calc(100% - 68px);margin-top:12px;margin-bottom:14px;border-radius:18px}
+#messages .bubble.outgoing{margin-top:34px;margin-left:auto;margin-right:0}
+#messages .bubble.outgoing>.msg-label:first-of-type{position:absolute;right:0;top:-22px;margin:0;font-size:12px;white-space:nowrap;max-width:65vw;text-overflow:ellipsis;overflow:hidden;color:#737e89;opacity:1}
+#messages .msg-label[hidden]{display:none!important}
+#messages .oaStamp{position:absolute;bottom:0;left:calc(100% + 8px);font-size:12px;font-weight:400;line-height:1.4;color:#78838e;white-space:pre;pointer-events:none}
+#messages .outgoing .oaStamp{left:auto;right:calc(100% + 8px);text-align:right}
+#messages .bubble.admin:not(:has(.inlinePhoto)){background:#bfd9fc;color:#354150}
+#messages .bubble.assistant{background:#bfeeda}
+@media(min-width:1024px){#messages .bubble{max-width:78%}#messages .bubble.outgoing>.msg-label:first-of-type{max-width:25vw}}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -943,6 +973,8 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 <input id="threadQuery" type="search" placeholder="ค้นหาข้อความ" aria-label="ค้นหาใน 150 ข้อความล่าสุด" title="ค้นหาใน 150 ข้อความล่าสุด">
 <span id="findCount" aria-live="polite"></span>
 <button id="findPrev" type="button" aria-label="ข้อความก่อนหน้า" disabled>▴</button><button id="findNext" type="button" aria-label="ข้อความถัดไป" disabled>▾</button><button id="findClose" type="button" aria-label="ปิดการค้นหา">×</button></div>
+<div id="dateRail" hidden><button id="datePill" aria-expanded="false" aria-controls="dayList"></button>
+<div id="dayList" hidden><button data-jump="latest">ล่าสุด</button><button data-jump="1">เมื่อวาน</button><button data-jump="7">สัปดาห์ที่แล้ว</button><button data-jump="month">เดือนที่แล้ว</button><label>ไปยังวันที่ระบุ<input id="dayPick" type="date"></label><small id="dayNote" role="status"></small></div></div>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
 <div class="tools" id="replyTools" hidden><select id="quickReplies" style="max-width:300px"><option value="">เลือกข้อความตอบกลับ</option></select><button type="button" class="secondary" id="manageReplies">+ สร้าง / จัดการ</button></div>
 <form id="sendForm" class="composer" hidden><input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple hidden><button type="button" id="attachFile" class="secondary" aria-label="แนบไฟล์" title="แนบไฟล์"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="message" placeholder="พิมพ์ข้อความที่นี่" aria-label="พิมพ์ข้อความ" maxlength="4000" rows="1"></textarea><button type="button" id="smile" aria-label="อีโมจิ"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" class="send" id="sendButton" aria-label="ส่งข้อความ" title="ส่งข้อความ"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></svg></button><div id="attachNote" class="attach-note"></div><button type="button" id="removeFile" class="secondary" hidden>เอาไฟล์ออก</button><p id="sendError" class="error" role="alert"></p></form><div id="extras" hidden>
@@ -1752,7 +1784,7 @@ function photoGroups(items){
  for(const m of items){
   const ack=receipt(groups.at(-1)?.[0]);
   const group=groups.at(ack?-2:-1),prev=group?.at(-1);
-  if(photo(prev)&&photo(m)&&prev.sender_type===m.sender_type&&prev.role===m.role&&
+  if(photo(prev)&&photo(m)&&prev.sender_type===m.sender_type&&prev.role===m.role&&chatDay(prev.created_at)===chatDay(m.created_at)&&
      prev.sender_admin_id===m.sender_admin_id&&prev.senderKey===m.senderKey&&
      ((album(m)&&album(m)===album(prev))||Math.abs(stamp(m)-stamp(prev))<=120000)){
    if(ack)groups.pop();
@@ -1761,9 +1793,54 @@ function photoGroups(items){
  }
  return groups;
 }
+const bangkok=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'});
+function chatDay(t){return bangkok.format(new Date(t))}
+function chatClock(t){
+ const d=new Date(new Date(t).getTime()+25200000);
+ return d.getUTCHours()+'.'+String(d.getUTCMinutes()).padStart(2,'0')+' น.';
+}
+function prettyDay(day){
+ const today=chatDay(Date.now()),dt=new Date(day);
+ if(day===today)return 'วันนี้';
+ if(Date.parse(today)-dt.getTime()===86400000)return 'เมื่อวาน';
+ return dt.toLocaleDateString('th-TH',{timeZone:'UTC',day:'numeric',month:'short',...(day.slice(0,4)!==today.slice(0,4)?{year:'numeric'}:{})})+' ('+dt.toLocaleDateString('th-TH',{timeZone:'UTC',weekday:'short'})+')';
+}
+const dayBox=$('messages'),dayMenu=$('dayList'),pill=$('datePill');
+function dayOpen(open){
+ dayMenu.hidden=!open;pill.setAttribute('aria-expanded',String(open));$('dayNote').textContent='';
+}
+function updateDay(){
+ const top=dayBox.getBoundingClientRect().top;
+ const node=[...dayBox.children].find(n=>n.dataset.day&&n.getBoundingClientRect().bottom>top);
+ $('dateRail').hidden=!node;
+ if(node)pill.textContent=prettyDay(node.dataset.day)+' ▾';else dayOpen(false);
+}
+let dayFrame;
+dayBox.addEventListener('scroll',()=>{if(!dayFrame)dayFrame=requestAnimationFrame(()=>{dayFrame=0;updateDay()})},{passive:true});
+new MutationObserver(updateDay).observe(dayBox,{childList:true});
+if(window.ResizeObserver)new ResizeObserver(updateDay).observe(dayBox);
+pill.onclick=()=>{dayOpen(dayMenu.hidden);$('dayPick').value='';$('dayPick').max=chatDay(Date.now())};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#dateRail'))dayOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dayMenu.hidden){e.preventDefault();e.stopImmediatePropagation();dayOpen(false);pill.focus()}},true);
+function jumpDay(day){
+ const hit=[...dayBox.children].find(n=>n.dataset.day===day);
+ if(!hit){$('dayNote').textContent='ไม่พบวันนี้ใน 150 ข้อความล่าสุด';return}
+ dayBox.scrollTop+=hit.getBoundingClientRect().top-dayBox.getBoundingClientRect().top-52;
+ dayOpen(false);
+}
+$('dayPick').onchange=e=>{if(e.target.value)jumpDay(e.target.value)};
+dayMenu.onclick=e=>{
+ const key=e.target.dataset.jump;if(!key)return;
+ if(key==='latest'){dayBox.scrollTop=dayBox.scrollHeight;dayOpen(false);return}
+ const date=new Date(chatDay(Date.now()));
+ if(key==='month'){
+  const n=date.getUTCDate();date.setUTCDate(0);date.setUTCDate(Math.min(n,date.getUTCDate()));
+ }else date.setUTCDate(date.getUTCDate()-Number(key));
+ jumpDay(date.toISOString().slice(0,10));
+};
 async function loadMessages(){
  if(!selected)return;const cid=selected,ticket=++messageRequest;const r=await api('/conversations/'+cid+'/messages');if(cid!==selected||!token||ticket!==messageRequest)return;
- const sig=JSON.stringify(r.items.map(m=>[m.id,m.file,m.delivery_status,m.body]));if(sig===messageSig)return;
+ const sig=JSON.stringify(r.items.map(m=>[m.id,m.file,m.delivery_status,m.body,m.admin_name,m.customer_seen]));if(sig===messageSig)return;
  const box=$('messages'),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<6||!messageSig;messageSig=sig;
  const anchor=rememberScroll(box),old=new Map([...box.children].map(b=>[b.dataset.mid,b]));
  const groups=photoGroups(r.items),wanted=new Set(groups.map(g=>String(g[0].id)));
@@ -1779,7 +1856,15 @@ async function loadMessages(){
  const m=group[0],last=group.at(-1),prev=old.get(String(m.id)),key=JSON.stringify(group);
  if(prev&&prev.dataset.key===key)return;
  if(prev)release(prev);
- const b=document.createElement('div');b.dataset.mid=m.id;b.dataset.key=key;b.className='bubble'+(m.sender_type==='admin'?' admin':['assistant','bot'].includes(m.sender_type)?' assistant':'');const label=document.createElement('small');label.className='msg-label';label.textContent=({admin:'ร้าน',customer:$('customer').textContent,assistant:'ตัวช่วยอัตโนมัติ',bot:'ตัวช่วยอัตโนมัติ'})[m.sender_type]||m.sender_type;const time=new Date(last.created_at);if(!isNaN(time))label.textContent+=' · '+time.toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'});if(m.sender_type==='admin')label.textContent+=last.delivery_status==='delivered'?' · ลูกค้าได้รับแล้ว':last.delivery_status==='queued'?' · รอส่งถึงลูกค้า':'';
+ const b=document.createElement('div');b.dataset.mid=m.id;b.dataset.key=key;b.className='bubble'+(m.sender_type==='admin'?' admin':['assistant','bot'].includes(m.sender_type)?' assistant':'');const label=document.createElement('small');label.className='msg-label';
+ const outgoing=m.sender_type!=='customer';
+ b.dataset.day=chatDay(m.created_at);
+ if(outgoing){
+  label.textContent=m.sender_type==='admin'?(m.admin_name||'แอดมิน'):'ตัวช่วยอัตโนมัติ';
+  b.classList.add('outgoing');
+ }else label.hidden=true;
+ const stamp=elem('span',(outgoing&&group.every(x=>x.customer_seen==='true')?'อ่านแล้ว\n':'')+chatClock(last.created_at),'oaStamp');
+ b.append(stamp);
  b.tabIndex=0;b.onclick=e=>messageActions(e,b,m);b.onkeydown=e=>{if(e.target===b&&["Enter"," "].includes(e.key)){e.preventDefault();b.click();pop.firstChild?.focus()}};
  b.append(label);if(m.metadata?.reply_to)b.append(quoted(r.items.find(x=>x.id===m.metadata.reply_to)));
  if(group.length>1){
@@ -1796,7 +1881,7 @@ async function loadMessages(){
   const downloads=elem('details','','sjAlbumLinks');
   downloads.onclick=e=>e.stopPropagation();
   downloads.append(elem('summary','ดาวน์โหลด'),links);
-  b.append(grid,label,downloads);
+  b.append(grid,downloads);
   if(prev)prev.replaceWith(b);else box.insertBefore(b,box.children[i]||null);
   return;
  }
@@ -1809,6 +1894,7 @@ async function loadMessages(){
  }
  const btn=document.createElement('button');btn.type='button';btn.className='secondary file-link';btn.textContent=b.querySelector('.inlinePhoto')?'ดาวน์โหลด':'📎 ดาวน์โหลด '+(m.filename||m.body);btn.onclick=()=>fileDownload(cid,m,btn);b.append(btn)}else if(['file','image'].includes(m.message_type)){const note=document.createElement('small');note.className='msg-label';note.textContent='ไฟล์ไม่มีให้ดาวน์โหลดหรือหมดอายุแล้ว';b.append(note)}if(prev)prev.replaceWith(b);else box.insertBefore(b,box.children[i]||null)});
  if(wasBottom)box.scrollTop=box.scrollHeight;else restoreScroll(box,anchor);
+ updateDay();
  if(!$("threadFind").hidden)scanThread(0,true)
 }
 function tray(id){
@@ -2055,6 +2141,8 @@ function closeDirectory(){
 function dirPage(mode,tag=''){
  dirMode=mode;dirTag=tag;
  $('directoryTitle').textContent=tag||({password:'Change Password',store:'รายชื่อบัญชี',contacts:'รายชื่อติดต่อ',tags:'แท็ก',create:'สร้างบัญชี'})[mode];
+ $('dirBack').innerHTML=mode==='store'&&innerWidth<1024?$('storeBtn').innerHTML:'‹';
+ $('dirBack').setAttribute('aria-label',mode==='store'?'ปิดเมนู':'กลับ');
  $('dirStore').hidden=!['store','create','password'].includes(mode);
  $('createStaff').hidden=mode!=='store'||!canCreateStaff();$('changeStaff').hidden=$('createStaff').hidden;
  resetPasswordForm();$('passwordForm').hidden=mode!=='password'||!canCreateStaff();
@@ -2123,7 +2211,10 @@ $('dirBack').onclick=()=>{
  if(dirTag){dirPage('tags');drawDirectory()}
  else if(dirMode==='password'){++dirVersion;dirPage('store')}
  else if(dirMode==='create'){$('staffForm').reset();dirPage('store')}
- else closeDirectory();
+ else if(dirMode==='store'&&directory.animate&&matchMedia('(max-width:1023px) and (prefers-reduced-motion:no-preference)').matches){
+  const version=dirVersion;
+  directory.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],{duration:210,easing:'ease-in'}).onfinish=()=>{if(version===dirVersion&&dirMode==='store')closeDirectory()};
+ }else closeDirectory();
 };
 directory.oncancel=e=>{e.preventDefault();$('dirBack').click()};
 $('createStaff').onclick=()=>{if(canCreateStaff())dirPage('create')};
@@ -2384,13 +2475,30 @@ function initRail(){
   b.innerHTML=svg;b.append(elem('span',label));b.onclick=fn;rail.append(b);return b;
  }
  add('แชท',icon('M3 4h18v13H9l-6 4z M7 9h10M7 13h6'),()=>{$('status').value='all';$('status').onchange();$('rooms').scrollTop=0});
- for(const [id,label] of [['contactsBtn','รายชื่อติดต่อ'],['menuToggle','ตั้งค่าแชท']]){
+ for(const [id,label] of [['contactsBtn','รายชื่อติดต่อ']]){
   add(label,$(id).querySelector('svg').outerHTML,e=>{e.stopPropagation();$(id).click()});
- }
+ } 
+ const settings=add('ตั้งค่าแชท',$('menuToggle').querySelector('svg').outerHTML,()=>{
+  if(grid.classList.contains('compact'))toggle.click();
+  submenu.hidden=!submenu.hidden;settings.setAttribute('aria-expanded',String(!submenu.hidden));
+ });
+ settings.id='railSettings';settings.setAttribute('aria-expanded','false');
+ const submenu=elem('div','');submenu.id='railOptions';submenu.hidden=true;rail.append(submenu);
+ const copyOptions=()=>{
+  submenu.replaceChildren(...[...$('headerActions').querySelectorAll('button.menu-choice')].filter(src=>!src.hidden).map(src=>{
+   const item=action((src.querySelector('.menu-label')||src).textContent.trim(),()=>src.click());
+   item.disabled=src.disabled;
+   if(src.hasAttribute('aria-pressed'))item.setAttribute('aria-pressed',src.getAttribute('aria-pressed'));
+   return item;
+  }));
+ };
+ new MutationObserver(copyOptions).observe($('headerActions'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed','hidden','disabled']});
+ copyOptions();
  const toggle=add('ซ่อนเมนู',icon('M15 5l-7 7 7 7'),()=>{apply(!grid.classList.contains('compact'));try{localStorage.setItem('sjRailCompact',grid.classList.contains('compact')?'1':'0')}catch{}});
  toggle.id='railToggle';
  function apply(compact){
   grid.classList.toggle('compact',compact);toggle.title=compact?'แสดงเมนู':'ซ่อนเมนู';
+  if(compact){submenu.hidden=true;settings.setAttribute('aria-expanded','false')}
   toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!compact));
  }
  try{apply((localStorage.getItem('sjRailCompact')??(innerWidth<1200?'1':'0'))==='1')}catch{}
