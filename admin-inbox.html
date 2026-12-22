@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
+<link rel="preconnect" href="https://saijai-t-shirt-bot-sg.onrender.com" crossorigin>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2035">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -819,6 +820,7 @@ const errText={price_not_allowed_on_webchat:'ไม่อนุญาตให�
 async function api(path,options={}){
  const sentToken=token;
  const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;
+ if((path==='/me'||path==='/login')&&typeof AbortSignal.timeout==='function')options={...options,signal:AbortSignal.timeout(65000)};
  const r=await fetch(API+path,{...options,headers,cache:'no-store'});let data={};try{data=await r.json()}catch{}
  if(sentToken!==token&&path!=='/logout')throw Error('เซสชันเปลี่ยนแล้ว');
  if(r.status===401&&path!=='/login')logout();
@@ -832,9 +834,23 @@ window.addEventListener('storage',e=>{
  if(e.key===tokenKey&&token&&e.oldValue===token&&e.newValue!==token)logout(false);
 });
 function logout(clear=true){stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
-$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init()}catch(err){$('loginError').textContent=err.message}finally{button.disabled=false}};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;const stop=loginProgress('กำลังเข้าสู่ระบบ…');try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init(r.admin)}catch(err){$('loginError').textContent=err.name==='TimeoutError'?'เซิร์ฟเวอร์ตอบช้า กรุณาลองอีกครั้ง':err.message}finally{stop();button.disabled=false}};
 $('logout').onclick=async()=>{closeHeaderMenu();const request=api('/logout',{method:'POST',body:'{}',keepalive:true});logout();await request.catch(()=>{if(!token)$('loginError').textContent='ออกจากเครื่องแล้ว แต่ยืนยันการออกจากระบบกับเซิร์ฟเวอร์ไม่ได้'})};
-async function init(){me=await api('/me');presenceUI();showApp();await Promise.all([loadRooms(),loadReplies()])}
+function loginProgress(label){
+ const el=$('loginError');
+ el.style.color='#536579';el.textContent=label;
+ const slow=setTimeout(()=>{el.textContent='กำลังรอเซิร์ฟเวอร์ อาจใช้เวลาประมาณ 1 นาที'},4000);
+ return ()=>{clearTimeout(slow);el.style.color=''};
+}
+async function init(admin){
+ const account=admin||await api('/me');
+ if(!token||!account?.id)throw Error('ตรวจสอบบัญชีไม่สำเร็จ');
+ me=account;presenceUI();showApp();
+ $('loginError').textContent='';
+ $('rooms').textContent='กำลังโหลดห้องสนทนา…';
+ loadRooms().catch(e=>{if(me&&!roomSig)$('rooms').textContent='โหลดห้องไม่ได้ กำลังลองใหม่…'});
+ loadReplies().catch(e=>{if(me)showError(e)});
+}
 const menu=$('manage');
 let targetRoom=null, previewSeq=0;
 function flagKey(c){return 'sj_room:'+me.id+':'+c.id}
@@ -1752,18 +1768,25 @@ $('replyModal').onclick=e=>{if(e.target===$('replyModal'))closeReplyManager()};
 async function heartbeat(desired){if(!token||heartbeatBusy)return;heartbeatBusy=true;try{await api('/presence',{method:'POST',body:JSON.stringify({active:desired})});active=desired;presenceUI()}catch(e){active=false;presenceUI();if(desired)alert('ไม่สามารถเปิดรับแชทสดได้: '+e.message)}finally{heartbeatBusy=false}}
 $('presence').onclick=()=>{closeHeaderMenu(true);return heartbeat(!active)};
 setInterval(()=>{if(active&&!document.hidden)heartbeat(true)},15000);
-async function refresh(){if(!token||polling||document.hidden||photoView.open)return;polling=true;try{await loadRooms();if(selected&&!sending)await loadMessages()}catch(e){if(token)showError(e)}finally{polling=false}}
+async function refresh(){if(!token||!me||polling||document.hidden||photoView.open)return;polling=true;try{await loadRooms();if(selected&&!sending)await loadMessages()}catch(e){if(token)showError(e)}finally{polling=false}}
 $('refresh').onclick=()=>{closeHeaderMenu(true);return Promise.all([refresh(),loadReplies()]).catch(showError)};$('status').onchange=()=>loadRooms().catch(showError);setInterval(refresh,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token){refresh();if(active)heartbeat(true)}});
-(async()=>{
- if(!token)return;
+async function restoreAdmin(){
+ if(!token||me)return;
  const button=$('loginForm').querySelector('button');
  button.disabled=true;
- $('loginError').textContent='กำลังตรวจสอบการเข้าสู่ระบบ…';
- try{await init();$('loginError').textContent=''}
- catch{ $('loginError').textContent=token?'เชื่อมต่อไม่สำเร็จ กรุณารีเฟรชเพื่อลองอีกครั้ง':'กรุณาเข้าสู่ระบบใหม่' }
- finally{button.disabled=false}
-})();
+ const stop=loginProgress('กำลังตรวจสอบการเข้าสู่ระบบ…');
+ try{await init()}
+ catch{
+  $('loginError').textContent=token?'เชื่อมต่อไม่สำเร็จ ':'กรุณาเข้าสู่ระบบใหม่';
+  if(token){
+   const retry=document.createElement('button');
+   retry.type='button';retry.textContent='ลองเชื่อมต่ออีกครั้ง';
+   retry.onclick=restoreAdmin;$('loginError').append(retry);
+  }
+ }finally{stop();button.disabled=false}
+}
+restoreAdmin();
 let liveBusy = false;
 function formatLiveLeft(untilSec){
   const diff = Math.max(0, Math.floor(Number(untilSec || 0) - Date.now() / 1000));
