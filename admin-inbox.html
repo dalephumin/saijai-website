@@ -935,6 +935,7 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #messages .bubble{position:relative;overflow:visible;max-width:calc(100% - 68px);margin-top:12px;margin-bottom:14px;border-radius:18px}
 #messages .bubble.outgoing{margin-top:34px;margin-left:auto;margin-right:0}
 #messages .bubble.outgoing>.msg-label:first-of-type{position:absolute;right:0;top:-22px;margin:0;font-size:12px;white-space:nowrap;max-width:65vw;text-overflow:ellipsis;overflow:hidden;color:#737e89;opacity:1}
+#messages .bubble.sj-joined{margin:14px auto;padding:5px 12px;border:0;color:#475569;background:#f1f5f9;font-size:13px;text-align:center;cursor:default}
 #messages .msg-label[hidden]{display:none!important}
 #messages .oaStamp{position:absolute;bottom:0;left:calc(100% + 8px);font-size:12px;font-weight:400;line-height:1.4;color:#78838e;white-space:pre;pointer-events:none}
 #messages .outgoing .oaStamp{left:auto;right:calc(100% + 8px);text-align:right}
@@ -1855,7 +1856,8 @@ dayMenu.onclick=e=>{
  jumpDay(date.toISOString().slice(0,10));
 };
 async function loadMessages(){
- if(!selected)return;const cid=selected,ticket=++messageRequest;const r=await api('/conversations/'+cid+'/messages');if(cid!==selected||!token||ticket!==messageRequest)return;
+ if(!selected)return;const cid=selected,ticket=++messageRequest;const present=!document.hidden&&$('inbox').classList.contains('room-open')&&$('messages').getClientRects().length>0;
+ const r=await api('/conversations/'+cid+'/messages'+(present?'?present=1':''));if(cid!==selected||!token||ticket!==messageRequest)return;
  const sig=JSON.stringify(r.items.map(m=>[m.id,m.file,m.delivery_status,m.body,m.admin_name,m.customer_seen]));if(sig===messageSig)return;
  const box=$('messages'),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<6||!messageSig;messageSig=sig;
  const anchor=rememberScroll(box),old=new Map([...box.children].map(b=>[b.dataset.mid,b]));
@@ -1875,6 +1877,11 @@ async function loadMessages(){
  const b=document.createElement('div');b.dataset.mid=m.id;b.dataset.key=key;b.className='bubble'+(m.sender_type==='admin'?' admin':['assistant','bot'].includes(m.sender_type)?' assistant':'');const label=document.createElement('small');label.className='msg-label';
  const outgoing=m.sender_type!=='customer';
  b.dataset.day=chatDay(m.created_at);
+ if(m.metadata?.handoff==='joined'){
+  b.className='bubble sj-joined';b.textContent=m.body;
+  if(prev)prev.replaceWith(b);else box.insertBefore(b,box.children[i]||null);
+  return;
+ }
  if(outgoing){
   label.textContent=m.sender_type==='admin'?(m.admin_name||'แอดมิน'):'ตัวช่วยอัตโนมัติ';
   b.classList.add('outgoing');
