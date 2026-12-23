@@ -128,7 +128,7 @@ function mount({root,d,btn,captureSeen}){
  #sj-mascot:popover-open{pointer-events:none}
  #sj-mascot::backdrop{background:transparent;pointer-events:none}
  #sj-mascot canvas{display:block;width:100%;height:100%}
- #sj-badge{position:absolute;top:3px;right:1px;background:#e60012;width:15px;height:15px;border:2px solid white;border-radius:50%}
+ #sj-badge{position:absolute;top:3px;right:1px;background:#e60012;min-width:22px;height:22px;font:700 12px/18px system-ui;color:white;padding:0 3px;border:2px solid white;border-radius:50%}
  #sj-bubble{position:absolute;bottom:100%;right:0;width:max-content;max-width:min(218px,72vw);padding:10px 13px;background:white;border-radius:18px 18px 4px 18px;box-shadow:0 4px 22px #00183325;font:500 14px/1.5 system-ui;pointer-events:none}
  #sj-mascot.sj-left #sj-bubble{max-width:min(215px,calc(100vw - 408px))}
  #sj-bubble:empty{display:none}
@@ -148,7 +148,12 @@ function mount({root,d,btn,captureSeen}){
  $('#copy').insertAdjacentHTML('beforebegin','<button id="sj-mute" type="button"></button>');
  const mute=$('#sj-mute');
  let motion=0,opened=false,phrase=0,bubbleTimer,poseTimer,ackTimer;
- function ack(){if(opened&&!motion&&!document.hidden){badge.hidden=true;captureSeen()}}
+ const notice=document.createElement('div');
+ notice.setAttribute('role','status');
+ notice.style.cssText='background:#fff1f2;color:#9d0015;padding:6px 12px;font-size:13px;flex:none';
+ notice.hidden=true;head.after(notice);
+ let count=0,pendingRing=0;
+ function ack(){if(opened&&!motion&&!document.hidden){count=0;badge.textContent="";notice.hidden=badge.hidden=true;captureSeen()}}
 
  function say(s){clearTimeout(bubbleTimer);bubble.textContent=s;if(s){m.say(1.5);bubbleTimer=setTimeout(()=>bubble.textContent='',4200)}}
  function sprinkle(hum=false){
@@ -161,16 +166,29 @@ function mount({root,d,btn,captureSeen}){
   }
  }
 
- let ctx,bus,voice,hum=false,enabled=true,humAllowed=false,alertSeq=0;
- function unlock(){
+ let ctx,bus,voice,hum=false,enabled=true,alertSeq=0;
+ async function unlock(){
   try{
    if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();bus=ctx.createGain();bus.connect(ctx.destination);
     voice=ctx.decodeAudioData(Uint8Array.from(atob(alertURI.split(',')[1]),v=>v.charCodeAt(0)).buffer).catch(()=>null);
    }
-   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
+   if(ctx.state!=='running')await ctx.resume();
+   if(ctx.state==='running'&&pendingRing>Date.now()){pendingRing=0;ring()}
   }catch{}
  }
- document.addEventListener('click',unlock,true);
+ for(const event of ['click','touchend','pointerup','keydown'])document.addEventListener(event,unlock,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx)unlock()});
+ function humNote(freq){
+  if(!hum||!enabled||document.hidden||ctx?.state!=='running')return;
+  const t=ctx.currentTime,amp=ctx.createGain(),vib=ctx.createOscillator(),depth=ctx.createGain();
+  amp.connect(bus);vib.frequency.value=4.7;depth.gain.value=2.3;vib.connect(depth);
+  amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(.058,t+.09);
+  amp.gain.linearRampToValueAtTime(.044,t+.33);amp.gain.linearRampToValueAtTime(0,t+.51);
+  const osc=ctx.createOscillator();
+  osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(5),new Float32Array([0,1,.32,.12,.035])));
+  osc.frequency.setValueAtTime(freq*.97,t);osc.frequency.linearRampToValueAtTime(freq,t+.075);
+  depth.connect(osc.frequency);osc.connect(amp);vib.start(t);osc.start(t);osc.stop(t+.52);vib.stop(t+.52);
+ }
  function tone(hz,delay,len,volume){
   const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+delay;
   osc.frequency.value=hz;osc.connect(gain);gain.connect(bus);
@@ -180,12 +198,14 @@ function mount({root,d,btn,captureSeen}){
   mute.textContent=enabled?'🔊':'🔇';mute.title=enabled?'ปิดเสียงแจ้งเตือน':'เปิดเสียงแจ้งเตือนและเสียงฮัม';mute.setAttribute('aria-label',mute.title);
  }
  mute.onclick=()=>{
-  enabled=!enabled;humAllowed=enabled;alertSeq++;updateMute();
+  enabled=!enabled;pendingRing=0;alertSeq++;updateMute();
   if(bus){bus.disconnect();bus=ctx.createGain();bus.connect(ctx.destination)}
  };
  updateMute();
  async function ring(){
-  if(!enabled||ctx?.state!=='running')return;
+  if(!enabled)return;
+  if(ctx?.state!=='running'){pendingRing=Date.now()+12000;if(ctx)unlock();return}
+  pendingRing=0;
   const token=++alertSeq;
   try{
    const t=ctx.currentTime;
@@ -198,7 +218,8 @@ function mount({root,d,btn,captureSeen}){
  function quietPose(){target=null;hum=false;clearTimeout(poseTimer);m.play('idle')}
  function incoming({senderType}={}){
   if(senderType!=='admin'&&senderType!=='staff')return;
-  badge.hidden=false;clearTimeout(ackTimer);
+  badge.textContent=String(++count);badge.hidden=false;clearTimeout(ackTimer);
+  if(opened){notice.textContent='🔴 พี่คะ มีข้อความใหม่จากร้านใส่ใจค่ะ';notice.hidden=false}
   if(!motion&&!reduce.matches){quietPose();m.play('jump')}
   if(!opened)say('พี่คะ มีข้อความจากร้านใส่ใจส่งมาหาพี่ค่ะ');
   ring();ackTimer=setTimeout(ack,3000);
@@ -245,9 +266,9 @@ function mount({root,d,btn,captureSeen}){
   if(act==='openwin')sprinkle();
   if(act==='hum'){
    hum=true;sprinkle(true);
-   [392,440,523,440,392].forEach((hz,i)=>setTimeout(()=>{
-    if(hum&&enabled&&humAllowed&&!document.hidden&&ctx?.state==='running')try{tone(hz,0,.45,.035)}catch{}
-   },i*430));
+   [294,330,392,370,330,294].forEach((hz,i)=>setTimeout(()=>{
+    try{humNote(hz)}catch{}
+   },i*460));
   }
   schedule(({talk:4200,hum:3100,idle:distance?2200:5400,wave:2300}[act]||1800)+Math.random()*900);
  }
@@ -318,7 +339,7 @@ function mount({root,d,btn,captureSeen}){
  }
  box.onclick=()=>btn.click();
  btn.style.display='none';
- plan=['talk','wave'];schedule(1400);
+ plan=['talk','wave','hum'];schedule(1400);
  window.NongSaijai={onIncomingMessage:incoming,openChat:()=>btn.click(),closeChat:()=>move(false)};
  if(d.open)move(true);
  return move;
