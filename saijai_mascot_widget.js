@@ -147,13 +147,10 @@ function mount({root,d,btn,captureSeen}){
  d.classList.add('chat-wrap');const head=d.querySelector('header');head.classList.add('chat-head');
  $('#copy').insertAdjacentHTML('beforebegin','<button id="sj-mute" type="button"></button>');
  const mute=$('#sj-mute');
- let motion=0,opened=false,phrase=0,bubbleTimer,poseTimer,ackTimer;
- const notice=document.createElement('div');
- notice.setAttribute('role','status');
- notice.style.cssText='background:#fff1f2;color:#9d0015;padding:6px 12px;font-size:13px;flex:none';
- notice.hidden=true;head.after(notice);
+ let motion=0,opened=false,phrase=0,bubbleTimer,poseTimer;
+
  let count=0,pendingRing=0;
- function ack(){if(opened&&!motion&&!document.hidden){count=0;badge.textContent="";notice.hidden=badge.hidden=true;captureSeen()}}
+ function ack(){if(opened&&!motion&&!document.hidden){count=0;badge.textContent="";badge.hidden=true;captureSeen()}}
 
  function say(s){clearTimeout(bubbleTimer);bubble.textContent=s;if(s){m.say(1.5);bubbleTimer=setTimeout(()=>bubble.textContent='',4200)}}
  function sprinkle(hum=false){
@@ -166,6 +163,11 @@ function mount({root,d,btn,captureSeen}){
   }
  }
 
+ let speech=null,pendingSpeech=false;
+ function stopSpeech(){
+  alertSeq++;pendingSpeech=false;
+  if(speech){try{speech.stop()}catch{} speech=null}
+ }
  let ctx,bus,voice,hum=false,enabled=true,alertSeq=0;
  async function unlock(){
   try{
@@ -173,7 +175,7 @@ function mount({root,d,btn,captureSeen}){
     voice=ctx.decodeAudioData(Uint8Array.from(atob(alertURI.split(',')[1]),v=>v.charCodeAt(0)).buffer).catch(()=>null);
    }
    if(ctx.state!=='running')await ctx.resume();
-   if(ctx.state==='running'&&pendingRing>Date.now()){pendingRing=0;ring()}
+   if(ctx.state==='running'&&pendingRing>Date.now()){pendingRing=0;ring(pendingSpeech)}
   }catch{}
  }
  for(const event of ['click','touchend','pointerup','keydown'])document.addEventListener(event,unlock,{capture:true,passive:true});
@@ -198,31 +200,32 @@ function mount({root,d,btn,captureSeen}){
   mute.textContent=enabled?'🔊':'🔇';mute.title=enabled?'ปิดเสียงแจ้งเตือน':'เปิดเสียงแจ้งเตือนและเสียงฮัม';mute.setAttribute('aria-label',mute.title);
  }
  mute.onclick=()=>{
-  enabled=!enabled;pendingRing=0;alertSeq++;updateMute();
+  enabled=!enabled;pendingRing=0;stopSpeech();updateMute();
   if(bus){bus.disconnect();bus=ctx.createGain();bus.connect(ctx.destination)}
  };
  updateMute();
- async function ring(){
+ async function ring(speak=!opened){
   if(!enabled)return;
-  if(ctx?.state!=='running'){pendingRing=Date.now()+12000;if(ctx)unlock();return}
+  if(ctx?.state!=='running'){pendingSpeech=speak;pendingRing=Date.now()+12000;if(ctx)unlock();return}
   pendingRing=0;
-  const token=++alertSeq;
+  stopSpeech();const token=alertSeq;
   try{
    const t=ctx.currentTime;
    tone(880,0,.32,.12);tone(1318.51,.115,.36,.08);
+   if(opened||!speak)return;
    const clip=await voice;
-   if(!clip||token!==alertSeq||!enabled||ctx.state!=='running')return;
-   const source=ctx.createBufferSource();source.buffer=clip;source.connect(bus);source.start(Math.max(t+.49,ctx.currentTime));
+   if(opened||!clip||token!==alertSeq||!enabled||ctx.state!=='running')return;
+   const source=ctx.createBufferSource();speech=source;source.onended=()=>{if(speech===source)speech=null};source.buffer=clip;source.connect(bus);source.start(Math.max(t+.49,ctx.currentTime));
   }catch{}
  }
  function quietPose(){target=null;hum=false;clearTimeout(poseTimer);m.play('idle')}
  function incoming({senderType}={}){
   if(senderType!=='admin'&&senderType!=='staff')return;
-  badge.textContent=String(++count);badge.hidden=false;clearTimeout(ackTimer);
-  if(opened){notice.textContent='🔴 พี่คะ มีข้อความใหม่จากร้านใส่ใจค่ะ';notice.hidden=false}
-  if(!motion&&!reduce.matches){quietPose();m.play('jump');if(!opened){plan=['walk',...plan.filter(a=>a!=='walk')];schedule(1450)}}
-  if(!opened)say('พี่คะ มีข้อความจากร้านใส่ใจส่งมาหาพี่ค่ะ');
-  ring();ackTimer=setTimeout(ack,3000);
+  ring();
+  if(opened)return;
+  badge.textContent=String(++count);badge.hidden=false;
+  if(!motion&&!reduce.matches){quietPose();m.play('jump');plan=['walk',...plan.filter(a=>a!=='walk')];schedule(1450)}
+  say('พี่คะ มีข้อความจากร้านใส่ใจส่งมาหาพี่ค่ะ');
  }
  const phrases=['สวัสดีค่ะ พี่ๆ สนใจสกรีนเสื้อกับน้องใส่ใจไหมคะ','ร้านของน้องรับสกรีนเริ่มต้น 1 ตัวเลยนะคะ','พี่แตะน้องใส่ใจเพื่อเริ่มแชทได้เลยค่ะ'];
  let distance=0,target=null,limit=0,plan=[],hover=false;
@@ -295,7 +298,7 @@ function mount({root,d,btn,captureSeen}){
  mobile.addEventListener('change',()=>{if(opened&&!motion)park()});
  function move(show){
   if(show===opened)return;
-  opened=show;quietPose();say('');
+  opened=show;if(show)stopSpeech();quietPose();say('');
   cancelAnimationFrame(motion);
   const from=box.hidden?18:document.documentElement.clientWidth-box.getBoundingClientRect().right;
   if(show){
