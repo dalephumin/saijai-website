@@ -104,7 +104,7 @@ body:has(#line-chat[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.line-dock a{transition:none}}
 </style>
-<script defer src="/saijai_mascot_widget.js?v=b0ce98dbf"></script>
+<script defer src="/saijai_mascot_widget.js?v=aa1924746"></script>
 </head><body>
 <script>
 if(location.search==='?icon-check=7'){
@@ -1641,6 +1641,10 @@ function validAuth(x){return x&&typeof x.session==='string'&&x.expiresAt>Math.fl
 try{const x=JSON.parse(localStorage.getItem(sessionKey)||'null');if(validAuth(x))auth=x;else localStorage.removeItem(sessionKey)}catch{}
 const pushButton=$('#sj-push'),pushScope='/sj-customer/';
 let pushSession=null,pushEnabled=false;
+const sjIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const sjInstalled=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const supportsPush=!!(navigator.serviceWorker&&window.PushManager&&window.Notification&&(!sjIOS||sjInstalled));
+pushButton.hidden=!supportsPush;
 function showPushState(on){
  pushEnabled=on;pushButton.textContent=on?'ปิดแจ้งเตือนเครื่อง':'เปิดแจ้งเตือนเครื่อง';
 }
@@ -1649,7 +1653,7 @@ async function pushRequest(session,action,subscription){
  if(!r.ok)throw Error('push');return r.json();
 }
 async function restorePush(session){
- pushSession=session;showPushState(false);
+ pushSession=session;showPushState(false);if(!supportsPush)return;
  try{
   if(localStorage.getItem('sj-customer-push')!=='on'||Notification.permission!=='granted')return;
   const reg=await navigator.serviceWorker.getRegistration(pushScope);
@@ -1661,9 +1665,7 @@ async function restorePush(session){
 pushButton.onclick=async()=>{
  if(!validAuth(auth))return;
  const session=auth.session;
- if(!('serviceWorker' in navigator)||!window.PushManager||!window.Notification){
-  alert('หากใช้ iPhone ให้เปิดเว็บใน Safari กดแชร์ เลือกเพิ่มไปยังหน้าจอโฮม แล้วเปิดจากไอคอนเพื่ออนุญาตแจ้งเตือนค่ะ');return
- }
+ if(!supportsPush)return;
  pushButton.disabled=true;
  try{
   if(!pushEnabled&&await Notification.requestPermission()!=='granted'){alert('กรุณาอนุญาตการแจ้งเตือนในตั้งค่าของอุปกรณ์ค่ะ');return}
@@ -1999,6 +2001,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pageshow',e=>{
  if(e.persisted&&leavingForLine&&!callbackInProgress){resetLoginButton();warn.textContent='กดเชื่อมต่อด้วย LINE เพื่อลองใหม่ หรือใช้วิธีผ่านเบราว์เซอร์'}
  if(!callbackInProgress)completeLogin();
+ if(e.persisted&&validAuth(auth)&&!callbackInProgress)sync();
 });
 renderLogin();completeLogin();
 if(validAuth(auth)&&!callbackInProgress)sync();
