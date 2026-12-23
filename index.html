@@ -1408,8 +1408,8 @@ dialog:not([data-auth="active"]) #login-note{order:-1;font-size:15px;color:#0a20
 dialog{border:1px solid #d70f1b;transform-origin:bottom right;transition:height .34s cubic-bezier(.2,.8,.2,1);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);height:min(610px,calc(100dvh - 28px))}
 dialog[data-auth="guest"]{height:min(268px,calc(100vh - 28px));height:min(268px,calc(100dvh - 28px))}
 dialog[open]{transform-origin:center center}
-dialog[open][data-folding]::backdrop{animation:sj-backdrop-out .34s ease-in both}
-dialog[open]::backdrop{animation:sj-backdrop-in .25s ease both}
+dialog[open][data-folding]::backdrop{animation:sj-backdrop-out .53s ease-in both}
+dialog[open]::backdrop{animation:sj-backdrop-in .5s ease both}
 header{background:linear-gradient(115deg,#c30916,#ed2024);flex-shrink:0}
 header svg{flex-shrink:0;filter:drop-shadow(0 1px 4px #0002)}
 #login-panel{flex-shrink:0;min-height:0}
@@ -1456,42 +1456,57 @@ btn.type='button';btn.title='แชทกับร้าน';btn.setAttribute('a
 btn.style.cssText='border:2px solid white;border-radius:50%;width:60px;height:60px;box-sizing:border-box;display:grid;place-items:center;padding:0;background:#dd101c;color:white;font:600 16px system-ui;cursor:pointer;box-shadow:0 5px 18px #061b3333';
 const dock=document.querySelector('.line-dock');
 if(dock){dock.prepend(btn);dock.querySelector('.line-tip')?.style.setProperty('display','none','important')}else{document.body.append(btn);btn.style.position='fixed';btn.style.bottom='24px';btn.style.right='24px'}
-let chatMotion=null;
+const roll=document.createElement('div');
+roll.setAttribute('aria-hidden','true');
+roll.style.cssText='display:none;position:absolute;inset:-1px;z-index:9999;overflow:hidden;pointer-events:none';
+const curl=document.createElement('div'),mark=btn.querySelector('svg').cloneNode(true);
+curl.style.cssText='position:absolute;left:-30%;width:160%;height:145%;bottom:-24%;border-radius:0 0 50% 50%;background:linear-gradient(175deg,#c30916 0%,#dd101c 76%,#f33640 89%,#b80817 100%);box-shadow:0 7px 16px #081e3726';
+mark.style.cssText='position:absolute;width:33px;height:33px;transform-origin:center';
+roll.append(curl,mark);d.append(roll);
+let rollMotion=[];
 function animateChat(folding){
  const finish=()=>{
-  const completed=chatMotion;chatMotion=null;
-  completed?.cancel();
+  const animations=rollMotion;rollMotion=[];
   if(folding&&d.open)d.close();
+  roll.style.display='none';
   delete d.dataset.folding;
+  animations.forEach(a=>a.cancel());
  };
- if(!d.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
-  chatMotion?.cancel();finish();return;
- }
- if(folding)d.dataset.folding='yes';
- if(chatMotion){
-  chatMotion.onfinish=finish;
-  chatMotion.reverse();
+ if(!d.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
+ d.toggleAttribute('data-folding',folding);
+ if(rollMotion.length){
+  rollMotion[0].onfinish=finish;
+  rollMotion.forEach(a=>a.reverse());
   return;
  }
- const button=btn.getBoundingClientRect(),panel=d.getBoundingClientRect();
- if(!panel.width||!panel.height){finish();return}
- const x=(button.width?button.left+button.width/2:panel.right-30)-(panel.left+panel.width/2);
- const y=(button.height?button.top+button.height/2:panel.bottom-30)-(panel.top+panel.height/2);
- const small={transform:'translate('+x+'px,'+y+'px) scale('+(button.width||60)/panel.width+','+(button.height||60)/panel.height+')',borderRadius:'50%',opacity:0};
- const full={transform:'translate(0px,0px) scale(1,1)',borderRadius:'21px',opacity:1};
- const motion=chatMotion=d.animate(folding?[full,small]:[small,full],{
-  duration:folding?360:460,easing:folding?'cubic-bezier(.52,.04,.78,.48)':'cubic-bezier(.18,.72,.25,1)',fill:'both'
- });
- motion.onfinish=finish;
- motion.oncancel=()=>{if(chatMotion===motion)finish()};
-
+ const b=btn.getBoundingClientRect(),p=d.getBoundingClientRect();
+ if(!p.width||!p.height){finish();return}
+ const size=b.width||60;
+ const right=b.width?p.right-b.right:0,bottom=b.height?p.bottom-b.bottom:0;
+ const x=p.width-right-size/2,y=p.height-bottom-size/2;
+ mark.style.left=(x-16.5)+'px';mark.style.top=(y-16.5)+'px';
+ roll.style.display='block';
+ // Reveal from the launcher without stretching the lettering.
+ function reveal(offset,w,h,r,angle){
+  const insets=[(p.height-size-bottom)*(1-h),right*(1-w),bottom*(1-h),(p.width-size-right)*(1-w)];
+  return {offset,clipPath:'inset('+insets.map(n=>n+'px').join(' ')+' round '+r+'px)',transformOrigin:x+'px '+y+'px',transform:'rotate('+angle+'deg)'};
+ }
+ const opts={duration:folding?530:620,easing:'cubic-bezier(.38,0,.24,1)',direction:folding?'reverse':'normal',fill:'both'};
+ rollMotion=[
+  d.animate([reveal(0,0,0,size/2,0),reveal(.19,.22,.09,54,-4),reveal(.52,.83,.61,70,-1.6),reveal(.83,.99,.95,32,-.25),reveal(1,1,1,21,0)],opts),
+  curl.animate([{transform:'translateY(0)'},{offset:.23,transform:'translateY(-11%)'},{offset:.76,transform:'translateY(-79%)'},{transform:'translateY(-91%)'}],opts),
+  mark.animate([{opacity:1,transform:'rotate(0) scale(1)'},{offset:.34,opacity:0,transform:'rotate(-85deg) scale(.48)'},{opacity:0,transform:'rotate(-85deg) scale(.48)'}],opts)
+ ];
+ const active=rollMotion[0];
+ active.onfinish=finish;
+ active.oncancel=()=>{if(rollMotion[0]===active)finish()};
 }
 function openLivePanel(){
- if(d.open){if(d.dataset.folding){delete d.dataset.folding;animateChat(false)}return}
+ if(d.open){if(d.hasAttribute("data-folding")){delete d.dataset.folding;animateChat(false)}return}
  d.showModal();animateChat(false);
 }
 function foldLivePanel(){
- if(d.open&&!d.dataset.folding)animateChat(true);
+ if(d.open&&!d.hasAttribute("data-folding"))animateChat(true);
 }
 
 /* Public portfolio manifest, copied from Bot data/sample_gallery.json.
