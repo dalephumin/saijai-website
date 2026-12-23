@@ -938,11 +938,11 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #messages .msg-label[hidden]{display:none!important}
 #messages .oaStamp{position:absolute;bottom:0;left:calc(100% + 8px);font-size:12px;font-weight:400;line-height:1.4;color:#78838e;white-space:pre;pointer-events:none}
 #messages .outgoing .oaStamp{left:auto;right:calc(100% + 8px);text-align:right}
-:root{--team-reply:#fce5e6;--own-reply:#dce6f0}
-#messages .bubble.outgoing:not(:has(.inlinePhoto)){background:var(--team-reply);color:#354150}
-#messages .bubble.outgoing.mine:not(:has(.inlinePhoto)),#peek article.sent.mine div{background:var(--own-reply)}
-#messages .bubble.outgoing:has(.inlinePhoto){box-shadow:0 0 0 4px var(--team-reply)}
-#messages .bubble.outgoing.mine:has(.inlinePhoto){box-shadow:0 0 0 4px var(--own-reply)}
+:root{--team-reply:#fce5e6;--own-reply:#b6cce5}
+#messages .bubble.outgoing:not(.hasPhoto){background:var(--team-reply);color:#354150}
+#messages .bubble.outgoing.mine:not(.hasPhoto),#peek article.sent.mine div{background:var(--own-reply)}
+#messages .bubble.outgoing.hasPhoto{box-shadow:0 0 0 4px var(--team-reply)}
+#messages .bubble.outgoing.mine.hasPhoto{box-shadow:0 0 0 4px var(--own-reply)}
 @media(min-width:1024px){#messages .bubble{max-width:78%}#messages .bubble.outgoing>.msg-label:first-of-type{max-width:25vw}}
 </style></head>
 <body>
@@ -1869,6 +1869,7 @@ async function loadMessages(){
   label.textContent=m.sender_type==='admin'?(m.admin_name||'แอดมิน'):'ตัวช่วยอัตโนมัติ';
   b.classList.add('outgoing');
   b.classList.toggle('mine',isMyReply(m));
+  b.classList.toggle('hasPhoto',group.length>1||!!(m.file&&(m.message_type==='image'||/\.(jpe?g|png|webp)$/i.test(m.filename||''))));
  }else label.hidden=true;
  const stamp=elem('span',(outgoing&&group.every(x=>x.customer_seen==='true')?'อ่านแล้ว\n':'')+chatClock(last.created_at),'oaStamp');
  b.append(stamp);
