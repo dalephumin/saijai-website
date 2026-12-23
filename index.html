@@ -1407,7 +1407,8 @@ dialog:not([data-auth="active"]) #login-note{order:-1;font-size:15px;color:#0a20
 /* หน้าต่างก่อนเข้า LINE มีขนาดกะทัดรัด และขยายเมื่อยืนยันบัญชีแล้ว */
 dialog{border:1px solid #d70f1b;transform-origin:bottom right;transition:height .34s cubic-bezier(.2,.8,.2,1);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);height:min(610px,calc(100dvh - 28px))}
 dialog[data-auth="guest"]{height:min(268px,calc(100vh - 28px));height:min(268px,calc(100dvh - 28px))}
-dialog[open]{animation:sj-chat-enter .3s cubic-bezier(.18,.84,.3,1.12) both}
+dialog[open]{transform-origin:center center}
+dialog[open][data-folding]::backdrop{animation:sj-backdrop-out .34s ease-in both}
 dialog[open]::backdrop{animation:sj-backdrop-in .25s ease both}
 header{background:linear-gradient(115deg,#c30916,#ed2024);flex-shrink:0}
 header svg{flex-shrink:0;filter:drop-shadow(0 1px 4px #0002)}
@@ -1424,7 +1425,7 @@ dialog[data-auth="guest"] #login-panel{gap:8px;padding:12px 20px}
 #login-start:focus-visible,#login-fallback:focus-visible{outline:2px solid #0a203a;outline-offset:3px}
 #warn{overflow-wrap:anywhere;padding:4px 12px 10px;flex-shrink:0}
 #warn:empty{display:none}
-@keyframes sj-chat-enter{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sj-backdrop-out{from{opacity:1}to{opacity:0}}
 @keyframes sj-backdrop-in{from{opacity:0}to{opacity:1}}
 @media(max-width:480px){
  dialog{inset:auto 10px max(10px,env(safe-area-inset-bottom)) auto;width:calc(100vw - 20px);max-height:calc(100dvh - 20px - env(safe-area-inset-bottom))}
@@ -1455,6 +1456,43 @@ btn.type='button';btn.title='แชทกับร้าน';btn.setAttribute('a
 btn.style.cssText='border:2px solid white;border-radius:50%;width:60px;height:60px;box-sizing:border-box;display:grid;place-items:center;padding:0;background:#dd101c;color:white;font:600 16px system-ui;cursor:pointer;box-shadow:0 5px 18px #061b3333';
 const dock=document.querySelector('.line-dock');
 if(dock){dock.prepend(btn);dock.querySelector('.line-tip')?.style.setProperty('display','none','important')}else{document.body.append(btn);btn.style.position='fixed';btn.style.bottom='24px';btn.style.right='24px'}
+let chatMotion=null;
+function animateChat(folding){
+ const finish=()=>{
+  const completed=chatMotion;chatMotion=null;
+  completed?.cancel();
+  if(folding&&d.open)d.close();
+  delete d.dataset.folding;
+ };
+ if(!d.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  chatMotion?.cancel();finish();return;
+ }
+ if(folding)d.dataset.folding='yes';
+ if(chatMotion){
+  chatMotion.onfinish=finish;
+  chatMotion.reverse();
+  return;
+ }
+ const button=btn.getBoundingClientRect(),panel=d.getBoundingClientRect();
+ if(!panel.width||!panel.height){finish();return}
+ const x=(button.width?button.left+button.width/2:panel.right-30)-(panel.left+panel.width/2);
+ const y=(button.height?button.top+button.height/2:panel.bottom-30)-(panel.top+panel.height/2);
+ const small={transform:'translate('+x+'px,'+y+'px) scale('+(button.width||60)/panel.width+','+(button.height||60)/panel.height+')',borderRadius:'50%',opacity:0};
+ const full={transform:'translate(0px,0px) scale(1,1)',borderRadius:'21px',opacity:1};
+ const motion=chatMotion=d.animate(folding?[full,small]:[small,full],{
+  duration:folding?360:460,easing:folding?'cubic-bezier(.52,.04,.78,.48)':'cubic-bezier(.18,.72,.25,1)',fill:'both'
+ });
+ motion.onfinish=finish;
+ motion.oncancel=()=>{if(chatMotion===motion)finish()};
+
+}
+function openLivePanel(){
+ if(d.open){if(d.dataset.folding){delete d.dataset.folding;animateChat(false)}return}
+ d.showModal();animateChat(false);
+}
+function foldLivePanel(){
+ if(d.open&&!d.dataset.folding)animateChat(true);
+}
 
 /* Public portfolio manifest, copied from Bot data/sample_gallery.json.
    Galleries are local customer-facing supplements; no model-generated links. */
@@ -1735,7 +1773,7 @@ async function completeLogin(){
  const saved=takeFlow(state);
  for(const k of ['code','state','error','error_description','friendship_status_changed'])url.searchParams.delete(k);
  history.replaceState(null,'',url.pathname+url.search+url.hash);
- if(!d.open)d.showModal();
+ openLivePanel();
  if(error||!code||!saved){
   if(!error&&code&&!saved&&validAuth(auth)){callbackInProgress=false;resetLoginButton();renderLogin();warn.textContent='';await sync();return true;}
   callbackInProgress=false;resetLoginButton();
@@ -1757,9 +1795,9 @@ $('#login-fallback').onclick=e=>followLoginLink(e,true);
 for(const el of [$('#login-start'),$('#login-fallback')])el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!el.hasAttribute('href')){e.preventDefault();el.click()}});
 $('#login-switch').onclick=()=>beginLogin(true);
 $('#login-out').onclick=async()=>{warn.textContent='กำลังออกจากระบบ…';await revokeSession();if(!warn.textContent)warn.textContent='ออกจากระบบแล้ว';resetLoginButton()};
-btn.onclick=()=>{if(!d.open)d.showModal();btn.style.outline='';btn.setAttribute('aria-label',btn.title);renderLogin();if(!callbackInProgress&&validAuth(auth))sync();else if(!callbackInProgress)prepareLogin()};
+btn.onclick=()=>{openLivePanel();btn.style.outline='';btn.setAttribute('aria-label',btn.title);renderLogin();if(!callbackInProgress&&validAuth(auth))sync();else if(!callbackInProgress)prepareLogin()};
 document.getElementById('consultChat').onclick=()=>{setSiteMenu(false);btn.click()};
-$('#close').onclick=()=>d.close();
+$('#close').onclick=foldLivePanel;
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerText);$('#copy').textContent='✓';setTimeout(()=>$('#copy').textContent='⧉',1600)}catch{warn.textContent='เลือกข้อความเพื่อคัดลอกได้เลยค่ะ'}};
 
  const faces=$('#faces'),faceList=document.createElement('div');
@@ -1778,6 +1816,7 @@ for(const symbol of Array.from('😊😂😍🥰😅😉😎😭😮🤔🙏👍
 }
 d.addEventListener('pointerdown',e=>{if(!faces.contains(e.target)&&!faceList.contains(e.target))showFaces(false)});
 d.addEventListener('cancel',e=>{if(!faceList.hidden){e.preventDefault();showFaces(false);faces.focus()}});
+d.addEventListener('cancel',e=>{if(!e.defaultPrevented){e.preventDefault();foldLivePanel()}});
 d.addEventListener('close',()=>showFaces(false));
 $('#plus').onclick=()=>{if(auth)$('#pick').click()};
 async function shrinkPhoto(file){
