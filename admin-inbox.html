@@ -938,7 +938,9 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #messages .msg-label[hidden]{display:none!important}
 #messages .oaStamp{position:absolute;bottom:0;left:calc(100% + 8px);font-size:12px;font-weight:400;line-height:1.4;color:#78838e;white-space:pre;pointer-events:none}
 #messages .outgoing .oaStamp{left:auto;right:calc(100% + 8px);text-align:right}
-:root{--team-reply:#fce5e6;--own-reply:#b6cce5}
+:root{--team-reply:#b6cce5;--own-reply:#fce5e6}
+#directory.accountHome #dirBack{grid-area:1/3;justify-self:center}
+#directory.accountHome #directoryTitle{grid-area:1/2}
 #messages .bubble.outgoing:not(.hasPhoto){background:var(--team-reply);color:#354150}
 #messages .bubble.outgoing.mine:not(.hasPhoto),#peek article.sent.mine div{background:var(--own-reply)}
 #messages .bubble.outgoing.hasPhoto{box-shadow:0 0 0 4px var(--team-reply)}
@@ -1159,7 +1161,7 @@ function manageRoom(c){
  menu.showModal();
 }
 $('dismiss').onclick=hideManage;
-menu.oncancel=e=>{e.preventDefault();hideManage()};
+menu.oncancel=e=>{e.preventDefault();$('dismiss').click()};
 menu.onclick=e=>{
  if(e.target!==menu)return;
  const r=menu.getBoundingClientRect();
@@ -1173,7 +1175,7 @@ function shutSheet(){tray();endBook();
  sheetSeq++;sheet.close();field.value='';$('sheetHits').replaceChildren();infoLine.textContent='';
 }
 $('sheetClose').onclick=shutSheet;
-sheet.oncancel=e=>{e.preventDefault();if(!book.hidden)$('bookBack').click();else shutSheet()};
+sheet.oncancel=e=>{e.preventDefault();if(!book.hidden)$('bookBack').click();else $('sheetClose').click()};
 sheet.onclick=e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)shutSheet()};
 function sheetHome(){
  $('sheetMain').hidden=false;$('sheetEdit').hidden=true;infoLine.textContent='';
@@ -1219,7 +1221,7 @@ function endBook(){
 }
 function bookPage(title,back,add=false){
  sheet.classList.add('book');book.hidden=false;infoLine.textContent='';
- $('bookTitle').textContent=title;$('bookBack').onclick=back;$('bookAdd').hidden=!add;
+ $('bookTitle').textContent=title;$('bookBack').onclick=()=>slideAway(book,back);$('bookAdd').hidden=!add;
  $('bookFoot').hidden=true;page.className='page';page.replaceChildren();page.scrollTop=0;
  $('bookBack').focus();
 }
@@ -1566,7 +1568,7 @@ function stopFinder(){
  clearTimeout(findTimer);findTicket++;finder.close();results.replaceChildren();found=[];findRooms=[];qbox.value='';
 }
 $('stopFind').onclick=stopFinder;
-finder.oncancel=e=>{e.preventDefault();stopFinder()};
+finder.oncancel=e=>{e.preventDefault();$('stopFind').click()};
 async function showFinder(){
  finderFromSheet=sheet.open;
  if(!me||finder.open||sending)return;
@@ -1625,7 +1627,7 @@ function drawFind(){
   items.slice(0,tabIndexNow?items.length:5).forEach(item=>{
    if(i!==3)return row(item);
    const [t,group]=item;
-   const b=action(t,()=>{results.replaceChildren(action('‹ กลับไปที่แท็ก',drawFind),elem('h3',t));group.forEach(row);results.scrollTop=0},'hit');
+   const b=action(t,()=>{results.replaceChildren(action('‹ กลับไปที่แท็ก',()=>slideAway(results,drawFind)),elem('h3',t));group.forEach(row);results.scrollTop=0},'hit');
    b.append(elem('time',group.length));results.append(b)
   });
   if(!tabIndexNow&&items.length>5)results.append(action('ดู'+tabNames[i]+'ทั้งหมด',()=>choose(i),'seeAll'));
@@ -1695,9 +1697,9 @@ $('insertions').onclick=e=>{
 function filterRooms(){const q=$('roomSearch').value.trim().toLowerCase();for(const el of $('rooms').querySelectorAll('.room'))el.hidden=!el.textContent.toLowerCase().includes(q)}
 $('roomSearch').oninput=filterRooms;
 function showError(e){$('sendError').textContent=e.message}
-function exitRoom(){
+function exitRoom(confirmed=false){
  if(!selected||sending)return;
- if(($('message').value.trim())&&!confirm('ออกจากห้องและทิ้งข้อความหรือไฟล์ที่ยังไม่ได้ส่งหรือไม่?'))return;
+ if(confirmed!==true&&($('message').value.trim())&&!confirm('ออกจากห้องและทิ้งข้อความหรือไฟล์ที่ยังไม่ได้ส่งหรือไม่?'))return;
  const room=$('rooms').querySelector('.room.active');
  selected=null;$('inbox').classList.remove('room-open');messageRequest++;messageSig='';roomSig='';
  room?.classList.remove('active');
@@ -1709,36 +1711,43 @@ function exitRoom(){
  (room||$('status')).focus();
  $('rooms').closest('aside').scrollIntoView({block:'nearest'});
 }
-$('exitRoom').onclick=exitRoom;
+$('exitRoom').onclick=()=>{
+ const id=selected,draft=$('message').value;
+ if(!id||sending)return;
+  if(($('message').value.trim())&&!confirm('ออกจากห้องและทิ้งข้อความหรือไฟล์ที่ยังไม่ได้ส่งหรือไม่?'))return;
+ slideAway(document.querySelector('#inbox .chat'),()=>{
+  if(selected===id&&draft===$('message').value)exitRoom(true);
+ });
+};
 let swipe=null, finderFromSheet=false;
 function swipeBack(){
  if(sortBox.open){sortBox.close();return}
  if(directory.open){$('dirBack').click();return}
 
- if(photoView.open){photoView.close();return}
+ if(photoView.open){closePhotoPage();return}
  if(menu.open){
-  if(menu.classList.contains('reading')){const c=targetRoom;hideManage();if(c)manageRoom(c)}
-  else hideManage();
+  if(menu.classList.contains('reading')){const c=targetRoom;slideAway(menu,()=>{hideManage();if(c)manageRoom(c)})}
+  else $('dismiss').click();
   return
  }
  if(finder.open){
-  if(tabIndexNow){tabIndexNow=0;drawFind();results.scrollTop=0;return}
-  stopFinder();if(finderFromSheet&&selected)$('chatMore').click();return
+  if(tabIndexNow){slideAway(results,()=>{tabIndexNow=0;drawFind();results.scrollTop=0});return}
+  slideAway(finder,()=>{stopFinder();if(finderFromSheet&&selected)$('chatMore').click()});return
  }
  if(sheet.open){
   if(!book.hidden)$('bookBack').click();
-  else if(!$('sheetEdit').hidden)sheetHome();
-  else shutSheet();
+  else if(!$('sheetEdit').hidden)$('sheetBack').click();
+  else $('sheetClose').click();
   return
  }
  if(!$('replyModal').hidden){
-  if(!$('replyEditor').hidden)$('cancelReply').click();else closeReplyManager();
+  $('closeReplyModal').click();
   return
  }
- if(!$('headerActions').hidden){closeHeaderMenu(true);return}
+ if(!$('headerActions').hidden){$('settingsBack').click();return}
  if(pop.childElementCount){pop.replaceChildren();return}
  if(['extras','faces','replyTools'].some(k=>!$(k).hidden)){tray();return}
- if(selected)exitRoom()
+ if(selected)$('exitRoom').click()
 }
 function isBackSwipe(dx,dy,x){
  return (dx<=-68||(x<32&&dx>=75))&&Math.abs(dx)>Math.abs(dy)*1.8
@@ -2107,10 +2116,10 @@ document.addEventListener('pointerdown',dismissOnOutside);
 document.addEventListener('click',dismissOnOutside);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!photoView.open&&!finder.open&&!sheet.open&&!menu.open&&$('replyModal').hidden&&['extras','faces','replyTools'].some(k=>!$(k).hidden)){tray();e.preventDefault();return}
- if(finder.open||photoView.open||sheet.open||menu.open||e.key!=='Escape'||e.defaultPrevented||e.isComposing||e.repeat)return;
- if(!$('headerActions').hidden){e.preventDefault();closeHeaderMenu(true);return}
- if(!$('replyModal').hidden){e.preventDefault();closeReplyManager();return}
- if(selected){e.preventDefault();exitRoom()}
+ if(directory.open||sortBox.open||finder.open||photoView.open||sheet.open||menu.open||e.key!=='Escape'||e.defaultPrevented||e.isComposing||e.repeat)return;
+ if(!$('headerActions').hidden){e.preventDefault();$('settingsBack').click();return}
+ if(!$('replyModal').hidden){e.preventDefault();$('closeReplyModal').click();return}
+ if(selected){e.preventDefault();$('exitRoom').click()}
 });
 window.addEventListener('pagehide',()=>closeHeaderMenu());
 window.addEventListener('pageshow',()=>setHeaderMenu(false));
@@ -2149,7 +2158,8 @@ function closeDirectory(){
 function dirPage(mode,tag=''){
  dirMode=mode;dirTag=tag;
  $('directoryTitle').textContent=tag||({password:'Change Password',store:'รายชื่อบัญชี',contacts:'รายชื่อติดต่อ',tags:'แท็ก',create:'สร้างบัญชี'})[mode];
- $('dirBack').innerHTML=mode==='store'&&innerWidth<1024?$('storeBtn').innerHTML:'‹';
+ directory.classList.toggle('accountHome',mode==='store');
+ $('dirBack').innerHTML=mode==='store'?'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>':'‹';
  $('dirBack').setAttribute('aria-label',mode==='store'?'ปิดเมนู':'กลับ');
  $('dirStore').hidden=!['store','create','password'].includes(mode);
  $('createStaff').hidden=mode!=='store'||!canCreateStaff();$('changeStaff').hidden=$('createStaff').hidden;
@@ -2219,10 +2229,10 @@ $('dirBack').onclick=()=>{
  if(dirTag){dirPage('tags');drawDirectory()}
  else if(dirMode==='password'){++dirVersion;dirPage('store')}
  else if(dirMode==='create'){$('staffForm').reset();dirPage('store')}
- else if(dirMode==='store'&&directory.animate&&matchMedia('(max-width:1023px) and (prefers-reduced-motion:no-preference)').matches){
-  const version=dirVersion;
-  directory.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],{duration:210,easing:'ease-in'}).onfinish=()=>{if(version===dirVersion&&dirMode==='store')closeDirectory()};
- }else closeDirectory();
+ else closeDirectory();
+
+
+
 };
 directory.oncancel=e=>{e.preventDefault();$('dirBack').click()};
 $('createStaff').onclick=()=>{if(canCreateStaff())dirPage('create')};
@@ -2542,5 +2552,32 @@ function scanThread(step,keep=false){
   if(!keep||old<0)hits[idx].scrollIntoView({block:'center',inline:'nearest'});
  }
 }
+const departing=new WeakSet();
+function slideAway(panel,finish,direction='right'){
+ if(!panel||!panel.animate||!panel.getClientRects().length||matchMedia('(prefers-reduced-motion: reduce)').matches)return finish();
+ if(departing.has(panel))return;
+ departing.add(panel);
+ const transform=direction==='left'?'translateX(-100%)':direction==='down'?'translateY(100%)':'translateX(100%)';
+ const anim=panel.animate([{transform:'none',opacity:1},{transform,opacity:0}],{duration:205,easing:'ease-in'});
+ anim.onfinish=anim.oncancel=()=>{
+  if(departing.delete(panel)&&panel.isConnected&&panel.getClientRects().length)finish();
+ };
+}
+function animateBack(id,panel,direction=()=> 'right'){
+ const button=$(id),handler=button.onclick;
+ button.onclick=e=>{e.preventDefault();slideAway(panel(),()=>handler.call(button,e),direction())};
+}
+animateBack('dirBack',()=>directory,()=>dirMode==='store'?'left':'right');
+animateBack('settingsBack',()=>$('headerActions'));
+animateBack('closeReplyModal',()=>$('replyEditor').hidden?$('replyModal').querySelector('.modal-card'):$('replyEditor'));
+animateBack('sheetBack',()=>$('sheetEdit'));
+animateBack('sheetClose',()=>sheet,()=> 'down');
+animateBack('stopFind',()=>finder);
+animateBack('dismiss',()=>menu);
+function closePhotoPage(){slideAway(photoView,()=>photoView.close())}
+photoView.addEventListener('click',e=>{
+ if(e.target.closest('button.close')){e.stopImmediatePropagation();e.preventDefault();closePhotoPage()}
+},true);
+photoView.addEventListener('cancel',e=>{e.preventDefault();closePhotoPage()});
 initRail();
 </script><script src="/admin-push.js?v=each-3"></script></body></html>
