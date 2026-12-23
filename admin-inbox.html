@@ -372,7 +372,7 @@ body:has(#manage[open]){overflow:hidden}
 #peek article.sent{align-items:flex-end}
 #peek article small{font-size:12px;color:#66758a;margin-bottom:5px}
 #peek article div{white-space:pre-wrap;font-size:15px;line-height:1.55;padding:10px 13px;border-radius:4px 16px 16px;max-width:86%;background:#f1f3f5}
-#peek article.sent div{background:#e3f1ff;border-radius:16px 4px 16px 16px}
+#peek article.sent div{background:var(--team-reply);border-radius:16px 4px 16px 16px}
 #peek article span{display:block}
 #peek img{display:block;max-width:100%;max-height:36dvh;border-radius:10px;object-fit:contain}
 .peekDate{width:fit-content;margin:10px auto;background:#657486;color:white;border-radius:20px;font-size:12px;padding:3px 12px}
@@ -938,8 +938,11 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #messages .msg-label[hidden]{display:none!important}
 #messages .oaStamp{position:absolute;bottom:0;left:calc(100% + 8px);font-size:12px;font-weight:400;line-height:1.4;color:#78838e;white-space:pre;pointer-events:none}
 #messages .outgoing .oaStamp{left:auto;right:calc(100% + 8px);text-align:right}
-#messages .bubble.admin:not(:has(.inlinePhoto)){background:#bfd9fc;color:#354150}
-#messages .bubble.assistant{background:#bfeeda}
+:root{--team-reply:#fce5e6;--own-reply:#dce6f0}
+#messages .bubble.outgoing:not(:has(.inlinePhoto)){background:var(--team-reply);color:#354150}
+#messages .bubble.outgoing.mine:not(:has(.inlinePhoto)),#peek article.sent.mine div{background:var(--own-reply)}
+#messages .bubble.outgoing:has(.inlinePhoto){box-shadow:0 0 0 4px var(--team-reply)}
+#messages .bubble.outgoing.mine:has(.inlinePhoto){box-shadow:0 0 0 4px var(--own-reply)}
 @media(min-width:1024px){#messages .bubble{max-width:78%}#messages .bubble.outgoing>.msg-label:first-of-type{max-width:25vw}}
 </style></head>
 <body>
@@ -1475,6 +1478,9 @@ async function peekImage(cid,m,slot,seq,live=false){
   img.src=url;
  }catch{}
 }
+function isMyReply(m){
+ return m.sender_type==='admin' && !!me?.id && String(m.sender_admin_id)===String(me.id);
+}
 function renderPeek(c,items,seq){
  const box=$('peek');box.textContent=items.length?'':'ยังไม่มีข้อความ';
  let day='';
@@ -1487,7 +1493,7 @@ function renderPeek(c,items,seq){
   }
   const row=document.createElement('article'),label=document.createElement('small'),body=document.createElement('div');
   const incoming=m.sender_type==='customer';
-  row.className=incoming?'received':'sent';
+  row.className=incoming?'received':isMyReply(m)?'sent mine':'sent';
   label.textContent=(incoming?c.customer_name||'ลูกค้า':m.sender_type==='admin'?'ร้าน':'ข้อความตอบกลับอัตโนมัติ')+(isNaN(d)?'':' · '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));
   body.textContent=m.body||(!m.file?'ไฟล์แนบหมดอายุ':'');
   if(m.file){
@@ -1862,6 +1868,7 @@ async function loadMessages(){
  if(outgoing){
   label.textContent=m.sender_type==='admin'?(m.admin_name||'แอดมิน'):'ตัวช่วยอัตโนมัติ';
   b.classList.add('outgoing');
+  b.classList.toggle('mine',isMyReply(m));
  }else label.hidden=true;
  const stamp=elem('span',(outgoing&&group.every(x=>x.customer_seen==='true')?'อ่านแล้ว\n':'')+chatClock(last.created_at),'oaStamp');
  b.append(stamp);
