@@ -149,7 +149,18 @@ function mount({root,d,btn,captureSeen}){
  const mute=$('#sj-mute');
  let motion=0,opened=false,phrase=0,bubbleTimer,poseTimer;
 
- let count=0,pendingRing=0;
+ let count=0,pendingRing=0,toastTimer;
+ const toast=document.createElement('button');
+ toast.type='button';toast.id='sj-reply-toast';toast.hidden=true;
+ toast.setAttribute('aria-live','polite');
+ toast.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483646;width:max-content;max-width:calc(100vw - 28px);padding:12px 18px;border-radius:16px;border:1px solid #ffffff55;background:#0a203a;color:white;box-shadow:0 6px 22px #00173038;font:600 14px/1.6 system-ui;cursor:pointer';
+ toast.onclick=()=>btn.click();root.append(toast);
+ function showToast(){
+  if(opened||document.hidden||!count)return;
+  toast.textContent='🔴 ร้านใส่ใจส่งข้อความใหม่ ('+count+') · แตะเพื่ออ่าน';
+  toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,6500);
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){ack();showToast()}});
  function ack(){if(opened&&!motion&&!document.hidden){count=0;badge.textContent="";badge.hidden=true;captureSeen()}}
 
  function say(s){clearTimeout(bubbleTimer);bubble.textContent=s;if(s){m.say(1.5);bubbleTimer=setTimeout(()=>bubble.textContent='',4200)}}
@@ -223,7 +234,7 @@ function mount({root,d,btn,captureSeen}){
   if(senderType!=='admin'&&senderType!=='staff')return;
   ring();
   if(opened)return;
-  badge.textContent=String(++count);badge.hidden=false;
+  badge.textContent=String(++count);badge.hidden=false;showToast();
   if(!motion&&!reduce.matches){quietPose();m.play('jump');plan=['walk',...plan.filter(a=>a!=='walk')];schedule(1450)}
   say('พี่คะ มีข้อความจากร้านใส่ใจส่งมาหาพี่ค่ะ');
  }
@@ -298,7 +309,7 @@ function mount({root,d,btn,captureSeen}){
  mobile.addEventListener('change',()=>{if(opened&&!motion)park()});
  function move(show){
   if(show===opened)return;
-  opened=show;if(show)stopSpeech();quietPose();say('');
+  opened=show;if(show){toast.hidden=true;stopSpeech();}quietPose();say('');
   cancelAnimationFrame(motion);
   const from=box.hidden?18:document.documentElement.clientWidth-box.getBoundingClientRect().right;
   if(show){
