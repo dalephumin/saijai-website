@@ -220,7 +220,7 @@ function mount({root,d,btn,captureSeen}){
   if(senderType!=='admin'&&senderType!=='staff')return;
   badge.textContent=String(++count);badge.hidden=false;clearTimeout(ackTimer);
   if(opened){notice.textContent='🔴 พี่คะ มีข้อความใหม่จากร้านใส่ใจค่ะ';notice.hidden=false}
-  if(!motion&&!reduce.matches){quietPose();m.play('jump')}
+  if(!motion&&!reduce.matches){quietPose();m.play('jump');if(!opened){plan=['walk',...plan.filter(a=>a!=='walk')];schedule(1450)}}
   if(!opened)say('พี่คะ มีข้อความจากร้านใส่ใจส่งมาหาพี่ค่ะ');
   ring();ackTimer=setTimeout(ack,3000);
  }
@@ -240,12 +240,12 @@ function mount({root,d,btn,captureSeen}){
  }
  function schedule(ms){
   clearTimeout(poseTimer);
-  if(!opened&&!motion&&!reduce.matches&&badge.hidden)poseTimer=setTimeout(nextPose,ms);
+  if(!opened&&!motion&&!reduce.matches)poseTimer=setTimeout(nextPose,ms);
  }
  function nextPose(){
-  if(opened||motion||reduce.matches||!badge.hidden)return;
+  if(opened||motion||reduce.matches)return;
   if(document.hidden||hover){schedule(600);return}
-  quietPose();say('');
+  quietPose();if(badge.hidden||plan[0]!=='walk')say('');
   if(!plan.length){
    const actions=['wave','wink','jump','openwin','hum','talk'];
    for(let i=actions.length-1;i>0;i--){
