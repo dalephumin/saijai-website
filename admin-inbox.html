@@ -945,8 +945,7 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #messages .bubble.outgoing:not(.hasPhoto) .quoteLine{color:#fff;border-bottom-color:#ffffff80}
 #messages .bubble.outgoing:not(.hasPhoto) .quoteLine :is(strong,span){color:inherit}
 #messages .bubble.outgoing.mine:not(.hasPhoto),#peek article.sent.mine div{background:var(--own-reply)}
-#messages .bubble.outgoing.hasPhoto{box-shadow:0 0 0 4px var(--team-reply)}
-#messages .bubble.outgoing.mine.hasPhoto{box-shadow:0 0 0 4px var(--own-reply)}
+#messages .bubble.hasPhoto,#messages .bubble.album,#peek article.sent.mine div:has(img),#peek article div:has(img){background:transparent;border:0;box-shadow:none;padding:0;color:var(--navy)}
 @media(min-width:1024px){#messages .bubble{max-width:78%}#messages .bubble.outgoing>.msg-label:first-of-type{max-width:25vw}}
 </style></head>
 <body>
