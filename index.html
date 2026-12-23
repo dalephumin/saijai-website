@@ -104,6 +104,7 @@ body:has(#line-chat[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.line-dock a{transition:none}}
 </style>
+<script defer src="/saijai_mascot_widget.js?v=b8ad3e80d"></script>
 </head><body>
 <script>
 if(location.search==='?icon-check=7'){
@@ -1434,7 +1435,7 @@ dialog[data-auth="guest"] #login-panel{gap:8px;padding:12px 20px}
 }
 @media(prefers-reduced-motion:reduce){dialog,dialog[open],dialog[open]::backdrop,#login-start{animation:none;transition:none}}
 </style><dialog aria-label="แชทกับ SAIJAI T-Shirt" data-auth="guest"><header><img src="/saijai-512.png" alt="" style="display:block;box-sizing:border-box;background:#fff;padding:3px;border-radius:50%;flex-shrink:0;width:42px;height:42px"><div><b>SAIJAI T-Shirt</b><small id=status>กำลังเชื่อมต่อ…</small></div><button id=copy aria-label="คัดลอกบทสนทนา">⧉</button><button id=close aria-label="ปิดแชท">×</button></header>
-<main><section><span style="font-size:44px">👋</span><b>สวัสดีค่ะ อยากทำเสื้อแบบไหนคะ?</b>พิมพ์คำถามหรือเลือกหัวข้อด้านล่าง</section>
+<main><section><span style="font-size:44px">👋</span><b>สวัสดีค่ะ พี่อยากให้น้องช่วยทำเสื้อแบบไหนคะ</b>พิมพ์คำถามหรือเลือกหัวข้อด้านล่าง</section>
 <nav><button>สั่งขั้นต่ำกี่ตัว</button><button>เลือกไซซ์เสื้อ</button><button>DTG กับ DTF ต่างกันยังไง</button><button>ใช้เวลากี่วัน</button><button id="sample-open" type="button">🖼️ ดูตัวอย่างงาน</button><button id="queue-open" type="button">มีไฟล์พร้อมพิมพ์ · เช็กคิว</button></nav><div role=log></div><div id="sample-panel" hidden aria-label="ตัวอย่างงาน"><div class="sample-heading"><b>ตัวอย่างงาน SAIJAI</b><button id="sample-hide" type="button" aria-label="ปิดตัวอย่างงาน">×</button></div><div id="sample-categories"></div><small id="sample-note" aria-live="polite"></small><div id="sample-grid"></div><button id="sample-more" type="button" hidden>ดูภาพเพิ่มเติม</button><a href="https://www.instagram.com/saijaitshirt/" target="_blank" rel="noopener noreferrer">ดูผลงานเพิ่มเติมใน Instagram ↗</a></div><div id="queue-panel" hidden aria-live="polite"><div class="sample-heading"><b>รอบคิวงานปัจจุบัน</b><button id="queue-hide" type="button" aria-label="ปิดรอบคิว">×</button></div><p id="queue-start"></p><p id="queue-ship"></p><small>รอบมาตรฐานของร้าน · รอร้านยืนยันคิวตามรายละเอียดงานจริง</small></div></main>
 <div id="login-panel"><a id="login-start" role="button" tabindex="0" aria-disabled="true">กำลังเตรียมเชื่อมต่อ LINE…</a><a id="login-fallback" tabindex="0" aria-disabled="true">เปิด LINE ไม่ได้? เข้าสู่ระบบผ่านเบราว์เซอร์</a><small id="login-note">เข้าสู่ระบบด้วย LINE เพื่อดูคำถามด่วน ตัวอย่างงาน และสนทนากับร้าน</small><div id="login-profile" hidden><img id="login-pic" alt="" hidden referrerpolicy="no-referrer"><b id="login-name"></b><button id="login-switch" type="button">สลับบัญชี</button><button id="login-out" type="button">ออกจากระบบ</button></div></div><div id=warn role=status></div><input hidden type=file id=pick multiple accept="image/jpeg,image/png,image/webp,application/pdf"><form><button id=plus type=button aria-label="แนบรูปภาพหรือไฟล์ PDF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input aria-label="พิมพ์ข้อความ" autocomplete=off required maxlength=800 placeholder="พิมพ์ข้อความที่นี่" /><button type="button" id="faces" aria-label="อีโมจิ" aria-expanded="false" aria-controls="faceList"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14q4 5 8 0"/><path stroke-width="2.4" d="M9 9h.01M15 9h.01"/></svg></button><button type="submit" id="chatSend" aria-label="ส่งข้อความ"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 2.5 22 12 3 21.5 7 12Z"/></svg></button></form><footer><span>รูปหรือ PDF ไม่เกิน 3 MB · ดูได้ 30 วัน<br>กรุณาอย่าส่งรหัสหรือข้อมูลส่วนตัว</span><a target="_blank" rel=noopener href="https://line.me/R/oaMessage/%40saijaitshirt">ส่งรูปทาง LINE ↗</a></footer><div id="sample-viewer" hidden aria-label="ดูรูปขยาย"><div class="view-actions"><b id="sample-title">ตัวอย่างงาน</b><button id="sample-minus" type="button" aria-label="ซูมออก">−</button><button id="sample-plus" type="button" aria-label="ซูมเข้า">+</button><button id="sample-close" type="button" aria-label="ปิดภาพ">×</button></div><div id="sample-photo-scroll"><img id="sample-photo" alt="ตัวอย่างงาน"></div></div></dialog>`;
 const $=s=>root.querySelector(s),d=$('dialog'),log=$('[role=log]'),main=$('main'),input=$('form input'),warn=$('#warn'),status=$('#status'),btn=document.createElement('button');
@@ -1456,105 +1457,18 @@ btn.type='button';btn.title='แชทกับร้าน';btn.setAttribute('a
 btn.style.cssText='border:2px solid white;border-radius:50%;width:60px;height:60px;box-sizing:border-box;display:grid;place-items:center;padding:0;background:#E60012;color:white;font:600 16px system-ui;cursor:pointer;box-shadow:0 5px 18px #061b3333';
 const dock=document.querySelector('.line-dock');
 if(dock){dock.prepend(btn);dock.querySelector('.line-tip')?.style.setProperty('display','none','important')}else{document.body.append(btn);btn.style.position='fixed';btn.style.bottom='24px';btn.style.right='24px'}
-const fx=document.createElement('div');
-fx.id='launchFx';fx.setAttribute('aria-hidden','true');
-fx.innerHTML='<i class="wave"></i><i class="wave"></i><div class="tap"></div><div class="flight"><i class="glass"></i><i class="halo"></i><i class="halo inner"></i></div><i class="glow"></i>';
-fx.querySelector('.tap').append(btn.querySelector('svg').cloneNode(true));
-root.append(fx);
-const sheen=document.createElement('i');
-sheen.className='sheen';sheen.setAttribute('aria-hidden','true');$('header').append(sheen);
-const fxStyle=document.createElement('style');
-fxStyle.textContent=`
-dialog{border-radius:22px}
-dialog[data-moving]{transition:none;will-change:transform,opacity,clip-path;transform-origin:50% 0}
-dialog header{position:relative;overflow:hidden;background:linear-gradient(115deg,#c90013,#E60012 65%,#fa2431)}
-.sheen{position:absolute;inset:-40% auto -40% 0;width:38%;background:linear-gradient(90deg,transparent,#fff5,transparent);pointer-events:none;opacity:0}
-#launchFx{display:none;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;pointer-events:none;overflow:hidden;background:transparent;z-index:2147483647}
-#launchFx::backdrop{background:transparent;pointer-events:none}
-#launchFx.active{display:block}
-#launchFx>*{position:absolute;left:var(--x);top:var(--y);width:60px;height:60px;border-radius:50%;opacity:0}
-.tap{display:grid;place-items:center;background:#E60012;border:2px solid white;box-shadow:0 5px 18px #061b3333}
-.wave{border:2px solid #e60012;box-shadow:0 0 7px #e6001255}
-.flight>*{position:absolute;border-radius:50%}
-.glass{inset:0;background:radial-gradient(ellipse at 30% 20%,#fff 0%,#fff9 5%,transparent 24%),radial-gradient(circle at 67% 84%,#ff646b,transparent 28%),radial-gradient(circle at 37% 32%,#ff5362,#e60012 44%,#9d0010 72%,#ff4757);box-shadow:inset 0 0 3px 1px #fff9,inset 0 -5px 10px #ff3444,0 6px 18px #e6001244}
-.halo{inset:-9px;background:conic-gradient(transparent 20%,#ff8895 44%,white 49%,transparent 51%,#e60012 88%,transparent);-webkit-mask:radial-gradient(closest-side,transparent 92%,black 95%);mask:radial-gradient(closest-side,transparent 92%,black 95%)}
-.halo.inner{inset:-4px}
-#launchFx .glow{border-radius:22px;box-shadow:0 0 28px 5px #e6001255;transform-origin:top}
-`;
-root.append(fxStyle);
-let tracks=[],closing=false;
-function settleChat(hide){
- const old=tracks;tracks=[];
- if(hide&&d.open)d.close();
- btn.style.opacity=hide?'':'0';
- for(const a of old)a.cancel();
- if(fx.hidePopover&&fx.hasAttribute('popover'))fx.hidePopover();
- fx.classList.remove('active');delete d.dataset.moving;delete d.dataset.folding;
- closing=false;
+const bridge=window.sjChatBridge={root,d,btn,captureSeen};
+window.dispatchEvent(new Event('sj-chat-ready'));
+function openLivePanel(){if(bridge.move)bridge.move(true);else if(!d.open)d.showModal()}
+function foldLivePanel(){if(bridge.move)bridge.move(false);else d.close()}
+let previousMessages=null;
+function notifyReplies(msgs){
+ const previous=previousMessages;
+ previousMessages=new Set(msgs.map(m=>m.id));
+ if(!previous)return;
+ const reply=msgs.find(m=>!previous.has(m.id)&&(m.senderType==='admin'||m.senderType==='staff'));
+ if(reply)window.NongSaijai?.onIncomingMessage({text:reply.body,senderType:reply.senderType});
 }
-function playChat(hide){
- if(!d.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){settleChat(hide);return}
- if(tracks.length&&closing===hide)return;
- closing=hide;d.toggleAttribute('data-folding',hide);
- if(tracks.length){for(const a of tracks)a.reverse();return}
- d.dataset.moving='';
- const p=d.getBoundingClientRect(),b=btn.getBoundingClientRect();
- if(!p.width||!p.height){settleChat(hide);return}
- const x=b.width?b.left+b.width/2:p.right-30,y=b.height?b.top+b.height/2:p.bottom-30;
- const dx=p.left+p.width/2-x,dy=p.top+Math.min(32,p.height*.1)-y;
- fx.style.setProperty('--x',(x-30)+'px');fx.style.setProperty('--y',(y-30)+'px');
- if(fx.showPopover){fx.setAttribute('popover','manual');fx.showPopover()}
- fx.classList.add('active');
- const glow=fx.querySelector('.glow');
- Object.assign(glow.style,{left:p.left+'px',top:p.top+'px',width:p.width+'px',height:p.height+'px'});
- // All tracks share the same clock, including their stationary first and last frames.
- function track(el,start,end,frames){
-  const keys=frames.map((frame,i)=>({...frame,offset:(start+(end-start)*(frame.offset??i/(frames.length-1)))/880}));
-  if(start)keys.unshift({...keys[0],offset:0});
-  if(end<880)keys.push({...keys[keys.length-1],offset:1});
-  tracks.push(el.animate(keys,{duration:880,fill:'both',direction:hide?'reverse':'normal'}));
- }
- const ease='cubic-bezier(.2,.75,.22,1)';
- track(fx.querySelector('.tap'),0,190,[
-  {opacity:1,transform:'scale(1)',easing:'ease-out'},
-  {offset:.34,opacity:1,transform:'translateY(5px) scale(1.18,.78)',easing:ease},
-  {offset:.7,opacity:.75,transform:'translateY(-9px) scale(.88,1.12)'},
-  {opacity:0,transform:'translateY(-18px) scale(.75)'}]);
- fx.querySelectorAll('.wave').forEach((el,i)=>track(el,15+i*42,170+i*20,[
-  {opacity:0,transform:'scale(.9)'},{offset:.18,opacity:.65,transform:'scale(1.05)',easing:'ease-out'},
-  {opacity:0,transform:'scale('+(i?1.74:2.18)+')'}]));
- const path=[];
- for(let i=0;i<=52;i++){
-  const t=i/52,u=Math.min(1,t/.62),s=1-(1-u)**2;
-  const left=dx*s-Math.min(53,p.width*.13)*Math.sin(Math.PI*u);
-  const top=dy*s-19*Math.sin(Math.PI*u)+(t>.62?Math.sin((t-.62)/.38*Math.PI)*12:0);
-  const size=t<.62?1+.13*Math.sin(Math.PI*u):1-(t-.62)/.38*.76;
-  path.push({transform:'translate3d('+left+'px,'+top+'px,0) scale('+size+')',opacity:Math.min(1,t*12,(1-t)*3.6)});
- }
- track(fx.querySelector('.flight'),70,590,path);
- track(fx.querySelector('.glass'),70,590,[{transform:'rotate(0deg)'},{transform:'rotate(480deg)'}]);
- fx.querySelectorAll('.halo').forEach((el,i)=>track(el,70,590,[{transform:'rotate(0deg)'},{transform:'rotate('+(i?-540:660)+'deg)'}]));
- track(d,310,770,[
-  {opacity:0,transform:'perspective(1100px) rotateX(-24deg)',clipPath:'inset(0% 10% 94% 10% round 40px)',easing:'ease-in'},
-  {offset:.2,opacity:1,transform:'perspective(1100px) rotateX(-19deg)',clipPath:'inset(0% 6% 80% 6% round 36px)',easing:ease},
-  {opacity:1,transform:'perspective(1100px) rotateX(0deg)',clipPath:'inset(0% 0% 0% 0% round 22px)'}]);
- track(glow,310,770,[{opacity:0,transform:'scale(.8,.06)'},{opacity:.82,transform:'scale(.94,.62)'},{opacity:0,transform:'scale(1)'}]);
- const parts=[...d.querySelectorAll('header>img,header>b,header>div,header>button,main,#login-panel,form,footer')].filter(el=>el.getClientRects().length);
- parts.forEach((el,i)=>{const start=500+40*i;track(el,start,Math.min(880,start+Math.max(220,380-40*(parts.length-1))),[{opacity:0,transform:'translateY(12px)',easing:ease},{opacity:1,transform:'translateY(0)'}])});
- track(sheen,500,880,[{opacity:0,transform:'translateX(-120%) skewX(-24deg)'},{opacity:1,transform:'translateX(80%) skewX(-24deg)'},{opacity:0,transform:'translateX(310%) skewX(-24deg)'}]);
- const clock=tracks[0];
- clock.onfinish=clock.oncancel=()=>{if(tracks[0]===clock)settleChat(closing)};
-}
-function runChatMotion(hide){
- try{playChat(hide)}catch(error){settleChat(hide)}
-}
-function openLivePanel(){
- if(d.open&&!closing)return;
- if(!d.open)d.showModal();
- btn.style.opacity="0";
- runChatMotion(false);
-}
-function foldLivePanel(){if(d.open)runChatMotion(true)}
 /* Public portfolio manifest, copied from Bot data/sample_gallery.json.
    Galleries are local customer-facing supplements; no model-generated links. */
 const samples = {"dtf":["dtf_01.jpg","dtf_02.jpg","dtf_03.jpg","dtf_04.jpg","dtf_05.jpg","dtf_06.jpg","dtf_07.jpg","dtf_08.jpg","dtf_09.jpg","dtf_10.jpg"],"bootleg":["bootleg_01.jpg","bootleg_02.jpg","bootleg_03.jpg","bootleg_04.jpg","bootleg_05.jpg","bootleg_06.jpg","bootleg_07.jpg","bootleg_08.jpg","bootleg_09.jpg","bootleg_10.jpg","bootleg_11.jpg","bootleg_12.jpg"],"kids":["kids_01.jpg","kids_02.jpg","kids_03.jpg"],"pet":["pet_01.jpg","pet_02.jpg","pet_03.jpg","pet_04.jpg","pet_05.jpg","pet_06.jpg","pet_07.jpg"],"fan":["fan_01.jpg","fan_02.jpg","fan_03.jpg","fan_04.jpg","fan_05.jpg","fan_06.jpg","fan_07.jpg","fan_08.jpg","fan_09.jpg","fan_10.jpg","fan_11.jpg","fan_12.jpg"],"reviews":["review_01.jpg","review_02.jpg","review_03.jpg","review_05.jpg","review_06.jpg","review_07.jpg","review_08.jpg","review_09.jpg","review_10.jpg"],"fit_by_size":{"M":["fit_m_01.jpg"],"L":["fit_l_01.jpg"],"XL":["fit_xl_01.jpg","fit_xl_02.jpg"],"2XL":["fit_2xl_01.jpg","fit_2xl_02.jpg"]}};
@@ -1739,6 +1653,7 @@ function renderLogin(){
  }else{$('#login-name').textContent='';$('#login-pic').hidden=true;$('#login-pic').removeAttribute('src');status.textContent='เข้าสู่ระบบ LINE เพื่อเริ่มแชท'}
 }
 function clearLogin(){
+ previousMessages=null;
  seenPending.clear();
  if(photoDialog.open)photoDialog.close();
  for(const value of _sjImgCache.values())value.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
@@ -1964,6 +1879,7 @@ function photoGroups(items){
  for(const id of seen)seenPending.delete(id);
  status.textContent=online?'🟢 ร้านพร้อมตอบสด':'ตัวช่วยอัตโนมัติ · ฝากข้อความได้';
  if(message){if(input.value===message)input.value='';pending=null;upload="";uploadName="";warn.onclick=null;until=Date.now()+1800000}
+ notifyReplies(msgs);
  const next=msgs.at(-1)?.id||0;
  if(last===next){if(next&&d.open&&main.scrollTop===0&&main.scrollHeight>main.clientHeight&&main.dataset.reopen){main.scrollTop=main.scrollHeight;delete main.dataset.reopen}return;}
  if(!d.open)main.dataset.reopen='yes';
@@ -2012,7 +1928,7 @@ root.querySelectorAll('nav button:not(#sample-open):not(#queue-open)').forEach((
  if(!validAuth(auth))return;
  const el=document.createElement('article'),label=document.createElement('small');label.textContent='คำถามด่วน · '+b.textContent;el.append(label,quickAnswers[i]);log.append(el);el.scrollIntoView({block:'nearest'});if(i===3)showQueue(true)
 });
-async function poll(){if(!document.hidden&&(d.open||Date.now()<until))await sync();setTimeout(poll,3200)}
+async function poll(){if(!document.hidden&&validAuth(auth)&&(d.open||Date.now()<until||window.NongSaijai))await sync();setTimeout(poll,d.open||Date.now()<until?3200:10000)}
 setTimeout(poll,3200);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden||!d.open)return;
@@ -2025,6 +1941,7 @@ window.addEventListener('pageshow',e=>{
  if(!callbackInProgress)completeLogin();
 });
 renderLogin();completeLogin();
+if(validAuth(auth)&&!callbackInProgress)sync();
 if(location.hash==='#live-chat'){history.replaceState(null,'',location.pathname+location.search);btn.click()}
 else if(!dock&&!d.open)btn.click()
 })();
