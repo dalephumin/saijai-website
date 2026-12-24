@@ -842,7 +842,7 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
  #directory[open],#headerActions:not([hidden]){position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:none;align-content:start}
  #settingsBack{top:calc(5px + env(safe-area-inset-top))}
 }
-</style><script src="/chat-photos.js?v=e9d6bc5"></script><style>
+</style><script src="/sj-stickers.js"></script><script src="/chat-photos.js?v=e9d6bc5"></script><style>
 #deskRail,#deskTools{display:none}
 #rooms .workStatus.done{color:#0b2239;border-color:#0b2239;background:#eef4fa}
 @media(min-width:1024px){
@@ -1773,7 +1773,11 @@ document.addEventListener('touchend',e=>{
  swipeBack()
 },{capture:true,passive:false});
 document.addEventListener('touchcancel',()=>swipe=null,{capture:true,passive:true});
-async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim())&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();setThreadFind(false,false);chatRoom=c;renderOaPanel(c);$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
+async function openRoom(c){if(sending||selected===c.id)return;if(($('message').value.trim())&&!confirm('เปลี่ยนห้องสนทนาและทิ้งข้อความที่ยังไม่ได้ส่งหรือไม่?'))return;tray();forgetPhotos();setThreadFind(false,false);chatRoom=c;
+ const oa=c.source==='line';
+ $('message').readOnly=oa;$('message').placeholder=oa?'แตะ 😊 เพื่อส่งสติกเกอร์ LINE':'พิมพ์ข้อความที่นี่';
+ $('attachFile').hidden=oa;$('sendButton').hidden=oa;
+ renderOaPanel(c);$('chatMore').hidden=false;selected=c.id;$("inbox").classList.add("room-open");$('exitRoom').hidden=false;messageSig='';messageRequest++;$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('messages').replaceChildren();$('replyTools').hidden=true;$('sendForm').hidden=c.status!=='open';$('customer').textContent=flags(c).alias||c.customer_name||'ลูกค้าเว็บไซต์';$('roomMeta').textContent=c.source+' · '+c.status;await loadMessages();await loadRooms()}
 async function fileDownload(cid,m,button){
  button.disabled=true;try{
  const sentToken=token;
@@ -1910,7 +1914,7 @@ async function loadMessages(){
   if(prev)prev.replaceWith(b);else box.insertBefore(b,box.children[i]||null);
   return;
  }
- b.append(document.createTextNode(m.file&&(!m.body||m.body===m.filename)?'':m.body||'['+m.message_type+']'));
+ if(m.file||!window.SJStickers?.render(b,m.body,chatRoom?.source==='line'))b.append(document.createTextNode(m.file&&(!m.body||m.body===m.filename)?'':m.body||'['+m.message_type+']'));
  if(m.file){
  if(m.message_type==='image'||/\.(jpe?g|png|webp)$/i.test(m.filename||'')){
   const slot=elem('div','','inlinePhoto');b.append(slot);
@@ -1929,7 +1933,26 @@ function tray(id){
  if(bottom)box.scrollTop=box.scrollHeight;
 }
 $('attachFile').onclick=()=>tray($('extras').hidden?'extras':'');
-$('smile').onclick=()=>tray($('faces').hidden?'faces':'');
+let stickerPanel,stickerRetry;
+$('smile').onclick=()=>{
+ const host=$('faces'),oa=chatRoom?.source==='line';
+ if(!host.hidden){tray();return}
+ stickerPanel?.remove();
+ for(const b of host.children)b.style.display=oa?'none':'';
+ host.style.maxHeight='42dvh';host.style.overflowY='auto';
+ if(window.SJStickers)stickerPanel=SJStickers.picker(host,async body=>{
+ const cid=selected;
+ if(!cid||sending||$('sendForm').hidden)return;
+ tray();setSending(true);
+ if(stickerRetry?.cid!==cid||stickerRetry.body!==body)stickerRetry={cid,body,ref:crypto.randomUUID().replaceAll('-','')};
+ try{
+ await api('/conversations/'+cid+'/messages',{method:'POST',body:JSON.stringify({body,ref:stickerRetry.ref})});
+ stickerRetry=null;
+ if(selected===cid){await loadMessages();$('messages').scrollTop=$('messages').scrollHeight;await loadRooms()}
+ }catch(err){showError(err)}finally{setSending(false)}
+ },oa);
+ tray('faces')
+};
 $('message').addEventListener('focus',()=>tray());
 $('messages').addEventListener('click',()=>tray());
 for(const emoji of ['😊','🙏','👍','❤️','🥰','😁','✅','🎉','👕','📦','🚚','✨']){
