@@ -1297,7 +1297,7 @@ var qrcodegen;
   } catch { /* The chat works even when session storage is disabled. */ }
 })();
 </script>
-<script src="/chat-photos.js?v=e9d6bc5"></script>
+<script src="/sj-stickers.js"></script><script src="/chat-photos.js?v=e9d6bc5"></script>
 <script>(()=>{
 const photoDialog=document.createElement('dialog');
 photoDialog.setAttribute('aria-label','ดูภาพ');
@@ -1849,7 +1849,17 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(log.innerTe
  const faces=$('#faces'),faceList=document.createElement('div');
 faceList.id='faceList';faceList.hidden=true;$('form').append(faceList);
 function showFaces(open){faceList.hidden=!open;faces.setAttribute('aria-expanded',String(open))}
-faces.onclick=()=>showFaces(faceList.hidden);
+let stickerPanel;
+faces.onclick=()=>{
+ if(!stickerPanel&&window.SJStickers){
+ faceList.style.maxHeight='min(46dvh,350px)';faceList.style.overflowY='auto';
+ stickerPanel=SJStickers.picker(faceList,id=>{
+ if(upload||busy||preparing){warn.textContent='กรุณาส่งไฟล์หรือรอส่งข้อความให้เสร็จก่อนค่ะ';return}
+ showFaces(false);sync(id)
+ });
+ }
+ showFaces(faceList.hidden)
+};
 for(const symbol of Array.from('😊😂😍🥰😅😉😎😭😮🤔🙏👍👏👋💪💖🔥🎉✨👕')){
  const choice=document.createElement('button');
  choice.type='button';choice.textContent=symbol;
@@ -1994,7 +2004,8 @@ function photoGroups(items){
   downloads.append(summary,links);
   el.append(grid,label,downloads);log.append(el);continue;
  }
- if(!(m.file&&(!m.body||m.body===m.filename)))el.append(m.body);if(m.role==='ลูกค้า')el.className='mine';attach(el,m,session,false);log.append(el)
+ if(m.role==='ลูกค้า')el.className='mine';
+ if((m.file||!window.SJStickers?.render(el,m.body))&&!(m.file&&(!m.body||m.body===m.filename)))el.append(m.body);attach(el,m,session,false);log.append(el)
  }
  if(waiting||staffLive){lastSampleMessage=[...msgs].reverse().find(x=>x.role==='ลูกค้า')?.id;samplePanel.hidden=true;$('#queue-panel').hidden=true}
  else supplementLatest(msgs);
