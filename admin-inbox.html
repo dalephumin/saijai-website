@@ -981,6 +981,36 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #inbox .sjNav button[aria-current],#sjSocial .sjNav button[aria-current]{background:#c81020}
 @media(max-width:620px){#inbox .sjNav strong,#sjSocial .sjNav strong{display:none}#inbox .sjNav img,#sjSocial .sjNav img{margin-right:auto}#inbox .sjNav button,#sjSocial .sjNav button{font-size:14px;padding:8px 11px}}
 @media(max-width:820px){#inbox.room-open .sjNav{display:none}}
+</style><style>
+.sjDock{display:none}
+#sjInsights{max-width:680px;padding:18px;margin:auto}
+#sjInsights article{padding:18px;background:white;border:1px solid #dae4ee;border-radius:16px;margin-bottom:14px}
+#sjInsights h2{font-size:18px;margin:0 0 10px}
+#sjInsights p{display:flex;justify-content:space-between;gap:8px;margin:12px 0 4px}
+#sjInsights meter{width:100%;height:12px}
+@media(max-width:820px){
+#inbox #sjNav,#sjSocial .sjNav button{display:none!important}
+#sjSocial .sjNav strong{display:block;margin-right:0;font-size:17px}
+#sjSocial .sjNav img{margin:0}
+#sjSocial .sjNav:after{content:'Social Studio';margin-left:auto;color:#dfebf7;font-size:14px}
+#sjSocial.stats .sjNav:after{content:'ข้อมูลเชิงลึก'}
+#inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,#sjSocial .sjDock{display:flex;position:fixed;inset:auto 0 0;z-index:50;background:#343a40;padding:0 0 env(safe-area-inset-bottom);margin:0;border:0;width:100%;height:auto}
+#inbox .sjDock button,#sjSocial .sjDock button{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:none;color:#bac2ca;height:62px;padding:0;font:inherit;font-size:12px;line-height:16px;position:relative}
+#inbox .sjDock button[aria-current],#sjSocial .sjDock button[aria-current]{color:white;font-weight:600}
+.sjDock svg{width:26px;height:26px}
+.sjDock [aria-current] svg{fill:currentColor}
+#inbox .sjDock b,#sjSocial .sjDock b{position:absolute;left:52%;top:2px;background:#008c48;color:white;font:bold 12px/18px Arial;min-width:20px;padding:0 5px;border-radius:15px}
+.sjDock b:empty{display:none}
+#inbox:has(#sjNav:not([hidden])) #rooms,#sjSocial .sjBody,#sjSocial #sjInsights{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+#inbox .room-heading{background:#f6f8fa;padding:9px}
+#inbox #roomSearch{height:36px;background:white;border-radius:3px;font-size:16px}
+#inbox #rooms .room{min-height:90px;padding:17px 20px;gap:12px;box-shadow:none;border:none}
+#inbox #rooms .room strong{font-size:17px;font-weight:500;color:#424b54}
+#inbox #rooms .room small,#inbox #rooms .room-time{color:#778493;font-size:14px}
+#inbox #rooms .room-time{font-size:12px;align-self:flex-start}
+#rooms .room.unread strong:before{display:none}
+#rooms .unread .room-time:after{content:'';display:block;margin:9px 0 0 auto;background:#00bf59;width:12px;height:12px;border-radius:50%}
+}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -1154,7 +1184,7 @@ function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active))
 window.addEventListener('storage',e=>{
  if(e.key===tokenKey&&token&&e.oldValue===token&&e.newValue!==token)logout(false);
 });
-function logout(clear=true){$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+function logout(clear=true){delete $('inbox').dataset.unread;updateDock();$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;const stop=loginProgress('กำลังเข้าสู่ระบบ…');try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init(r.admin)}catch(err){$('loginError').textContent=err.name==='TimeoutError'?'เซิร์ฟเวอร์ตอบช้า กรุณาลองอีกครั้ง':err.message}finally{stop();button.disabled=false}};
 $('logout').onclick=async()=>{closeHeaderMenu();const request=api('/logout',{method:'POST',body:'{}',keepalive:true});logout();await request.catch(()=>{if(!token)$('loginError').textContent='ออกจากเครื่องแล้ว แต่ยืนยันการออกจากระบบกับเซิร์ฟเวอร์ไม่ได้'})};
 function loginProgress(label){
@@ -1587,7 +1617,9 @@ async function loadRooms(){
    if(c&&Date.now()-Number(el.dataset.retry)>30000)drawAvatar(el,c)
   }
   return;
- }roomSig=sig;
+  }roomSig=sig;
+ $('inbox').dataset.unread=r.items.reduce((n,c)=>n+Number(c.unread_count||0),0);
+ updateDock();
  $('rooms').replaceChildren();if(!r.items.length){const p=document.createElement('p');p.className='muted';p.textContent='ยังไม่มีห้องสนทนา';$('rooms').append(p)}
  r.items.forEach(c=>{const el=document.createElement('div');el.className='room'+(selected===c.id?' active':'')+(Number(c.unread_count)>0?' unread':'');el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRoom(c).catch(showError)}};const name=document.createElement('strong');name.textContent=(c.marks.pin?'📌 ':'')+(c.marks.alias||c.customer_name||'ลูกค้าเว็บไซต์');const msg=document.createElement('small');msg.textContent=(c.last_message||'ยังไม่มีข้อความ');const copy=document.createElement("div");copy.className="room-copy";copy.append(name,msg);
  if(c.marks.done||c.marks.todo)copy.append(elem('span',c.marks.done?'✓ ดำเนินการแล้ว':'ต้องดำเนินการ',c.marks.done?'workStatus done':'workStatus'));
@@ -2299,6 +2331,30 @@ $('dirBack').onclick=()=>{
 
 };
 directory.oncancel=e=>{e.preventDefault();$('dirBack').click()};
+function updateDock(){
+ const n=Number($('inbox').dataset.unread||0);
+ document.querySelectorAll('.sjDock b').forEach(b=>b.textContent=n>99?'99+':n||'');
+}
+function mobileDock(parent,current){
+ const nav=document.createElement('nav');
+ nav.className='sjDock';nav.setAttribute('aria-label','ส่วนงานร้านบนมือถือ');
+ const icons=['M2 11L12 3l10 8v10h-8v-7h-4v7H2Z','M5 18a9 9 0 1 1 5 3l-6 2Z','M2 21h20M5 17v-6h2v6zM11 17V7h2v10zM17 17V3h2v14z'];
+ ['หน้าหลัก','แชท','ข้อมูลเชิงลึก'].forEach((label,i)=>{
+  const btn=document.createElement('button');btn.type='button';
+  btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"><path d="'+icons[i]+'"/></svg>'+label+(i===1?'<b></b>':'');
+  if(!i)btn.setAttribute('aria-label','หน้าหลัก Social Studio');
+  if(i===current)btn.setAttribute('aria-current','page');
+  btn.onclick=()=>{
+   if(!canCreateStaff())return;
+   if(i===1){$('sjSocial')?.close();return}
+   if(!$('sjSocial')?.open)$('socialLaunch').click();
+   $('sjSocial')?.setView(i);
+  };
+  nav.append(btn)
+ });
+ parent.append(nav);updateDock();return nav
+}
+mobileDock($('inbox'),1);
 $('sjOpen').onclick=()=>$('socialLaunch').click();
 $('socialLaunch').onclick=async()=>{
  if(!canCreateStaff())return;
@@ -2390,7 +2446,7 @@ $('socialLaunch').onclick=async()=>{
  <div class="sjCard" id="sjCopy"><strong>ข้อความรายช่องทาง</strong><div class="sjPlatforms"></div><small id="sjCopyHint"></small><section class="sjFields"></section>
  <div id="sjAudio" hidden class="queue">
  <strong>เสียงบรรยายของร้าน</strong>
- <small>แนบ MP3 ตามบทแต่ละฉาก ไฟล์ละไม่เกิน 2 MB หรือเว้นทั้ง 4 ช่องเพื่อให้ระบบอ่านบทภาษาไทยด้วย gTTS ตอนสร้างคลิป</small>
+ <small>แนบ MP3 ตามบทแต่ละฉาก ไฟล์ละไม่เกิน 2 MB หรือเว้นทั้ง 4 ช่องเพื่อให้ระบบอ่านบทภาษาไทยด้วยเสียงสังเคราะห์โทนเด็กผู้หญิง ตอนสร้างคลิป</small>
  <div id="sjVoices"></div>
  <label>เพลงประกอบ <select id="sjMusic" style="padding:8px;border-radius:8px;max-width:100%;font:inherit;color:#081e37;background:white">
  <option value="random">สุ่มเพลงต้นฉบับรายวัน</option><option value="trends">สุ่มจากคลังเทรนด์ของร้าน</option><option value="sunny">Sunny · กีตาร์อะคูสติก</option><option value="retro">Retro · เบสและกลอง</option><option value="custom">ใช้เพลงของร้าน</option><option value="off">เฉพาะเสียงบรรยาย</option></select></label>
@@ -2406,6 +2462,45 @@ $('socialLaunch').onclick=async()=>{
  document.body.append(panel);panel.showModal();
  const q=s=>panel.querySelector(s),status=q('[role=status]'),run=q('.primary'),out=q('section'),save=q('#sjExport'),selected=[];
  q('#sjBack').onclick=()=>panel.close();
+ const insights=document.createElement('section');insights.id='sjInsights';insights.hidden=true;panel.append(insights);
+ const dock=mobileDock(panel,0);
+ let revision=0;
+ panel.setView=async i=>{
+  const ticket=++revision;
+  panel.classList.toggle('stats',i===2);
+  q('.sjBody').hidden=i===2;insights.hidden=i!==2;panel.scrollTop=0;
+  [...dock.children].forEach((b,j)=>j===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(i!==2)return;
+  insights.innerHTML='<h1 style="font-size:23px">ข้อมูลเชิงลึก</h1><article><h2>แชทในรายการที่โหลด</h2></article><div aria-live="polite">กำลังโหลดผลการโพสต์…</div>';
+  function row(box,label,value){
+   const line=document.createElement('p'),num=document.createElement('strong');
+   num.textContent=value;line.append(label,num);box.append(line)
+  }
+  const chat=insights.querySelector('article'),result=insights.lastElementChild;
+  row(chat,'ห้องสนทนา',$('rooms').querySelectorAll('.room').length);
+  row(chat,'ห้องที่ยังไม่ได้อ่าน',$('rooms').querySelectorAll('.unread').length);
+  row(chat,'ข้อความที่ยังไม่ได้อ่าน',$('inbox').dataset.unread||0);
+  try{
+   const data=await api('/social-queue');if(ticket!==revision)return;
+   result.innerHTML='<article><h2>Social Studio</h2></article><article><h2>เผยแพร่สำเร็จแยกตามช่องทาง</h2></article>';
+   const [work,posts]=result.children;
+   row(work,'ร่างในคิว',data.planned.length);
+   row(work,'ภาพพร้อมใช้',data.media.reduce((n,m)=>n+Number(m.fresh),0));
+   const total=data.rows.length;
+   if(!total){posts.append('ยังไม่มีประวัติการส่ง');return}
+   posts.append('จาก '+total+' รายการล่าสุดในระบบ');
+   let failed=0;
+   for(const [key,label] of Object.entries(names)){
+    const values=data.rows.map(r=>r[key+'_status']);
+    failed+=values.filter(v=>v==='failed').length;
+    const ok=values.filter(v=>['published','public'].includes(v)).length;
+    row(posts,label,ok+' / '+total);
+    const bar=document.createElement('meter');bar.max=total;bar.value=ok;bar.setAttribute('aria-label',label);posts.append(bar)
+   }
+   row(work,'การส่งที่ไม่สำเร็จในประวัติล่าสุด',failed);
+  }catch{result.textContent='โหลดผลการโพสต์ไม่ได้ แตะแท็บข้อมูลเชิงลึกเพื่อลองอีกครั้ง'}
+ };
+ panel.addEventListener('close',()=>{if(!panel.open)panel.setView(0)});
  const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
  const hint=q('#sjHint'),day=q('#sjDay'),notice=q('#sjNotice');
  const postQueue=body=>api('/social-queue',{method:'POST',body:JSON.stringify(body)});
