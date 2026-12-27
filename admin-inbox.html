@@ -2457,13 +2457,15 @@ $('socialLaunch').onclick=async()=>{
  <small id="sjSync">กำลังตรวจการเชื่อมต่อ…</small>
  <label>หัวข้อและรายละเอียดงาน<textarea id="sjTopic" rows="3" maxlength="300" placeholder="เช่น เสื้อหน้าแฟนโทนวินเทจ สำหรับของขวัญวันเกิด"></textarea></label>
  <small>เลือกรูปประกอบตามลำดับฉากได้ 4 รูป • AI เขียนจากข้อความที่กรอกเท่านั้น</small>
+ <div class="sjRow" style="margin:10px 0">
+ <select id="sjFilter" aria-label="กรองหมวดรูป" style="font:inherit;color:#081e37;border-radius:9px;padding:8px;background:white;border:1px solid #ccd9e3;max-width:100%"><option value="day">ตามหัวข้อของวัน</option><option value="all">ภาพล่าสุด</option><option value="picked">ภาพที่เลือก</option></select>
+ <small id="sjFound" aria-live="polite"></small></div>
  <div class="pics"></div><footer><button class="primary">สร้างร่างด้วย Claude</button><button id="sjExport" hidden>ดาวน์โหลด today_reel.json</button></footer>
  <small role="status">ร่างสำหรับตรวจทาน ยังไม่เผยแพร่</small></div>
  <div class="sjCard" id="sjCopy"><strong>ข้อความรายช่องทาง</strong><div class="sjPlatforms"></div><small id="sjCopyHint"></small><section class="sjFields"></section>
  <div id="sjAudio" hidden class="queue">
- <strong>เสียงบรรยายของร้าน</strong>
- <small>แนบ MP3 ตามบทแต่ละฉาก ไฟล์ละไม่เกิน 2 MB หรือเว้นทั้ง 4 ช่องเพื่อให้ระบบพากย์บทภาษาไทยตอนสร้างคลิป ค่าเริ่มต้นใช้ Gemini เสียง Sola โทนเด็กผู้หญิง</small>
- <div id="sjVoices"></div>
+ <strong>เสียงน้องใส่ใจ</strong>
+ <small>พากย์ใหม่ตามบททั้ง 4 ฉากด้วย Sola ถ้าโควตาหมด ระบบจะพากย์ใหม่ทั้งคลิปด้วยเสียงไทยโทนเด็กผู้หญิง ไม่ใช้เสียงเก่า</small>
  <label>เพลงประกอบ <select id="sjMusic" style="padding:8px;border-radius:8px;max-width:100%;font:inherit;color:#081e37;background:white">
  <option value="random">สุ่มเพลงต้นฉบับรายวัน</option><option value="trends">สุ่มจากคลังเทรนด์ของร้าน</option><option value="sunny">Sunny · กีตาร์อะคูสติก</option><option value="retro">Retro · เบสและกลอง</option><option value="custom">ใช้เพลงของร้าน</option><option value="off">เฉพาะเสียงบรรยาย</option></select></label>
  <div id="sjCustom" hidden></div><small>คลังเทรนด์ใช้เพลงที่ร้านมีสิทธิ์และอัปโหลดใน shop-media/music/trends/ หากคลังว่างจะสุ่มเพลงต้นฉบับ เลือกเฉพาะเสียงบรรยายเพื่อเติมเพลงในแอปเอง</small></div>
@@ -2472,7 +2474,7 @@ $('socialLaunch').onclick=async()=>{
  <small id="sjHint" aria-live="polite">กำลังโหลดคิว…</small>
  <div id="sjPlanned"></div>
  <details><summary>คลังภาพและประวัติ 14 คิวล่าสุด</summary><div id="sjHistory"></div></details>
- <small>การบันทึกคิวไม่เปิดงานอัตโนมัติ ตรวจ AUTO_PUBLISH และ Secrets ใน <a href="https://github.com/dalephumin/saijai-social-agent/actions/workflows/daily_social.yml" rel="noopener" target="_blank">GitHub Actions ↗</a></small>
+ <small>การบันทึกคิวไม่เปิดงานอัตโนมัติ ตรวจ <a href="https://github.com/dalephumin/saijai-social-agent/settings/secrets/actions" rel="noopener" target="_blank">Secrets</a> และ <a href="https://github.com/dalephumin/saijai-social-agent/settings/variables/actions" rel="noopener" target="_blank">AUTO_PUBLISH</a> ก่อนเปิด <a href="https://github.com/dalephumin/saijai-social-agent/actions/workflows/daily_social.yml" rel="noopener" target="_blank">GitHub Actions ↗</a></small>
  </div>
 </div></div></div>`;
  document.body.append(panel);panel.showModal();
@@ -2502,6 +2504,14 @@ $('socialLaunch').onclick=async()=>{
    const [work,posts]=result.children;
    row(work,'ร่างในคิว',data.planned.length);
    row(work,'ภาพพร้อมใช้',data.media.reduce((n,m)=>n+Number(m.fresh),0));
+   const stock=el('article','');
+   stock.append(el('h2','ภาพพร้อมใช้ตามหมวด'),el('small','ใช้ 4 ภาพต่อคลิป เว้น 30 วันก่อนใช้ซ้ำ'));
+   for(const [key,label] of Object.entries(groups)){
+    const n=Number(data.media.find(m=>m.category===key)?.fresh||0);
+    row(stock,label,n+' ภาพ · '+Math.floor(n/4)+' คลิป');
+    if(n<4)stock.lastElementChild.style.color='#b51022'
+   }
+   posts.before(stock);
    const total=data.rows.length;
    if(!total){posts.append('ยังไม่มีประวัติการส่ง');return}
    posts.append('จาก '+total+' รายการล่าสุดในระบบ');
@@ -2525,7 +2535,11 @@ $('socialLaunch').onclick=async()=>{
  const tabs=[['FB Feed','fb_feed_caption'],['FB Reel','caption'],['IG Reels','caption'],['YT Shorts','caption'],['TikTok','tiktok_caption'],['X','x_caption']];
  const week=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'],labels=['ออกแบบ','เสื้อคู่','Vintage','Bootleg','สัตว์เลี้ยง','ไม่มีขั้นต่ำ','รวมผลงาน'];
  const topics=['ชวนออกแบบลายเสื้อกับน้องใส่ใจ','สั่งออกแบบเสื้อหน้าแฟน','เสื้อ Vintage ยุค 90','เสื้อ Bootleg ในสไตล์ของพี่','เปลี่ยนรูปน้องหมาน้องแมวเป็นลายเสื้อ','สั่งเสื้อตัวเดียวในโลก ไม่มีขั้นต่ำ','รวมผลงานเด่นประจำสัปดาห์'];
- let gallery=[],scene=0,platform=2,timer=null,working=null;
+ const groups={custom_design:'ออกแบบเอง',couple_face:'เสื้อหน้าแฟน',vintage:'Vintage',bootleg:'Bootleg',pet_face:'สัตว์เลี้ยง'};
+ const weekdays=['custom_design','couple_face','vintage','bootleg','pet_face','custom_design','review'];
+ const filter=q('#sjFilter');
+ for(const [k,label] of Object.entries(groups))filter.add(new Option(label,k));
+ let catalog={},allPhotos=[],gallery=[],scene=0,platform=2,timer=null,working=null;
  const fieldMap={},source=q('#sjStill'),topicBox=q('#sjTopic');
  const localDay=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
  const dateAt=n=>new Date(Date.parse(localDay)+n*86400000).toISOString().slice(0,10);
@@ -2548,6 +2562,42 @@ $('socialLaunch').onclick=async()=>{
  q('#sjNext').onclick=()=>{stop();changeFrame(1)};
  q('#sjPlay').onclick=()=>{if(timer)return stop();timer=setInterval(()=>changeFrame(1),3200);q('#sjPlay').textContent='Ⅱ หยุด'};
  panel.addEventListener('close',()=>{stop();panel.querySelectorAll('audio').forEach(a=>a.pause())});
+ function photosFor(idx){
+  const key=weekdays[idx];
+  return allPhotos.filter(p=>{const group=catalog[p.pics[0][2]];return key==='review'?!!group:group===key})
+ }
+ function renderGallery(){
+  if(!allPhotos.length)return;
+  const wrap=q('.pics'),mode=filter.value;
+  const byDay=photosFor(indexFor(day.value||dateAt(1)));
+  gallery=mode==='picked'?[...selected]:mode==='all'?allPhotos.slice(0,30):
+    mode==='day'?(byDay.length?byDay:allPhotos.slice(0,30)):allPhotos.filter(p=>catalog[p.pics[0][2]]===mode);
+  wrap.replaceChildren();
+  if(!gallery.length)wrap.append(el('small',mode==='picked'?'ยังไม่ได้เลือกภาพ':'ไม่มีภาพพร้อมใช้ในหมวดนี้'));
+  gallery.forEach((p,j)=>{
+   const btn=el('button',''),im=new Image(),tag=el('b','');
+   im.alt='เลือกภาพ '+(j+1);im.src=p.pics[0][0];im.loading='lazy';im.referrerPolicy='no-referrer';
+   btn.append(im,tag);wrap.append(btn);
+   btn.onclick=()=>{
+    const i=selected.indexOf(p);
+    if(i>=0)selected.splice(i,1);
+    else if(selected.length<4)selected.push(p);
+    else {q('#sjFound').textContent='เลือกครบแล้ว แตะภาพเดิมเพื่อเอาออก';return}
+    stop();scene=Math.max(0,selected.length-1);
+    if(mode==='picked')renderGallery();else mark();
+    frame()
+   }
+  });
+  function mark(){
+   [...wrap.querySelectorAll('button')].forEach((b,j)=>{
+    const ix=selected.indexOf(gallery[j]);b.lastChild.hidden=ix<0;b.lastChild.textContent=ix+1;
+    b.setAttribute('aria-pressed',String(ix>=0))
+   });
+   q('#sjFound').textContent=(mode==='day'&&!byDay.length?'ภาพล่าสุด · ':'')+gallery.length+' รูป · เลือก '+selected.length+'/4'
+  }
+  mark();wrap.scrollLeft=0;frame()
+ }
+ filter.onchange=()=>{stop();scene=0;renderGallery()};
  function calendar(){
   const wrap=q('.sjDays');wrap.replaceChildren();
   const start=day.value||dateAt(1);
@@ -2556,10 +2606,14 @@ $('socialLaunch').onclick=async()=>{
   for(let j=0;j<7;j++){
    const date=dateAt(first+j),idx=indexFor(date),b=el('button',week[idx]+' '+Number(date.slice(-2)));
    b.setAttribute('aria-pressed',String(date===start));b.title=topics[idx];
-   if(gallery.length){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.src=gallery[idx%gallery.length].pics[0][0];b.append(im)}
+   const daily=photosFor(idx);
+   const pool=daily.length?daily:allPhotos;
+   const sample=pool.length?pool[j%pool.length]:null;
+   if(sample){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.src=sample.pics[0][0];b.append(im)}
    b.append(labels[idx]);b.onclick=()=>{if(working&&day.value!==date&&!confirm('เปลี่ยนวันของร่างนี้โดยคงข้อความและภาพเดิมไว้หรือไม่?'))return;day.value=date;if(!working)topicBox.value=topics[idx];calendar()};
    wrap.append(b)
   }
+  renderGallery();
   q('#sjDateTitle').textContent=week[indexFor(start)]+' · '+topics[indexFor(start)];
  }
  day.onchange=()=>{if(day.value&&day.checkValidity())calendar()};
@@ -2574,6 +2628,7 @@ $('socialLaunch').onclick=async()=>{
  panel.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>q(b.dataset.target).scrollIntoView({block:'start',behavior:'smooth'}));
  day.value=dateAt(1);topicBox.value=topics[indexFor(day.value)];calendar();platformTab();
  function drawQueue(data){
+  catalog=data.catalog||{};calendar();
   q('#sjQueueCount').textContent='รอประมวลผล '+data.planned.length+' ร่าง';
   const list=q('#sjPlanned'),history=q('#sjHistory');list.replaceChildren();history.replaceChildren();
   day.min=data.today;day.max=new Date(Date.parse(data.today)+30*86400000).toISOString().slice(0,10);
@@ -2582,7 +2637,7 @@ $('socialLaunch').onclick=async()=>{
   for(const item of data.planned){
    const box=el('article',''),details=el('details',''),cancel=el('button','ยกเลิกร่าง');
    details.append(el('summary',item.day+' · '+item.draft.title),el('small',item.images?'เลือกเอง 4 รูป':'ระบบเลือกภาพตามวัน'));
-   details.append(el('small','เสียงพากย์ '+(item.voice_count||0)+' ไฟล์ · เพลง '+(item.draft.music||'random')));
+   details.append(el('small','พากย์ใหม่ทั้งคลิป · เพลง '+(item.draft.music||'random')));
    for(const k of ['fb_feed_caption','caption','tiktok_caption','x_caption'])details.append(el('pre',k+' — '+item.draft[k]));
    item.draft.scenes.forEach((s,i)=>details.append(el('p',(i+1)+'. '+s.text+' · '+s.voiceover)));
    cancel.onclick=async()=>{if(!confirm('ยกเลิกร่าง '+item.day+' หรือไม่? หากเปิดระบบอัตโนมัติ AI จะสร้างเนื้อหาแทน'))return;try{drawQueue(await postQueue({day:item.day,action:'cancel'}))}catch(e){hint.textContent=e.message}};
@@ -2609,13 +2664,11 @@ $('socialLaunch').onclick=async()=>{
    player.src=URL.createObjectURL(f);fileURLs.add(player.src);player.hidden=false};
   box.append(input);parent.append(box,player);return input
  }
- const voices=[1,2,3,4].map(i=>audioPicker(q('#sjVoices'),'ฉาก '+i,2)),music=q('#sjMusic'),custom=audioPicker(q('#sjCustom'),'เพลง MP3 ไม่เกิน 6 MB',6);
+ const music=q('#sjMusic'),custom=audioPicker(q('#sjCustom'),'เพลง MP3 ไม่เกิน 6 MB',6);
  music.onchange=()=>q('#sjCustom').hidden=music.value!=='custom';
  function encode(file){return new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>fail(Error('อ่านไฟล์ไม่ได้'));r.readAsDataURL(file)})}
  async function attach(draft){
-  const files=voices.map(v=>v.files[0]).filter(Boolean);
-  if(files.length&&files.length!==4)throw Error('กรุณาแนบเสียงให้ครบ 4 ฉาก');
-  draft.music=music.value;draft.audio={voices:await Promise.all(files.map(encode))};
+  draft.music=music.value;draft.audio={voices:[]};
   if(music.value==='custom'){if(!custom.files[0])throw Error('กรุณาเลือกเพลง MP3 ของร้าน');draft.audio.music=await encode(custom.files[0])}
  }
  async function refresh(){try{drawQueue(await api('/social-queue'))}catch(e){hint.textContent=e.message}}
@@ -2627,12 +2680,9 @@ $('socialLaunch').onclick=async()=>{
  if(!feed&&state==='loading'&&attempt<8){q('.pics').textContent='กำลังโหลดภาพจาก Instagram…';setTimeout(()=>loadGallery(attempt+1),3000);return}
  if(!feed)throw Error();
  q('.pics').replaceChildren();
- const choices=feed.posts.filter(p=>p.pics[0][2]&&!p.pics[0][1]).slice(0,30);gallery=choices;calendar();frame();for(const p of choices){
- const btn=document.createElement('button'),im=new Image(),tag=document.createElement('b');
- im.alt='เลือกภาพ '+(q('.pics').childElementCount+1);im.src=p.pics[0][0];im.loading='lazy';im.referrerPolicy='no-referrer';tag.hidden=true;btn.append(im,tag);q('.pics').append(btn);
- btn.onclick=()=>{const i=selected.indexOf(p);if(i>=0)selected.splice(i,1);else if(selected.length<4)selected.push(p);else return;
- Array.from(q('.pics').children).forEach((e,j)=>{let ix=selected.indexOf(choices[j]);e.lastChild.hidden=ix<0;e.lastChild.textContent=ix+1});stop();scene=Math.max(0,selected.length-1);frame()}
- }
+ allPhotos=feed.posts.filter(p=>p.pics?.[0]?.[2]&&!p.pics[0][1]);
+ if(!allPhotos.length)throw Error();
+ calendar();
  }catch{q('.pics').textContent='ยังโหลดภาพไม่ได้';const retry=el('button','ลองใหม่');retry.onclick=()=>{retry.disabled=true;loadGallery()};q('.pics').append(retry)}
  }
  loadGallery();
@@ -2641,7 +2691,6 @@ $('socialLaunch').onclick=async()=>{
  run.disabled=true;status.textContent='กำลังเขียนแคปชั่นและบทพูด…';
  try{
  const draft=await api('/social-agent',{method:'POST',body:JSON.stringify({topic})});
- for(const v of voices){v.value='';v.onchange()}
  draft.voice='Sola';working=draft;stop();scene=0;out.replaceChildren();
  function field(title,obj,k,rows){
  const label=document.createElement('label'),area=document.createElement('textarea');label.textContent=title;area.rows=rows;area.value=obj[k];if(obj===draft)fieldMap[k]=label;
