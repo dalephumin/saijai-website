@@ -990,7 +990,8 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #sjInsights meter{width:100%;height:12px}
 @media(max-width:820px){
 /* Match the canvas exposed below the fixed dock in iOS standalone mode. */
-:root{--sj-dock-color:#343a40}
+:root{--sj-dock-color:#343a40;--sj-dock-height:56px;
+ --sj-dock-inset:calc(env(safe-area-inset-bottom,0px) - var(--sj-reserved-bottom,0px))}
 :is(html,body):has(#inbox:not([hidden]):not(.room-open) #sjNav:not([hidden])),
 :is(html,body):has(#sjSocial[open]){background:var(--sj-dock-color)}
 #inbox #sjNav,#sjSocial .sjNav button{display:none!important}
@@ -998,15 +999,15 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #sjSocial .sjNav img{margin:0}
 #sjSocial .sjNav:after{content:'Social Studio';margin-left:auto;color:#dfebf7;font-size:14px}
 #sjSocial.stats .sjNav:after{content:'ข้อมูลเชิงลึก'}
-#inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,#sjSocial .sjDock{display:flex;position:fixed;inset:auto 0 0;z-index:50;background:var(--sj-dock-color);padding:0 0 env(safe-area-inset-bottom);margin:0;border:0;width:100%;height:auto}
+#inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,#sjSocial .sjDock{display:flex;position:fixed;inset:auto 0 clamp(-13px,var(--sj-dock-inset),0px);z-index:50;background:var(--sj-dock-color);padding:0 0 max(0px,var(--sj-dock-inset));margin:0;border:0;width:100%;height:auto}
 .sjDock::after{content:"";position:absolute;inset:100% 0 auto;height:100px;background:var(--sj-dock-color);pointer-events:none}
-#inbox .sjDock button,#sjSocial .sjDock button{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:none;color:#bac2ca;height:62px;padding:0;font:inherit;font-size:12px;line-height:16px;position:relative}
+#inbox .sjDock button,#sjSocial .sjDock button{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:none;color:#bac2ca;height:var(--sj-dock-height);padding:0;font:inherit;font-size:12px;line-height:16px;position:relative}
 #inbox .sjDock button[aria-current],#sjSocial .sjDock button[aria-current]{color:white;font-weight:600}
 .sjDock svg{width:26px;height:26px}
 .sjDock [aria-current] svg{fill:currentColor}
 #inbox .sjDock b,#sjSocial .sjDock b{position:absolute;left:52%;top:2px;background:#008c48;color:white;font:bold 12px/18px Arial;min-width:20px;padding:0 5px;border-radius:15px}
 .sjDock b:empty{display:none}
-#inbox:has(#sjNav:not([hidden])) #rooms,#sjSocial .sjBody,#sjSocial #sjInsights{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+#inbox:has(#sjNav:not([hidden])) #rooms,#sjSocial .sjBody,#sjSocial #sjInsights{padding-bottom:calc(var(--sj-dock-height) + 16px + max(0px,var(--sj-dock-inset)))}
 #inbox .room-heading{background:#f6f8fa;padding:9px}
 #inbox #roomSearch{height:36px;background:white;border-radius:3px;font-size:16px}
 #inbox #rooms .room{min-height:90px;padding:17px 20px;gap:12px;box-shadow:none;border:none}
@@ -2359,6 +2360,15 @@ function mobileDock(parent,current){
  });
  parent.append(nav);updateDock();return nav
 }
+// Some iOS home-screen windows already exclude the status-bar height at the bottom.
+function fitMobileDock(){
+ const gap=screen.height-window.innerHeight;
+ const reserved=navigator.standalone && innerWidth<innerHeight && gap>0 && gap<=65 ? gap : 0;
+ document.documentElement.style.setProperty('--sj-reserved-bottom',reserved+'px');
+}
+window.addEventListener('resize',fitMobileDock);
+window.addEventListener('pageshow',fitMobileDock);
+fitMobileDock();
 mobileDock($('inbox'),1);
 $('sjOpen').onclick=()=>$('socialLaunch').click();
 $('socialLaunch').onclick=async()=>{
