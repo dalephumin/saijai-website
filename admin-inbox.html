@@ -2364,15 +2364,22 @@ $('socialLaunch').onclick=async()=>{
  }
  async function refresh(){try{drawQueue(await api('/social-queue'))}catch(e){hint.textContent=e.message}}
  q('#sjRefresh').onclick=refresh;refresh();
- fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/gallery').then(r=>r.json()).then(({feed})=>{
- if(!feed)return;
+ async function loadGallery(attempt=0){
+ try{
+ const {feed,state}=await fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/gallery',{cache:'no-store'}).then(r=>r.json());
+ if(!panel.open)return;
+ if(!feed&&state==='loading'&&attempt<8){q('.pics').textContent='กำลังโหลดภาพจาก Instagram…';setTimeout(()=>loadGallery(attempt+1),3000);return}
+ if(!feed)throw Error();
+ q('.pics').replaceChildren();
  const choices=feed.posts.filter(p=>p.pics[0][2]&&!p.pics[0][1]).slice(0,30);for(const p of choices){
  const btn=document.createElement('button'),im=new Image(),tag=document.createElement('b');
  im.alt='เลือกภาพ '+(q('.pics').childElementCount+1);im.src=p.pics[0][0];im.loading='lazy';im.referrerPolicy='no-referrer';tag.hidden=true;btn.append(im,tag);q('.pics').append(btn);
  btn.onclick=()=>{const i=selected.indexOf(p);if(i>=0)selected.splice(i,1);else if(selected.length<4)selected.push(p);else return;
  Array.from(q('.pics').children).forEach((e,j)=>{let ix=selected.indexOf(choices[j]);e.lastChild.hidden=ix<0;e.lastChild.textContent=ix+1})}
  }
- }).catch(()=>{});
+ }catch{q('.pics').textContent='ยังโหลดภาพไม่ได้';const retry=el('button','ลองใหม่');retry.onclick=()=>{retry.disabled=true;loadGallery()};q('.pics').append(retry)}
+ }
+ loadGallery();
  run.onclick=async()=>{
  const topic=q('#sjTopic').value.trim();if(!topic){q('#sjTopic').focus();return}
  run.disabled=true;status.textContent='กำลังเขียนแคปชั่นและบทพูด…';
