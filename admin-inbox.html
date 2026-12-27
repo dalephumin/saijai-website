@@ -2306,22 +2306,71 @@ $('socialLaunch').onclick=async()=>{
  #sjSocial .pics button{padding:0;flex:none;position:relative;overflow:hidden}
  #sjSocial img{width:76px;height:86px;object-fit:cover}
  #sjSocial b{position:absolute;top:2px;right:3px;background:#c90d21;color:white;border-radius:50%;width:24px}
+ #sjSocial .queue{background:#f2f6fa;padding:15px;border-radius:14px;margin:14px 0;line-height:1.55}
+ #sjSocial .queue summary{cursor:pointer;font-weight:650}
+ #sjSocial .queue article{border-top:1px solid #d2dde7;padding:12px 0;overflow-wrap:anywhere}
+ #sjSocial .queue pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+ #sjSocial .queue a{color:#105482;text-decoration:underline}
+ #sjSocial .queue button{background:white;border:1px solid #d2dde7}
+ #sjSocial .badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+ #sjSocial .badges span{border-radius:8px;padding:4px 8px;background:white;font-size:13px}
+ #sjSocial .badges [data-ok=yes]{color:#146548;background:#dbf4e8}
+ #sjSocial .badges [data-ok=no]{color:#a12236;background:#ffe2e6}
+ #sjSocial input[type=date]{padding:9px;border:1px solid #ccd9e3;border-radius:9px;font:inherit;color:#10263b;background:white;max-width:100%}
+ #sjSocial #sjPlan{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0}
  </style><header><strong>AI Social Agent</strong><button aria-label="ปิด">×</button></header>
  <small id="sjSync">กำลังตรวจการเชื่อมต่อ…</small>
+ <div class="queue">
+ <footer><strong>คิวรายวัน · 07:00 น. ไทย</strong><button id="sjRefresh">รีเฟรช</button></footer>
+ <small id="sjHint" aria-live="polite">กำลังโหลดคิว…</small>
+ <div id="sjPlanned"></div>
+ <details><summary>คลังภาพและประวัติ 14 คิวล่าสุด</summary><div id="sjHistory"></div></details>
+ <small>การบันทึกคิวไม่เปิดงานอัตโนมัติ ตรวจ AUTO_PUBLISH และ Secrets ใน <a href="https://github.com/dalephumin/saijai-social-agent/actions/workflows/daily_social.yml" rel="noopener" target="_blank">GitHub Actions ↗</a></small>
+ </div>
  <label>หัวข้อและรายละเอียดงาน<textarea id="sjTopic" rows="3" maxlength="300" placeholder="เช่น เสื้อหน้าแฟนโทนวินเทจ สำหรับของขวัญวันเกิด"></textarea></label>
  <small>เลือกรูปประกอบตามลำดับฉากได้ 4 รูป • AI เขียนจากข้อความที่กรอกเท่านั้น</small>
  <div class="pics"></div><footer><button class="primary">สร้างร่างด้วย Claude</button><button id="sjExport" hidden>ดาวน์โหลด today_reel.json</button></footer>
- <small role="status">ร่างสำหรับตรวจทาน ยังไม่เผยแพร่</small><section></section>`;
+ <small role="status">ร่างสำหรับตรวจทาน ยังไม่เผยแพร่</small><section></section>
+ <div id="sjPlan" hidden><label>วันที่ลงโพสต์ <input id="sjDay" type="date" required></label><button id="sjApprove" class="primary">อนุมัติเข้าคิว</button><small id="sjNotice" aria-live="polite"></small></div>`;
  document.body.append(panel);panel.showModal();
  const q=s=>panel.querySelector(s),status=q('[role=status]'),run=q('.primary'),out=q('section'),save=q('#sjExport'),selected=[];
  q('header button').onclick=()=>panel.close();panel.onclose=()=>panel.remove();
+ const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
+ const hint=q('#sjHint'),day=q('#sjDay'),notice=q('#sjNotice');
+ const postQueue=body=>api('/social-queue',{method:'POST',body:JSON.stringify(body)});
+ const names={fb_post:'FB ภาพ',fb_reel:'FB Reel',ig_reel:'IG Reel',yt_short:'YouTube',tiktok:'TikTok',x_post:'X'};
+ const states={pending:'รอส่ง',sending:'กำลังส่ง',submitted:'ส่งแล้ว รอยืนยัน',published:'เผยแพร่แล้ว',public:'สาธารณะ',failed:'ไม่สำเร็จ',inbox:'รอยืนยันในแอป',private:'ส่วนตัว',unlisted:'ไม่แสดงในรายการ'};
+ function drawQueue(data){
+  const list=q('#sjPlanned'),history=q('#sjHistory');list.replaceChildren();history.replaceChildren();
+  day.min=data.today;day.max=new Date(Date.parse(data.today)+30*86400000).toISOString().slice(0,10);
+  if(!day.value)day.value=new Date(Date.parse(data.today)+86400000).toISOString().slice(0,10);
+  hint.textContent='รอประมวลผล '+data.planned.length+' ร่าง · ภาพพร้อมใช้ '+data.media.reduce((n,m)=>n+Number(m.fresh),0)+' รูป';
+  for(const item of data.planned){
+   const box=el('article',''),details=el('details',''),cancel=el('button','ยกเลิกร่าง');
+   details.append(el('summary',item.day+' · '+item.draft.title),el('small',item.images?'เลือกเอง 4 รูป':'ระบบเลือกภาพตามวัน'));
+   for(const k of ['fb_feed_caption','caption','tiktok_caption','x_caption'])details.append(el('pre',k+' — '+item.draft[k]));
+   item.draft.scenes.forEach((s,i)=>details.append(el('p',(i+1)+'. '+s.text+' · '+s.voiceover)));
+   cancel.onclick=async()=>{if(!confirm('ยกเลิกร่าง '+item.day+' หรือไม่? หากเปิดระบบอัตโนมัติ AI จะสร้างเนื้อหาแทน'))return;try{drawQueue(await postQueue({day:item.day,action:'cancel'}))}catch(e){hint.textContent=e.message}};
+   details.append(cancel);box.append(details);list.append(box)
+  }
+  const media=el('div','');media.className='badges';history.append(media);
+  for(const m of data.media)media.append(el('span',m.category+' '+m.fresh+'/'+m.total));
+  if(!data.rows.length)history.append(el('small','ยังไม่มีประวัติการส่ง'));
+  for(const r of data.rows){
+   const box=el('article',r.day+' · '+(r.title||'กำลังเตรียมเนื้อหา')),tags=el('div','');tags.className='badges';
+   for(const [k,label] of Object.entries(names)){const v=r[k+'_status'],badge=el('span',label+' · '+(states[v]||v));badge.dataset.ok=['public','published'].includes(v)?'yes':v==='failed'?'no':'';tags.append(badge)}
+   box.append(tags);for(const [k,v] of Object.entries(r.error_log||{}))box.append(el('small',k+' · '+v));history.append(box)
+  }
+ }
+ async function refresh(){try{drawQueue(await api('/social-queue'))}catch(e){hint.textContent=e.message}}
+ q('#sjRefresh').onclick=refresh;refresh();
  fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/gallery').then(r=>r.json()).then(({feed})=>{
  if(!feed)return;
- for(const p of feed.posts.slice(0,30)){
+ const choices=feed.posts.filter(p=>p.pics[0][2]&&!p.pics[0][1]).slice(0,30);for(const p of choices){
  const btn=document.createElement('button'),im=new Image(),tag=document.createElement('b');
  im.alt='เลือกภาพ '+(q('.pics').childElementCount+1);im.src=p.pics[0][0];im.loading='lazy';im.referrerPolicy='no-referrer';tag.hidden=true;btn.append(im,tag);q('.pics').append(btn);
  btn.onclick=()=>{const i=selected.indexOf(p);if(i>=0)selected.splice(i,1);else if(selected.length<4)selected.push(p);else return;
- Array.from(q('.pics').children).forEach((e,j)=>{let ix=selected.indexOf(feed.posts[j]);e.lastChild.hidden=ix<0;e.lastChild.textContent=ix+1})}
+ Array.from(q('.pics').children).forEach((e,j)=>{let ix=selected.indexOf(choices[j]);e.lastChild.hidden=ix<0;e.lastChild.textContent=ix+1})}
  }
  }).catch(()=>{});
  run.onclick=async()=>{
@@ -2335,6 +2384,15 @@ $('socialLaunch').onclick=async()=>{
  }
  for(const [k,title] of Object.entries({title:'YouTube Shorts',caption:'Instagram Reels',fb_feed_caption:'Facebook',tiktok_caption:'TikTok',x_caption:'X'}))field(title,draft,k,k==='title'?2:4);
  draft.scenes.forEach((s,i)=>{field('ฉาก '+(i+1)+' · ข้อความบนจอ',s,'text',2);field('บทพูด',s,'voiceover',2)});
+ q('#sjPlan').hidden=false;notice.textContent='เลือก 4 ภาพ หรือเว้นว่างเพื่อให้ระบบเลือกตามวัน';
+ q('#sjApprove').onclick=async()=>{
+  if(!day.reportValidity())return;
+  if(selected.length!==0&&selected.length!==4){notice.textContent='เลือกให้ครบ 4 รูป หรือยกเลิกการเลือกทั้งหมด';return}
+  if(!confirm('อนุมัติร่างสำหรับ '+day.value+' เมื่อรันงานจริงจะส่งทุกช่องทาง ยืนยันหรือไม่?'))return;
+  const btn=q('#sjApprove');btn.disabled=true;
+  try{drawQueue(await postQueue({day:day.value,draft,ids:selected.map(p=>p.pics[0][2])}));notice.textContent='บันทึกร่างแล้ว · '+day.value}
+  catch(e){notice.textContent=e.message}finally{btn.disabled=false}
+ };
  save.hidden=false;status.textContent='แก้ไขร่างได้ก่อนดาวน์โหลด • ยังไม่เผยแพร่';
  save.onclick=()=>{if(selected.length!==4){status.textContent='เลือกรูปให้ครบ 4 ภาพก่อนดาวน์โหลด';return}
  draft.media_ids=selected.map(p=>p.id);draft.feed_image_url=selected[0].pics[0][0];draft.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
