@@ -989,12 +989,17 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #sjInsights p{display:flex;justify-content:space-between;gap:8px;margin:12px 0 4px}
 #sjInsights meter{width:100%;height:12px}
 @media(max-width:820px){
+/* Match the canvas exposed below the fixed dock in iOS standalone mode. */
+:root{--sj-dock-color:#343a40}
+:is(html,body):has(#inbox:not([hidden]):not(.room-open) #sjNav:not([hidden])),
+:is(html,body):has(#sjSocial[open]){background:var(--sj-dock-color)}
 #inbox #sjNav,#sjSocial .sjNav button{display:none!important}
 #sjSocial .sjNav strong{display:block;margin-right:0;font-size:17px}
 #sjSocial .sjNav img{margin:0}
 #sjSocial .sjNav:after{content:'Social Studio';margin-left:auto;color:#dfebf7;font-size:14px}
 #sjSocial.stats .sjNav:after{content:'ข้อมูลเชิงลึก'}
-#inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,#sjSocial .sjDock{display:flex;position:fixed;inset:auto 0 0;z-index:50;background:#343a40;padding:0 0 env(safe-area-inset-bottom);margin:0;border:0;width:100%;height:auto}
+#inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,#sjSocial .sjDock{display:flex;position:fixed;inset:auto 0 0;z-index:50;background:var(--sj-dock-color);padding:0 0 env(safe-area-inset-bottom);margin:0;border:0;width:100%;height:auto}
+.sjDock::after{content:"";position:absolute;inset:100% 0 auto;height:100px;background:var(--sj-dock-color);pointer-events:none}
 #inbox .sjDock button,#sjSocial .sjDock button{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:none;color:#bac2ca;height:62px;padding:0;font:inherit;font-size:12px;line-height:16px;position:relative}
 #inbox .sjDock button[aria-current],#sjSocial .sjDock button[aria-current]{color:white;font-weight:600}
 .sjDock svg{width:26px;height:26px}
