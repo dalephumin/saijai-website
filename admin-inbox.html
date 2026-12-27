@@ -972,6 +972,15 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #inbox #message:focus{border-color:#617991}
 @media(hover:hover){#rooms .room:not(.active):hover{background:#f6f8fa}}
 @media(min-width:1024px){#inbox #deskRail{background:#f8f9fb;border-right:1px solid #e1e6eb}#inbox .sidebar{border-right:1px solid #e1e6eb}}
+</style><style>
+#inbox .sjNav,#sjSocial .sjNav{display:flex;flex:none;align-items:center;gap:8px;background:#081e37;color:white;padding:calc(9px + env(safe-area-inset-top,0px)) 3% 9px;border-bottom:4px solid #c81020;position:static;width:100%;box-sizing:border-box}
+#inbox .sjNav[hidden],#inbox.room-open .sjNav[hidden]{display:none}
+#inbox .sjNav img,#sjSocial .sjNav img{width:36px;height:36px;border-radius:9px}
+#inbox .sjNav strong,#sjSocial .sjNav strong{margin-right:auto;font-size:19px}
+#inbox .sjNav button,#sjSocial .sjNav button{display:inline-flex;flex:none;align-items:center;width:auto;padding:9px 17px;font:inherit;color:white;background:#17334e;border:0;border-radius:10px;cursor:pointer;box-shadow:none}
+#inbox .sjNav button[aria-current],#sjSocial .sjNav button[aria-current]{background:#c81020}
+@media(max-width:620px){#inbox .sjNav strong,#sjSocial .sjNav strong{display:none}#inbox .sjNav img,#sjSocial .sjNav img{margin-right:auto}#inbox .sjNav button,#sjSocial .sjNav button{font-size:14px;padding:8px 11px}}
+@media(max-width:820px){#inbox.room-open .sjNav{display:none}}
 </style></head>
 <body>
 <section id="login" class="shell"><form class="card" id="loginForm">
@@ -983,7 +992,7 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 </label>
 <button style="width:100%;margin-top:20px">เข้าสู่ระบบ</button><p id="loginError" class="error" role="alert"></p>
 </form></section>
-<main id="inbox" class="app" hidden>
+<main id="inbox" class="app" hidden><nav id="sjNav" hidden class="sjNav" aria-label="ส่วนงานร้าน"><img src="/saijai-192.png" alt=""><strong>SAIJAI T-Shirt</strong><button type="button" aria-current="page">Inbox</button><button type="button" id="sjOpen">Social Studio</button></nav>
 <header class="app-header">
 <button id="storeBtn" aria-label="รายชื่อบัญชี"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="oaFilter"><select id="status" aria-label="กรองสถานะห้อง"><option value="all">ทั้งหมด</option><option value="open">แชทที่เปิดอยู่</option><option value="closed">ปิดแล้ว</option><option value="todo">ต้องดำเนินการ</option><option value="pin">ปักหมุด</option><option value="spam">สแปม</option></select></div>
@@ -1140,12 +1149,12 @@ async function api(path,options={}){
  return data
 }
 function clearFile(){$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
-function showApp(){ $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
+function showApp(){ $('sjNav').hidden=!(me?.role==='admin'&&me.username==='dale'); $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
 function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presenceLabel').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
 window.addEventListener('storage',e=>{
  if(e.key===tokenKey&&token&&e.oldValue===token&&e.newValue!==token)logout(false);
 });
-function logout(clear=true){closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+function logout(clear=true){$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;const stop=loginProgress('กำลังเข้าสู่ระบบ…');try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init(r.admin)}catch(err){$('loginError').textContent=err.name==='TimeoutError'?'เซิร์ฟเวอร์ตอบช้า กรุณาลองอีกครั้ง':err.message}finally{stop();button.disabled=false}};
 $('logout').onclick=async()=>{closeHeaderMenu();const request=api('/logout',{method:'POST',body:'{}',keepalive:true});logout();await request.catch(()=>{if(!token)$('loginError').textContent='ออกจากเครื่องแล้ว แต่ยืนยันการออกจากระบบกับเซิร์ฟเวอร์ไม่ได้'})};
 function loginProgress(label){
@@ -2290,8 +2299,11 @@ $('dirBack').onclick=()=>{
 
 };
 directory.oncancel=e=>{e.preventDefault();$('dirBack').click()};
+$('sjOpen').onclick=()=>$('socialLaunch').click();
 $('socialLaunch').onclick=async()=>{
  if(!canCreateStaff())return;
+ if(typeof closeDirectory==='function')closeDirectory();
+ if($('sjSocial')){if(!$('sjSocial').open)$('sjSocial').showModal();$('sjRefresh').click();return}
  const panel=document.createElement('dialog');
  panel.id='sjSocial';panel.setAttribute('aria-label','AI Social Agent');
  panel.innerHTML=`<style>
@@ -2318,36 +2330,140 @@ $('socialLaunch').onclick=async()=>{
  #sjSocial .badges [data-ok=no]{color:#a12236;background:#ffe2e6}
  #sjSocial input[type=date]{padding:9px;border:1px solid #ccd9e3;border-radius:9px;font:inherit;color:#10263b;background:white;max-width:100%}
  #sjSocial #sjPlan{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0}
- </style><header><strong>AI Social Agent</strong><button aria-label="ปิด">×</button></header>
+
+#sjSocial{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#f2f6fb;border-radius:0;padding:0;overflow:auto;overscroll-behavior:contain;line-height:1.5;font-size:16px}
+#sjSocial *{box-sizing:border-box}
+#sjSocial .sjBody{margin:auto;max-width:1250px;padding:22px clamp(14px,3vw,36px) 70px}
+#sjSocial .sjRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#sjSocial .sjHeading{font-weight:700;font-size:26px}
+#sjSocial .sjRow small{margin:0}
+#sjSocial .sjSteps,#sjSocial .sjColumns,#sjSocial .sjDays{display:grid;gap:14px;margin-top:16px}
+#sjSocial .sjSteps{grid-template-columns:repeat(4,1fr)}
+#sjSocial .sjSteps button,#sjSocial .sjCard{background:white;color:#081e37;border:1px solid #dbe3ec;border-radius:16px;padding:18px;min-width:0;box-shadow:0 3px 10px #081e3705}
+#sjSocial .sjSteps button{display:grid;justify-content:start;text-align:left;gap:4px;white-space:normal}
+#sjSocial .sjSteps span{color:#c81020;font:700 13px monospace;letter-spacing:1px}
+#sjSocial .sjSteps small{margin:0}
+#sjSocial .sjSteps button:hover,#sjSocial button:focus-visible{outline:2px solid #e31827}
+#sjSocial .sjColumns{grid-template-columns:minmax(285px,32%) minmax(0,1fr);align-items:start;gap:20px}
+#sjSocial .sjLeft{position:sticky;top:14px}
+#sjSocial .sjCard+.sjCard{margin-top:14px}
+#sjSocial .sjCard strong{font-size:19px}
+#sjSocial .sjPhone{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:9/16;width:min(100%,300px,36dvh);margin:16px auto;background:#081e37;border:5px solid #081e37;border-radius:32px;color:white;box-shadow:0 10px 28px #081e3733}
+#sjSocial #sjStill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#sjSocial .sjPhone:before{content:"";position:absolute;inset:0;background:linear-gradient(#030915e6,transparent 23%,transparent 59%,#030915f0);z-index:-1}
+#sjSocial #sjBrand,#sjSocial #sjHandle,#sjSocial #sjSubtitle{position:absolute;left:6%;right:6%;font-size:14px}
+#sjSocial #sjBrand{top:6%;font-weight:700}
+#sjSocial #sjHandle{bottom:4%}
+#sjSocial #sjSubtitle{bottom:14%;padding:9px;text-align:center;background:#080a10d9;border-radius:10px;overflow-wrap:anywhere}
+#sjSocial #sjProgress{height:3px;background:#e31827;position:absolute;left:6%;top:3%;border-radius:3px}
+#sjSocial .sjCtrls,#sjSocial .sjPlatforms{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+#sjSocial .sjCtrls button,#sjSocial .sjPlatforms button{padding:8px 11px;font-size:14px}
+#sjSocial .sjPlatforms{justify-content:start;margin:10px 0}
+#sjSocial .sjDays{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0;overflow:auto;padding:2px}
+#sjSocial .sjDays button{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px 3px;font-size:13px;border:1px solid #dce3ea;white-space:normal}
+#sjSocial .sjDays img{width:92%;height:74px;border-radius:7px}
+#sjSocial .sjDays button[aria-pressed=true]{border-color:#e31827;color:#c81020;background:#fff3f4}
+#sjSocial .sjPlatforms button[aria-pressed=true],#sjSocial #sjPlay{color:white;background:#c81020}
+#sjSocial .pics button{border:2px solid transparent}
+#sjSocial .pics button:has(b:not([hidden])){border-color:#e31827}
+#sjSocial .sjCard textarea{font-size:16px;line-height:1.5}
+#sjSocial #sjTopic{min-height:75px}
+#sjSocial .sjFields label{display:block}
+#sjSocial #sjSync{margin:6px 0 12px}
+#sjSocial .sjAudioLink{color:#c81020}
+@media(max-width:920px){#sjSocial .sjDays{grid-template-columns:repeat(7,78px)}#sjSocial .sjSteps{grid-template-columns:1fr 1fr;gap:8px}#sjSocial .sjSteps button{padding:12px}}
+@media(max-width:760px){#sjSocial .sjColumns{grid-template-columns:1fr}#sjSocial .sjLeft{position:static}#sjSocial .sjHeading{font-size:22px}#sjSocial .sjCard{padding:14px}#sjSocial .sjSteps small{font-size:12px}#sjSocial .sjPhone{width:min(100%,250px)}}
+</style><nav class="sjNav" aria-label="ส่วนงานร้าน"><img src="/saijai-192.png" alt=""><strong>SAIJAI T-Shirt</strong><button type="button" id="sjBack">Inbox</button><button type="button" aria-current="page">Social Studio</button></nav>
+ <div class="sjBody"><div class="sjRow"><div class="sjHeading">วางแผนคอนเทนต์</div><small>เวลาเป้าหมาย 07:00 น. · กรุงเทพฯ</small></div>
+ <div class="sjSteps"><button data-target="#sjCreate"><span>01　MEDIA</span><strong>เลือกรูปประกอบ</strong><small id="sjMediaCount"></small></button><button data-target="#sjCopy"><span>02　COPY</span><strong>ตรวจบทน้องใส่ใจ</strong><small>แคปชั่นและซับ 4 ฉาก</small></button><button data-target=".sjLeft"><span>03　REEL</span><strong>ดูคลิปแนวตั้ง 9:16</strong><small>ภาพเต็มกรอบ</small></button><button data-target="#sjQueue"><span>04　PUBLISH</span><strong>ตรวจคิว 6 ช่องทาง</strong><small id="sjQueueCount">ดูประวัติการส่ง</small></button></div>
+ <div class="sjColumns"><div class="sjCard sjLeft"><div class="sjRow"><strong>ตัวอย่าง Reel</strong><small id="sjCount"></small></div>
+ <div class="sjPhone"><img id="sjStill" referrerpolicy="no-referrer" alt="" hidden><div id="sjProgress"></div><div id="sjBrand"></div><div id="sjSubtitle"></div><div id="sjHandle">@saijaitshirt　#saijaitshirt</div></div>
+ <div class="sjCtrls"><button id="sjPrev">◀ ก่อน</button><button id="sjPlay">▶ เล่น</button><button id="sjNext">ถัดไป ▶</button></div><small id="sjPreviewHint"></small></div>
+ <div style="min-width:0"><div class="sjCard"><div class="sjRow"><strong>ปฏิทิน 7 วัน</strong><small>เลือกวันโพสต์ • ภาพตัวอย่างจากคลัง</small></div><div class="sjDays"></div>
+ <strong id="sjDateTitle"></strong></div>
+ <div class="sjCard" id="sjCreate">
  <small id="sjSync">กำลังตรวจการเชื่อมต่อ…</small>
- <div class="queue">
+ <label>หัวข้อและรายละเอียดงาน<textarea id="sjTopic" rows="3" maxlength="300" placeholder="เช่น เสื้อหน้าแฟนโทนวินเทจ สำหรับของขวัญวันเกิด"></textarea></label>
+ <small>เลือกรูปประกอบตามลำดับฉากได้ 4 รูป • AI เขียนจากข้อความที่กรอกเท่านั้น</small>
+ <div class="pics"></div><footer><button class="primary">สร้างร่างด้วย Claude</button><button id="sjExport" hidden>ดาวน์โหลด today_reel.json</button></footer>
+ <small role="status">ร่างสำหรับตรวจทาน ยังไม่เผยแพร่</small></div>
+ <div class="sjCard" id="sjCopy"><strong>ข้อความรายช่องทาง</strong><div class="sjPlatforms"></div><small id="sjCopyHint"></small><section class="sjFields"></section>
+ <div id="sjAudio" hidden class="queue">
+ <strong>เสียงบรรยายของร้าน</strong>
+ <small>แนบ MP3 ตามบทแต่ละฉาก ไฟล์ละไม่เกิน 2 MB หรือเว้นทั้ง 4 ช่องเพื่อให้ระบบอ่านบทภาษาไทยด้วย gTTS ตอนสร้างคลิป</small>
+ <div id="sjVoices"></div>
+ <label>เพลงประกอบ <select id="sjMusic" style="padding:8px;border-radius:8px;max-width:100%;font:inherit;color:#081e37;background:white">
+ <option value="random">สุ่มเพลงต้นฉบับรายวัน</option><option value="trends">สุ่มจากคลังเทรนด์ของร้าน</option><option value="sunny">Sunny · กีตาร์อะคูสติก</option><option value="retro">Retro · เบสและกลอง</option><option value="custom">ใช้เพลงของร้าน</option><option value="off">เฉพาะเสียงบรรยาย</option></select></label>
+ <div id="sjCustom" hidden></div><small>คลังเทรนด์ใช้เพลงที่ร้านมีสิทธิ์และอัปโหลดใน shop-media/music/trends/ หากคลังว่างจะสุ่มเพลงต้นฉบับ เลือกเฉพาะเสียงบรรยายเพื่อเติมเพลงในแอปเอง</small></div>
+ <div id="sjPlan" hidden><label>วันที่ลงโพสต์ <input id="sjDay" type="date" required></label><button id="sjApprove" class="primary">อนุมัติเข้าคิว</button><small id="sjNotice" aria-live="polite"></small></div></div> <div class="queue sjCard" id="sjQueue">
  <footer><strong>คิวรายวัน · 07:00 น. ไทย</strong><button id="sjRefresh">รีเฟรช</button></footer>
  <small id="sjHint" aria-live="polite">กำลังโหลดคิว…</small>
  <div id="sjPlanned"></div>
  <details><summary>คลังภาพและประวัติ 14 คิวล่าสุด</summary><div id="sjHistory"></div></details>
  <small>การบันทึกคิวไม่เปิดงานอัตโนมัติ ตรวจ AUTO_PUBLISH และ Secrets ใน <a href="https://github.com/dalephumin/saijai-social-agent/actions/workflows/daily_social.yml" rel="noopener" target="_blank">GitHub Actions ↗</a></small>
  </div>
- <label>หัวข้อและรายละเอียดงาน<textarea id="sjTopic" rows="3" maxlength="300" placeholder="เช่น เสื้อหน้าแฟนโทนวินเทจ สำหรับของขวัญวันเกิด"></textarea></label>
- <small>เลือกรูปประกอบตามลำดับฉากได้ 4 รูป • AI เขียนจากข้อความที่กรอกเท่านั้น</small>
- <div class="pics"></div><footer><button class="primary">สร้างร่างด้วย Claude</button><button id="sjExport" hidden>ดาวน์โหลด today_reel.json</button></footer>
- <small role="status">ร่างสำหรับตรวจทาน ยังไม่เผยแพร่</small><section></section>
- <div id="sjAudio" hidden class="queue">
- <strong>เสียงบรรยายของร้าน</strong>
- <small>แนบ MP3 ตามบทแต่ละฉาก ไฟล์ละไม่เกิน 2 MB หรือเว้นทั้ง 4 ช่องหากเตรียมไฟล์ไว้ใน Supabase แล้ว</small>
- <div id="sjVoices"></div>
- <label>เพลงประกอบ <select id="sjMusic" style="padding:8px;border-radius:8px;max-width:100%;font:inherit;color:#081e37;background:white">
- <option value="random">สุ่มตามวัน</option><option value="sunny">Sunny · กีตาร์อะคูสติก</option><option value="retro">Retro · เบสและกลอง</option><option value="custom">ใช้เพลงของร้าน</option><option value="off">เฉพาะเสียงบรรยาย</option></select></label>
- <div id="sjCustom" hidden></div><small>เพลงจะเบาลงขณะพูด เลือกเฉพาะเพลงที่มีสิทธิ์ใช้ในโพสต์ของร้าน</small></div>
- <div id="sjPlan" hidden><label>วันที่ลงโพสต์ <input id="sjDay" type="date" required></label><button id="sjApprove" class="primary">อนุมัติเข้าคิว</button><small id="sjNotice" aria-live="polite"></small></div>`;
+</div></div></div>`;
  document.body.append(panel);panel.showModal();
  const q=s=>panel.querySelector(s),status=q('[role=status]'),run=q('.primary'),out=q('section'),save=q('#sjExport'),selected=[];
- q('header button').onclick=()=>panel.close();panel.onclose=()=>panel.remove();
+ q('#sjBack').onclick=()=>panel.close();
  const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
  const hint=q('#sjHint'),day=q('#sjDay'),notice=q('#sjNotice');
  const postQueue=body=>api('/social-queue',{method:'POST',body:JSON.stringify(body)});
  const names={fb_post:'FB ภาพ',fb_reel:'FB Reel',ig_reel:'IG Reel',yt_short:'YouTube',tiktok:'TikTok',x_post:'X'};
  const states={pending:'รอส่ง',sending:'กำลังส่ง',submitted:'ส่งแล้ว รอยืนยัน',published:'เผยแพร่แล้ว',public:'สาธารณะ',failed:'ไม่สำเร็จ',inbox:'รอยืนยันในแอป',private:'ส่วนตัว',unlisted:'ไม่แสดงในรายการ'};
+ const tabs=[['FB Feed','fb_feed_caption'],['FB Reel','caption'],['IG Reels','caption'],['YT Shorts','caption'],['TikTok','tiktok_caption'],['X','x_caption']];
+ const week=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'],labels=['ออกแบบ','เสื้อคู่','Vintage','Bootleg','สัตว์เลี้ยง','ไม่มีขั้นต่ำ','รวมผลงาน'];
+ const topics=['ชวนออกแบบลายเสื้อกับน้องใส่ใจ','สั่งออกแบบเสื้อหน้าแฟน','เสื้อ Vintage ยุค 90','เสื้อ Bootleg ในสไตล์ของพี่','เปลี่ยนรูปน้องหมาน้องแมวเป็นลายเสื้อ','สั่งเสื้อตัวเดียวในโลก ไม่มีขั้นต่ำ','รวมผลงานเด่นประจำสัปดาห์'];
+ let gallery=[],scene=0,platform=2,timer=null,working=null;
+ const fieldMap={},source=q('#sjStill'),topicBox=q('#sjTopic');
+ const localDay=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
+ const dateAt=n=>new Date(Date.parse(localDay)+n*86400000).toISOString().slice(0,10);
+ const indexFor=date=>(new Date(date+'T00:00:00Z').getUTCDay()+6)%7;
+ function stop(){clearInterval(timer);timer=null;q('#sjPlay').textContent='▶ เล่น'}
+ function frame(){
+  const pool=selected.length?selected:gallery.slice(0,4);
+  const post=pool[scene];
+  if(post)source.src=post.pics[0][0];else source.removeAttribute('src');
+  source.hidden=!post;
+  q('#sjCount').textContent='ฉาก '+(scene+1)+'/4';
+  q('#sjBrand').textContent=tabs[platform][0]+' • SAIJAI';
+  q('#sjProgress').style.width=(scene+1)*22+'%';
+  q('#sjSubtitle').textContent=!post?'เลือกภาพสำหรับฉากนี้':working?.scenes[scene]?.text||['ออกแบบเสื้อกับน้องใส่ใจ','เลือกภาพที่พี่ชอบ','เพิ่มชื่อหรือลายที่ต้องการ','ส่งไอเดียให้น้องใส่ใจได้เลยค่ะ'][scene];
+  q('#sjMediaCount').textContent=selected.length?'เลือกแล้ว '+selected.length+' / 4 ภาพ':'พรีวิวจากคลัง • ยังไม่เลือก';
+  q('#sjPreviewHint').textContent=selected.length===4?'ภาพตามลำดับที่เลือก • พรีวิวไม่มีเสียง':'ภาพประกอบตัวอย่าง • เลือก 4 รูปเพื่อกำหนดภาพจริง';
+ }
+ function changeFrame(step){scene=(scene+step+4)%4;frame()}
+ q('#sjPrev').onclick=()=>{stop();changeFrame(-1)};
+ q('#sjNext').onclick=()=>{stop();changeFrame(1)};
+ q('#sjPlay').onclick=()=>{if(timer)return stop();timer=setInterval(()=>changeFrame(1),3200);q('#sjPlay').textContent='Ⅱ หยุด'};
+ panel.addEventListener('close',()=>{stop();panel.querySelectorAll('audio').forEach(a=>a.pause())});
+ function calendar(){
+  const wrap=q('.sjDays');wrap.replaceChildren();
+  const start=day.value||dateAt(1);
+  const base=Math.floor((Date.parse(start)-Date.parse(localDay))/86400000);
+  const first=Math.max(0,Math.min(24,base-1));
+  for(let j=0;j<7;j++){
+   const date=dateAt(first+j),idx=indexFor(date),b=el('button',week[idx]+' '+Number(date.slice(-2)));
+   b.setAttribute('aria-pressed',String(date===start));b.title=topics[idx];
+   if(gallery.length){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.src=gallery[idx%gallery.length].pics[0][0];b.append(im)}
+   b.append(labels[idx]);b.onclick=()=>{if(working&&day.value!==date&&!confirm('เปลี่ยนวันของร่างนี้โดยคงข้อความและภาพเดิมไว้หรือไม่?'))return;day.value=date;if(!working)topicBox.value=topics[idx];calendar()};
+   wrap.append(b)
+  }
+  q('#sjDateTitle').textContent=week[indexFor(start)]+' · '+topics[indexFor(start)];
+ }
+ day.onchange=()=>{if(day.value&&day.checkValidity())calendar()};
+ function platformTab(){
+  const key=tabs[platform][1];
+  [...q('.sjPlatforms').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(platform===i)));
+  for(const [name,label] of Object.entries(fieldMap))label.hidden=name!==key&&!(name==='title'&&platform===3);
+  q('#sjCopyHint').textContent=working?Array.from(working[key]).length+' ตัวอักษร'+(key==='caption'?' • ใช้ร่วมกันใน FB Reel, IG Reels และ Shorts':''):'สร้างร่างเพื่อแก้ไขแคปชั่นและบทพูด';
+  frame()
+ }
+ tabs.forEach(([name],i)=>{const b=el('button',name);b.onclick=()=>{platform=i;platformTab()};q('.sjPlatforms').append(b)});
+ panel.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>q(b.dataset.target).scrollIntoView({block:'start',behavior:'smooth'}));
+ day.value=dateAt(1);topicBox.value=topics[indexFor(day.value)];calendar();platformTab();
  function drawQueue(data){
+  q('#sjQueueCount').textContent='รอประมวลผล '+data.planned.length+' ร่าง';
   const list=q('#sjPlanned'),history=q('#sjHistory');list.replaceChildren();history.replaceChildren();
   day.min=data.today;day.max=new Date(Date.parse(data.today)+30*86400000).toISOString().slice(0,10);
   if(!day.value)day.value=new Date(Date.parse(data.today)+86400000).toISOString().slice(0,10);
@@ -2371,7 +2487,7 @@ $('socialLaunch').onclick=async()=>{
   }
  }
  const fileURLs=new Set();
- panel.addEventListener('close',()=>fileURLs.forEach(v=>URL.revokeObjectURL(v)));
+ panel.addEventListener('dispose',()=>fileURLs.forEach(v=>URL.revokeObjectURL(v)));
  function audioPicker(parent,label,max){
   const box=el('label',label+' '),input=document.createElement('input'),player=document.createElement('audio');
   input.type='file';input.accept='.mp3,audio/mpeg';input.style='display:block;max-width:100%;margin:6px 0 10px';
@@ -2396,15 +2512,15 @@ $('socialLaunch').onclick=async()=>{
  async function loadGallery(attempt=0){
  try{
  const {feed,state}=await fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/gallery',{cache:'no-store'}).then(r=>r.json());
- if(!panel.open)return;
+ if(!panel.isConnected)return;
  if(!feed&&state==='loading'&&attempt<8){q('.pics').textContent='กำลังโหลดภาพจาก Instagram…';setTimeout(()=>loadGallery(attempt+1),3000);return}
  if(!feed)throw Error();
  q('.pics').replaceChildren();
- const choices=feed.posts.filter(p=>p.pics[0][2]&&!p.pics[0][1]).slice(0,30);for(const p of choices){
+ const choices=feed.posts.filter(p=>p.pics[0][2]&&!p.pics[0][1]).slice(0,30);gallery=choices;calendar();frame();for(const p of choices){
  const btn=document.createElement('button'),im=new Image(),tag=document.createElement('b');
  im.alt='เลือกภาพ '+(q('.pics').childElementCount+1);im.src=p.pics[0][0];im.loading='lazy';im.referrerPolicy='no-referrer';tag.hidden=true;btn.append(im,tag);q('.pics').append(btn);
  btn.onclick=()=>{const i=selected.indexOf(p);if(i>=0)selected.splice(i,1);else if(selected.length<4)selected.push(p);else return;
- Array.from(q('.pics').children).forEach((e,j)=>{let ix=selected.indexOf(choices[j]);e.lastChild.hidden=ix<0;e.lastChild.textContent=ix+1})}
+ Array.from(q('.pics').children).forEach((e,j)=>{let ix=selected.indexOf(choices[j]);e.lastChild.hidden=ix<0;e.lastChild.textContent=ix+1});stop();scene=Math.max(0,selected.length-1);frame()}
  }
  }catch{q('.pics').textContent='ยังโหลดภาพไม่ได้';const retry=el('button','ลองใหม่');retry.onclick=()=>{retry.disabled=true;loadGallery()};q('.pics').append(retry)}
  }
@@ -2415,13 +2531,17 @@ $('socialLaunch').onclick=async()=>{
  try{
  const draft=await api('/social-agent',{method:'POST',body:JSON.stringify({topic})});
  for(const v of voices){v.value='';v.onchange()}
- out.replaceChildren();
+ working=draft;stop();scene=0;out.replaceChildren();
  function field(title,obj,k,rows){
- const label=document.createElement('label'),area=document.createElement('textarea');label.textContent=title;area.rows=rows;area.value=obj[k];area.oninput=()=>obj[k]=area.value;label.append(area);out.append(label)
+ const label=document.createElement('label'),area=document.createElement('textarea');label.textContent=title;area.rows=rows;area.value=obj[k];if(obj===draft)fieldMap[k]=label;
+ if(k==='text')area.maxLength=45;
+ area.oninput=()=>{obj[k]=area.value;platformTab()};
+ if(obj!==draft)area.onfocus=()=>{stop();scene=draft.scenes.indexOf(obj);frame()};
+ label.append(area);out.append(label)
  }
  for(const [k,title] of Object.entries({title:'YouTube Shorts',caption:'Instagram Reels',fb_feed_caption:'Facebook',tiktok_caption:'TikTok',x_caption:'X'}))field(title,draft,k,k==='title'?2:4);
  draft.scenes.forEach((s,i)=>{field('ฉาก '+(i+1)+' · ข้อความบนจอ',s,'text',2);field('บทพูด',s,'voiceover',2)});
- q('#sjAudio').hidden=false;q('#sjPlan').hidden=false;notice.textContent='รวม 4 ภาพเป็นคลิปเดียว • ใส่แฮชแท็กประจำร้านทั้ง 6 ตัวอัตโนมัติ';
+ platformTab();q('#sjCreate').before(q('#sjCopy'));q('#sjCopy').scrollIntoView({block:'nearest'});q('#sjAudio').hidden=false;q('#sjPlan').hidden=false;notice.textContent='รวม 4 ภาพเป็นคลิปเดียว • ใส่แฮชแท็กประจำร้านทั้ง 6 ตัวอัตโนมัติ';
  q('#sjApprove').onclick=async()=>{
   if(!day.reportValidity())return;
   if(selected.length!==0&&selected.length!==4){notice.textContent='เลือกให้ครบ 4 รูป หรือยกเลิกการเลือกทั้งหมด';return}
@@ -2439,7 +2559,7 @@ $('socialLaunch').onclick=async()=>{
  }
  draft.hashtags=requiredTags;
  if(draft.x_caption.length>140||/https?:\/\//i.test(draft.x_caption)){status.textContent='กรุณาย่อข้อความ X ให้ไม่เกิน 140 ตัวรวมแท็กและลบ URL';return}
- draft.media_ids=selected.map(p=>p.id);draft.feed_image_url=selected[0].pics[0][0];draft.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
+ draft.media_ids=selected.map(p=>p.id);draft.feed_image_url=selected[0].pics[0][0];draft.date=day.value;
  draft.scenes.forEach((s,i)=>{s.source_url=selected[i].pics[0][0];s.permalink=selected[i].link});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));a.download='today_reel.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
  }catch(e){status.textContent=e.message}finally{run.disabled=false}
