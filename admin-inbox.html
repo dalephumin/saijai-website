@@ -2391,7 +2391,7 @@ $('socialLaunch').onclick=async()=>{
  }
  for(const [k,title] of Object.entries({title:'YouTube Shorts',caption:'Instagram Reels',fb_feed_caption:'Facebook',tiktok_caption:'TikTok',x_caption:'X'}))field(title,draft,k,k==='title'?2:4);
  draft.scenes.forEach((s,i)=>{field('ฉาก '+(i+1)+' · ข้อความบนจอ',s,'text',2);field('บทพูด',s,'voiceover',2)});
- q('#sjPlan').hidden=false;notice.textContent='เลือก 4 ภาพ หรือเว้นว่างเพื่อให้ระบบเลือกตามวัน';
+ q('#sjPlan').hidden=false;notice.textContent='รวม 4 ภาพเป็นคลิปเดียว • ใส่แฮชแท็กประจำร้านทั้ง 6 ตัวอัตโนมัติ';
  q('#sjApprove').onclick=async()=>{
   if(!day.reportValidity())return;
   if(selected.length!==0&&selected.length!==4){notice.textContent='เลือกให้ครบ 4 รูป หรือยกเลิกการเลือกทั้งหมด';return}
@@ -2402,6 +2402,13 @@ $('socialLaunch').onclick=async()=>{
  };
  save.hidden=false;status.textContent='แก้ไขร่างได้ก่อนดาวน์โหลด • ยังไม่เผยแพร่';
  save.onclick=()=>{if(selected.length!==4){status.textContent='เลือกรูปให้ครบ 4 ภาพก่อนดาวน์โหลด';return}
+ const requiredTags='#saijaitshirt #เสื้อหน้าแฟน #เสื้อตามสั่ง #Vintage #Bootleg #เสื้อสัตว์เลี้ยง'.split(' ');
+ for(const key of ['caption','fb_feed_caption','tiktok_caption','x_caption']){
+  let body=draft[key].split(/\s+/).filter(word=>!requiredTags.some(t=>word.toLowerCase()===t.toLowerCase())).join(' ');
+  draft[key]=(body+' '+requiredTags.join(' ')).trim()
+ }
+ draft.hashtags=requiredTags;
+ if(draft.x_caption.length>140||/https?:\/\//i.test(draft.x_caption)){status.textContent='กรุณาย่อข้อความ X ให้ไม่เกิน 140 ตัวรวมแท็กและลบ URL';return}
  draft.media_ids=selected.map(p=>p.id);draft.feed_image_url=selected[0].pics[0][0];draft.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
  draft.scenes.forEach((s,i)=>{s.source_url=selected[i].pics[0][0];s.permalink=selected[i].link});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));a.download='today_reel.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
