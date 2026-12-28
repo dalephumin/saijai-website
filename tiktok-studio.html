@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; connect-src https://saijai-t-shirt-bot-production.up.railway.app; style-src 'unsafe-inline'; script-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>SAIJAI Social Studio · TikTok Inbox</title>
+<link rel="icon" href="/saijai-192.png">
+<script src="tiktok-studio.js" defer></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#081e37;background:#f2f6fb;font:16px/1.6 system-ui,sans-serif}
+header{background:#081e37;color:white;border-bottom:4px solid #c81020}
+nav,main{max-width:990px;margin:auto;padding:16px 22px}
+nav,section,.row{display:flex;gap:14px;align-items:center}
+nav img{width:38px;border-radius:10px;background:white}
+nav a{margin-left:auto;color:white;text-decoration:none}
+h1{margin:8px 0 16px;font-size:clamp(24px,4vw,32px)}
+h2,p{margin:0}
+h2{font-size:19px}
+p,small{color:#4e6279}
+article,aside{background:white;border:1px solid #d8e3ee;border-radius:20px;padding:22px}
+section{align-items:stretch;gap:22px}
+aside{flex:0 0 306px}
+article{flex:1;min-width:0}
+.preview{position:relative;display:grid;place-items:center;aspect-ratio:9/16;border-radius:14px;background:#081e37;color:#dbebff;overflow:hidden;margin:12px auto;max-width:260px}
+video{position:absolute;width:100%;height:100%;object-fit:contain}
+.row{justify-content:space-between;flex-wrap:wrap;gap:8px}
+.label{font-size:13px;font-weight:750;color:#b70b1a;letter-spacing:.08em}
+.step+.step{margin-top:18px;padding-top:17px;border-top:1px solid #e1e8f0}
+button{font:inherit;font-weight:650;color:white;background:#081e37;cursor:pointer;border:none;padding:10px 18px;border-radius:11px}
+button:hover:enabled{box-shadow:0 0 0 3px #c4d1df}
+button:disabled{cursor:default;color:#5c6b80;background:#e5ebf3}
+#upload:enabled{background:#c81020}
+#upload{width:100%;margin-top:12px}
+#caption{font-size:14px;padding:9px 12px;background:#f2f6fb;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+#status{margin:12px 0 0;font-weight:600;color:#24456a}
+#status[data-error=true]{color:#aa081b}
+#status[data-done=true],#account.ok{color:#006a48}
+#copy,#check{padding:6px 12px;font-size:14px}
+@media(max-width:730px){section{flex-direction:column-reverse}article,aside{padding:16px}nav,main{padding:12px}nav{font-size:14px}aside{flex:auto}.preview{max-width:230px}}
+</style>
+</head>
+<body>
+<header><nav><img src="/saijai-192.png" alt=""><strong>SAIJAI T-Shirt</strong><a href="/admin-inbox.html">← Social Studio</a></nav></header>
+<main>
+<div class="row"><h1>ส่งร่างเข้า TikTok Inbox</h1><span class="label">SANDBOX · DRAFT ONLY</span></div>
+<section>
+<aside>
+<div class="row"><h2>ตัวอย่างคลิป</h2><small>9:16</small></div>
+<div class="preview"><span>รอเลือกวิดีโอ</span><video id="player" playsinline controls muted hidden></video></div>
+<div class="row"><b>Saijai-Pet.mp4</b><small id="duration">MP4</small></div>
+</aside>
+<article>
+<div class="step">
+<div class="label">01　TIKTOK LOGIN KIT</div>
+<div class="row"><h2>@saijaitshirt</h2><button id="login" disabled>เชื่อม TikTok</button></div>
+<p id="account">กำลังตรวจสิทธิ์เจ้าของร้าน…</p>
+<small>เลือกบัญชีร้านและอนุญาตอัปโหลดร่างเท่านั้น (video.upload)</small>
+</div>
+<div class="step">
+<div class="label">02　VIDEO & CAPTION</div>
+<div class="row"><h2 id="fileName">เลือกคลิปของร้าน</h2><button id="choose" disabled>เลือกไฟล์ MP4</button></div>
+<input type="file" id="file" accept="video/mp4" hidden>
+<p id="caption">ใครอยากได้เสื้อลายหน้าเจ้าตัวเล็กที่บ้านบ้างคะ? ทักมาถามน้องใส่ใจได้เลยนะคะ #saijaitshirt #เสื้อหน้าแฟน #เสื้อตามสั่ง #Vintage #Bootleg #เสื้อสัตว์เลี้ยง</p>
+<div class="row"><small>วางแคปชั่นเองในแอป TikTok</small><button id="copy">คัดลอกแคปชั่น</button></div>
+</div>
+<div class="step">
+<div class="label">03　UPLOAD TO INBOX</div>
+<p>ส่งได้ครั้งเดียว เปิดแจ้งเตือนในแอป TikTok เพื่อตรวจร่าง ระบบจะไม่เผยแพร่คลิป</p>
+<button id="upload" disabled>ส่งร่างเข้า TikTok Inbox</button>
+<p id="status" role="status" aria-live="polite"></p>
+<button id="check" hidden>ตรวจสถานะอีกครั้ง</button>
+</div>
+</article>
+</section>
+</main>
+</body></html>
