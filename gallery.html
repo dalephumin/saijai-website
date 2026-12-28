@@ -45,7 +45,7 @@ function display(items){
 more.hidden=true;more.style.display='none';note.textContent="กำลังโหลดผลงานจาก Instagram…";grid.after(note);
 async function refresh(){
  try{
- const {state,feed}=await (await fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/gallery')).json();
+ const {state,feed}=await (await fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/gallery')).json();
  if(!feed){note.textContent=state==='loading'?'กำลังโหลดผลงานจาก Instagram…':'โหลดรูปไม่ได้ในขณะนี้ กรุณาเปิด Instagram ของร้าน';if(state==='loading')setTimeout(refresh,4000);return}
  note.textContent='อัปเดต '+new Date(feed.updated*1000).toLocaleString('th-TH');
  if(!d.open&&feed&&stamp!==feed.updated){

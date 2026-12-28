@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
-<link rel="preconnect" href="https://saijai-t-shirt-bot-sg.onrender.com" crossorigin>
+<link rel="preconnect" href="https://saijai-t-shirt-bot-production.up.railway.app" crossorigin>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2675,7 +2675,7 @@ $('socialLaunch').onclick=async()=>{
  q('#sjRefresh').onclick=refresh;refresh();
  async function loadGallery(attempt=0){
  try{
- const {feed,state}=await fetch('https://saijai-t-shirt-bot-sg.onrender.com/api/gallery',{cache:'no-store'}).then(r=>r.json());
+ const {feed,state}=await fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/gallery',{cache:'no-store'}).then(r=>r.json());
  if(!panel.isConnected)return;
  if(!feed&&state==='loading'&&attempt<8){q('.pics').textContent='กำลังโหลดภาพจาก Instagram…';setTimeout(()=>loadGallery(attempt+1),3000);return}
  if(!feed)throw Error();
