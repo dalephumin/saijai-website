@@ -2463,6 +2463,12 @@ $('socialLaunch').onclick=async()=>{
  <div class="pics"></div><footer><button class="primary">สร้างร่างด้วย Claude</button><button id="sjExport" hidden>ดาวน์โหลด today_reel.json</button></footer>
  <small role="status">ร่างสำหรับตรวจทาน ยังไม่เผยแพร่</small></div>
  <div class="sjCard" id="sjCopy"><strong>ข้อความรายช่องทาง</strong><div class="sjPlatforms"></div><small id="sjCopyHint"></small><section class="sjFields"></section>
+ <div id="sjTikTokExport" hidden>
+  <button type="button" class="primary" id="sjTikTokCopy" disabled>คัดลอกแคปชั่นพร้อม 6 แฮชแท็ก</button>
+  <small id="sjTikTokResult" role="status"></small>
+  <small>เมื่อคลิปถึง TikTok Inbox ให้เปิดแจ้งเตือน ตรวจคลิปและวางแคปชั่นก่อนโพสต์ ชุด reel ใน GitHub มีไฟล์ TikTok.txt ที่ตรงกับคลิปแต่ละรอบ</small>
+  <a class="sjAudioLink" href="https://github.com/dalephumin/saijai-social-agent/actions/workflows/daily_social.yml" target="_blank" rel="noopener noreferrer">เปิดงานเพื่อดาวน์โหลดคลิป ↗</a>
+ </div>
  <div id="sjAudio" hidden class="queue">
  <strong>เสียงน้องใส่ใจ</strong>
  <small>พากย์ใหม่ตามบททั้ง 4 ฉากด้วย Sola ถ้าโควตาหมด ระบบจะพากย์ใหม่ทั้งคลิปด้วยเสียงไทยโทนเด็กผู้หญิง ไม่ใช้เสียงเก่า</small>
@@ -2617,8 +2623,27 @@ $('socialLaunch').onclick=async()=>{
   q('#sjDateTitle').textContent=week[indexFor(start)]+' · '+topics[indexFor(start)];
  }
  day.onchange=()=>{if(day.value&&day.checkValidity())calendar()};
+ const requiredTags='#saijaitshirt #เสื้อหน้าแฟน #เสื้อตามสั่ง #Vintage #Bootleg #เสื้อสัตว์เลี้ยง'.split(' ');
+ function captionWithTags(text){
+  const body=text.trim().split(/\s+/).filter(word=>!requiredTags.some(t=>word.toLowerCase()===t.toLowerCase())).join(' ');
+  return (body+' '+requiredTags.join(' ')).trim()
+ }
+ q('#sjTikTokCopy').onclick=async()=>{
+  const result=q('#sjTikTokResult'),text=captionWithTags(working.tiktok_caption);
+  try{
+   await navigator.clipboard.writeText(text);
+   result.textContent='คัดลอกแล้ว · ยังไม่ได้โพสต์'
+  }catch{
+   const area=fieldMap.tiktok_caption.querySelector('textarea');
+   area.value=working.tiktok_caption=text;
+   area.focus();area.select();result.textContent='เลือกข้อความให้แล้ว กดคัดลอกบนอุปกรณ์ได้เลย'
+  }
+ };
  function platformTab(){
   const key=tabs[platform][1];
+  q('#sjTikTokExport').hidden=key!=='tiktok_caption';
+  q('#sjTikTokCopy').disabled=!working?.tiktok_caption?.trim();
+  q('#sjTikTokResult').textContent='';
   [...q('.sjPlatforms').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(platform===i)));
   for(const [name,label] of Object.entries(fieldMap))label.hidden=name!==key&&!(name==='title'&&platform===3);
   q('#sjCopyHint').textContent=working?Array.from(working[key]).length+' ตัวอักษร'+(key==='caption'?' • ใช้ร่วมกันใน FB Reel, IG Reels และ Shorts':''):'สร้างร่างเพื่อแก้ไขแคปชั่นและบทพูด';
@@ -2712,10 +2737,8 @@ $('socialLaunch').onclick=async()=>{
  };
  save.hidden=false;status.textContent='แก้ไขร่างได้ก่อนดาวน์โหลด • ยังไม่เผยแพร่';
  save.onclick=async()=>{try{await attach(draft)}catch(e){status.textContent=e.message;return}if(selected.length!==4){status.textContent='เลือกรูปให้ครบ 4 ภาพก่อนดาวน์โหลด';return}
- const requiredTags='#saijaitshirt #เสื้อหน้าแฟน #เสื้อตามสั่ง #Vintage #Bootleg #เสื้อสัตว์เลี้ยง'.split(' ');
  for(const key of ['caption','fb_feed_caption','tiktok_caption','x_caption']){
-  let body=draft[key].split(/\s+/).filter(word=>!requiredTags.some(t=>word.toLowerCase()===t.toLowerCase())).join(' ');
-  draft[key]=(body+' '+requiredTags.join(' ')).trim()
+  draft[key]=captionWithTags(draft[key])
  }
  draft.hashtags=requiredTags;
  if(draft.x_caption.length>140||/https?:\/\//i.test(draft.x_caption)){status.textContent='กรุณาย่อข้อความ X ให้ไม่เกิน 140 ตัวรวมแท็กและลบ URL';return}
