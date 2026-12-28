@@ -190,7 +190,13 @@ function mount({root,d,btn,captureSeen}){
   alertSeq++;pendingSpeech=false;
   if(speech){try{speech.stop()}catch{} speech=null}
  }
- let ctx,bus,voice,hum=false,enabled=true,alertSeq=0;
+ let ctx,bus,voice,hum=false,enabled=true,alertSeq=0,firstHum=true;
+ function queueFirstHum(){
+  if(!firstHum||!enabled||ctx?.state!=='running'||opened||motion||document.hidden||reduce.matches)return;
+  plan=['hum',...plan.filter(a=>a!=='hum')];
+  if(target===null&&!hum)schedule(700);
+  firstHum=false;
+ }
  async function unlock(){
   try{
    if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();bus=ctx.createGain();bus.connect(ctx.destination);
@@ -198,6 +204,7 @@ function mount({root,d,btn,captureSeen}){
    }
    if(ctx.state!=='running')await ctx.resume();
    if(ctx.state==='running'&&pendingRing>Date.now()){pendingRing=0;ring(pendingSpeech)}
+   else queueFirstHum();
   }catch{}
  }
  for(const event of ['click','touchend','pointerup','keydown'])document.addEventListener(event,unlock,{capture:true,passive:true});
@@ -224,6 +231,7 @@ function mount({root,d,btn,captureSeen}){
  mute.onclick=()=>{
   enabled=!enabled;pendingRing=0;stopSpeech();updateMute();
   if(bus){bus.disconnect();bus=ctx.createGain();bus.connect(ctx.destination)}
+  if(enabled){firstHum=true;unlock()}
  };
  updateMute();
  async function ring(speak=!opened){
@@ -338,7 +346,7 @@ function mount({root,d,btn,captureSeen}){
    motion=0;d.style.transform=d.style.clipPath=d.style.opacity='';delete d.dataset.moving;delete d.dataset.folding;
    if(!show){
     if(box.hasAttribute('popover')){box.hidePopover();box.removeAttribute('popover')}
-    box.tabIndex=0;box.style.pointerEvents='';d.close();park();plan=[];schedule(4600);box.focus({preventScroll:true});
+    box.tabIndex=0;box.style.pointerEvents='';d.close();park();plan=['hum'];schedule(900);box.focus({preventScroll:true});
    }else{
     park();ack();
     if(!box.hidden){if(!reduce.matches)m.play('wave');say('ถึงแล้วค่ะ! มีอะไรให้น้องช่วยไหมคะ');poseTimer=setTimeout(quietPose,2600)}
@@ -364,7 +372,7 @@ function mount({root,d,btn,captureSeen}){
  }
  box.onclick=()=>btn.click();
  btn.style.display='none';
- plan=['wai','talk','wave','hum','dance'];schedule(1400);
+ plan=['wai','hum','talk','wave','dance'];schedule(1400);
  window.NongSaijai={onIncomingMessage:incoming,openChat:()=>btn.click(),closeChat:()=>move(false)};
  if(d.open)move(true);
  return move;

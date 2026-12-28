@@ -146,7 +146,7 @@ main details p{margin:0 6% 21px 0;opacity:1;max-width:65ch}
 @media(max-width:365px){body>header .brand{font-size:18px}body>header .btn{padding:7px;gap:4px}#home .btn svg{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.frame img,.btn{transition:none}}
 </style>
-<script defer src="/saijai_mascot_widget.js?v=b330561038"></script>
+<script defer src="/saijai_mascot_widget.js?v=f9e4f86699"></script>
 </head><body>
 <script>
 if(location.search==='?icon-check=7'){
@@ -1883,7 +1883,18 @@ async function completeLogin(){
   if(!validAuth(value))throw Error('invalid_identity');
   clearLogin();auth=value;try{localStorage.setItem(sessionKey,JSON.stringify(auth))}catch{}
   renderLogin();warn.textContent='';await sync();
- }catch(e){warn.textContent=e.message==='invalid_login_flow'?'คำขอ LINE Login หมดอายุ กรุณาลองใหม่':'ยืนยันบัญชี LINE ไม่สำเร็จ กรุณาเข้าสู่ระบบใหม่'}
+ }catch(e){
+  const errors={
+   invalid_login_flow:'คำขอ LINE หมดอายุแล้ว กรุณากดเชื่อมต่อใหม่',
+   line_grant_expired:'LINE ไม่รับรหัสครั้งนี้ กรุณาเริ่มใหม่ผ่านปุ่มเข้าสู่ระบบผ่านเบราว์เซอร์',
+   line_configuration:'ระบบ LINE ของร้านต้องตรวจสอบการตั้งค่า กรุณาติดต่อร้านทาง LINE',
+   line_unavailable:'LINE ไม่พร้อมให้บริการชั่วคราว กรุณาลองใหม่ภายหลัง',
+   line_token_failed:'LINE ไม่อนุมัติคำขอ กรุณาลองเข้าสู่ระบบผ่านเบราว์เซอร์',
+   line_verify_failed:'LINE ตรวจสอบข้อมูลบัญชีไม่สำเร็จ กรุณาเริ่มใหม่ผ่านเบราว์เซอร์',
+   invalid_identity:'ข้อมูลยืนยันบัญชี LINE ไม่ตรงกัน กรุณาเริ่มเข้าสู่ระบบใหม่'
+  };
+  warn.textContent=errors[e.message]||'เชื่อมต่อระบบยืนยัน LINE ไม่สำเร็จ กรุณาลองใหม่';
+ }
  finally{callbackInProgress=false;resetLoginButton()}
  return true;
 }
