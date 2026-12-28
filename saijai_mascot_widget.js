@@ -156,8 +156,6 @@ function mount({root,d,btn,captureSeen}){
  const m=new Mascot(box.firstChild,MASCOT_ASSETS),bubble=$('#sj-bubble'),badge=$('#sj-badge');
  m.play("idle");
  d.classList.add('chat-wrap');const head=d.querySelector('header');head.classList.add('chat-head');
- $('#copy').insertAdjacentHTML('beforebegin','<button id="sj-mute" type="button"></button>');
- const mute=$('#sj-mute');
  let motion=0,opened=false,phrase=0,bubbleTimer,poseTimer;
 
  let count=0,pendingRing=0,toastTimer;
@@ -190,9 +188,9 @@ function mount({root,d,btn,captureSeen}){
   alertSeq++;pendingSpeech=false;
   if(speech){try{speech.stop()}catch{} speech=null}
  }
- let ctx,bus,voice,hum=false,enabled=true,alertSeq=0,firstHum=true;
+ let ctx,bus,voice,hum=false,alertSeq=0,firstHum=true;
  function queueFirstHum(){
-  if(!firstHum||!enabled||ctx?.state!=='running'||opened||motion||document.hidden||reduce.matches)return;
+  if(!firstHum||ctx?.state!=='running'||opened||motion||document.hidden||reduce.matches)return;
   plan=['hum',...plan.filter(a=>a!=='hum')];
   if(target===null&&!hum)schedule(700);
   firstHum=false;
@@ -210,7 +208,7 @@ function mount({root,d,btn,captureSeen}){
  for(const event of ['click','touchend','pointerup','keydown'])document.addEventListener(event,unlock,{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx)unlock()});
  function humNote(freq){
-  if(!hum||!enabled||document.hidden||ctx?.state!=='running')return;
+  if(!hum||document.hidden||ctx?.state!=='running')return;
   const t=ctx.currentTime,amp=ctx.createGain(),vib=ctx.createOscillator(),depth=ctx.createGain();
   amp.connect(bus);vib.frequency.value=4.7;depth.gain.value=2.3;vib.connect(depth);
   amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(.058,t+.09);
@@ -225,17 +223,7 @@ function mount({root,d,btn,captureSeen}){
   osc.frequency.value=hz;osc.connect(gain);gain.connect(bus);
   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume,t+.028);gain.gain.exponentialRampToValueAtTime(.0001,t+len);osc.start(t);osc.stop(t+len);
  }
- function updateMute(){
-  mute.textContent=enabled?'🔊':'🔇';mute.title=enabled?'ปิดเสียงแจ้งเตือน':'เปิดเสียงแจ้งเตือนและเสียงฮัม';mute.setAttribute('aria-label',mute.title);
- }
- mute.onclick=()=>{
-  enabled=!enabled;pendingRing=0;stopSpeech();updateMute();
-  if(bus){bus.disconnect();bus=ctx.createGain();bus.connect(ctx.destination)}
-  if(enabled){firstHum=true;unlock()}
- };
- updateMute();
  async function ring(speak=!opened){
-  if(!enabled)return;
   if(ctx?.state!=='running'){pendingSpeech=speak;pendingRing=Date.now()+12000;if(ctx)unlock();return}
   pendingRing=0;
   stopSpeech();const token=alertSeq;
@@ -244,7 +232,7 @@ function mount({root,d,btn,captureSeen}){
    tone(880,0,.32,.12);tone(1318.51,.115,.36,.08);
    if(opened||!speak)return;
    const clip=await voice;
-   if(opened||!clip||token!==alertSeq||!enabled||ctx.state!=='running')return;
+   if(opened||!clip||token!==alertSeq||ctx.state!=='running')return;
    const source=ctx.createBufferSource();speech=source;source.onended=()=>{if(speech===source)speech=null};source.buffer=clip;source.connect(bus);source.start(Math.max(t+.49,ctx.currentTime));
   }catch{}
  }
