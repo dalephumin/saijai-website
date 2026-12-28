@@ -1004,7 +1004,10 @@ html:has(#inbox:not([hidden]):not(.room-open) #sjNav:not([hidden])),html:has(#sj
 #inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,#sjSocial .sjDock{display:flex;position:fixed;inset:auto 0 calc(0px - var(--sj-reserved-bottom,0px));z-index:50;background:var(--sj-dock-color);padding:0 0 calc(var(--sj-reserved-bottom,0px) + max(0px,var(--sj-dock-inset)));margin:0;border:0;width:100%;height:auto}
 .sjDock::after{content:"";position:absolute;inset:100% 0 auto;height:100px;background:var(--sj-dock-color);pointer-events:none}
 /* The iOS home-screen canvas can extend beyond fixed, clipped panels. */
-html.daleDock{--sj-dock-color:#081e37}
+html.daleDock{
+ --sj-dock-color:#081e37;
+ --sj-dock-height:max(44px,calc(56px + min(0px,var(--sj-dock-inset))));
+}
 html.daleDock,html.daleDock body{background-color:var(--sj-dock-color)!important;overscroll-behavior-y:none}
 html.daleDock #inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,
 html.daleDock #sjSocial .sjDock{
@@ -1017,6 +1020,13 @@ html.daleDock #sjSocial .sjDock{
 .sjDock [aria-current] svg{fill:currentColor}
 #inbox .sjDock b,#sjSocial .sjDock b{position:absolute;left:52%;top:2px;background:#008c48;color:white;font:bold 12px/18px Arial;min-width:20px;padding:0 5px;border-radius:15px}
 .sjDock b:empty{display:none}
+/* Match the outer icon centers in the reference while keeping three full tap targets. */
+html.daleDock :is(#inbox,#sjSocial) .sjDock button{
+ font-size:0;line-height:0;gap:0;align-content:start;padding-top:13px;
+}
+html.daleDock .sjDock button:first-child svg{transform:translateX(-1.25vw)}
+html.daleDock .sjDock button:last-child svg{transform:translateX(1.25vw)}
+html.daleDock :is(#inbox,#sjSocial) .sjDock b{top:6px}
 #inbox:has(#sjNav:not([hidden])) #rooms,#sjSocial .sjBody,#sjSocial #sjInsights{padding-bottom:calc(var(--sj-dock-height) + 16px + max(0px,var(--sj-dock-inset)))}
 #inbox .room-heading{background:#f6f8fa;padding:9px}
 #inbox #roomSearch{height:36px;background:white;border-radius:3px;font-size:16px}
@@ -2358,7 +2368,7 @@ function mobileDock(parent,current){
  ['หน้าหลัก','แชท','ข้อมูลเชิงลึก'].forEach((label,i)=>{
   const btn=document.createElement('button');btn.type='button';
   btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"><path d="'+icons[i]+'"/></svg>'+label+(i===1?'<b></b>':'');
-  if(!i)btn.setAttribute('aria-label','หน้าหลัก Social Studio');
+  btn.setAttribute('aria-label',i?label:'หน้าหลัก Social Studio');
   if(i===current)btn.setAttribute('aria-current','page');
   btn.onclick=()=>{
    if(!canCreateStaff())return;
