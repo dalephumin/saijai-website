@@ -842,7 +842,7 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
  #directory[open],#headerActions:not([hidden]){position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:none;align-content:start}
  #settingsBack{top:calc(5px + env(safe-area-inset-top))}
 }
-</style><script src="/sj-stickers.js"></script><script src="/chat-photos.js?v=e9d6bc5"></script><style>
+</style><script src="/sj-stickers.js?v=f0887c9326"></script><script src="/chat-photos.js?v=e9d6bc5"></script><style>
 #deskRail,#deskTools{display:none}
 #rooms .workStatus.done{color:#0b2239;border-color:#0b2239;background:#eef4fa}
 @media(min-width:1024px){
@@ -2041,16 +2041,15 @@ $('smile').onclick=()=>{
  stickerRetry=null;
  if(selected===cid){await loadMessages();$('messages').scrollTop=$('messages').scrollHeight;await loadRooms()}
  }catch(err){showError(err)}finally{setSending(false)}
- },oa);
+ },oa,insertEmoji);
  tray('faces')
 };
 $('message').addEventListener('focus',()=>tray());
 $('messages').addEventListener('click',()=>tray());
-for(const emoji of ['😊','🙏','👍','❤️','🥰','😁','✅','🎉','👕','📦','🚚','✨']){
- $('faces').append(action(emoji,()=>{
-  const t=$('message');if(t.value.length+emoji.length>4000)return;
-  t.setRangeText(emoji,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'));t.focus();
- }));
+function insertEmoji(emoji){
+ const t=$('message');
+ if(t.readOnly||t.value.length-t.selectionEnd+t.selectionStart+emoji.length>4000)return;
+ t.setRangeText(emoji,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'));t.focus();
 }
 $('extras').onclick=e=>{
  const k=e.target.closest('button')?.dataset.pick;if(!k||sending)return;

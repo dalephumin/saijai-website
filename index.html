@@ -1343,7 +1343,7 @@ var qrcodegen;
   } catch { /* The chat works even when session storage is disabled. */ }
 })();
 </script>
-<script src="/sj-stickers.js"></script><script src="/chat-photos.js?v=e9d6bc5"></script>
+<script src="/sj-stickers.js?v=f0887c9326"></script><script src="/chat-photos.js?v=e9d6bc5"></script>
 <script>(()=>{
 const photoDialog=document.createElement('dialog');
 photoDialog.setAttribute('aria-label','ดูภาพ');
@@ -1886,19 +1886,14 @@ faces.onclick=()=>{
  stickerPanel=SJStickers.picker(faceList,id=>{
  if(upload||busy||preparing){warn.textContent='กรุณาส่งไฟล์หรือรอส่งข้อความให้เสร็จก่อนค่ะ';return}
  showFaces(false);sync(id)
- });
+ },false,insertEmoji);
  }
  showFaces(faceList.hidden)
 };
-for(const symbol of Array.from('😊😂😍🥰😅😉😎😭😮🤔🙏👍👏👋💪💖🔥🎉✨👕')){
- const choice=document.createElement('button');
- choice.type='button';choice.textContent=symbol;
- choice.onclick=()=>{
-  const start=input.selectionStart,end=input.selectionEnd;
-  if(input.value.length-end+start+symbol.length<=input.maxLength)input.setRangeText(symbol,start,end,'end');
-  showFaces(false);input.focus();
- };
- faceList.append(choice);
+function insertEmoji(symbol){
+ const start=input.selectionStart,end=input.selectionEnd;
+ if(input.value.length-end+start+symbol.length<=input.maxLength)input.setRangeText(symbol,start,end,'end');
+ showFaces(false);input.focus();
 }
 d.addEventListener('pointerdown',e=>{if(!faces.contains(e.target)&&!faceList.contains(e.target))showFaces(false)});
 d.addEventListener('cancel',e=>{if(!faceList.hidden){e.preventDefault();showFaces(false);faces.focus()}});
