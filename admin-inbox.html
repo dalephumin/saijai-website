@@ -1004,6 +1004,7 @@ html:has(#inbox:not([hidden]):not(.room-open) #sjNav:not([hidden])),html:has(#sj
 #inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,#sjSocial .sjDock{display:flex;position:fixed;inset:auto 0 calc(0px - var(--sj-reserved-bottom,0px));z-index:50;background:var(--sj-dock-color);padding:0 0 calc(var(--sj-reserved-bottom,0px) + max(0px,var(--sj-dock-inset)));margin:0;border:0;width:100%;height:auto}
 .sjDock::after{content:"";position:absolute;inset:100% 0 auto;height:100px;background:var(--sj-dock-color);pointer-events:none}
 /* The iOS home-screen canvas can extend beyond fixed, clipped panels. */
+html.daleDock{--sj-dock-color:#081e37}
 html.daleDock,html.daleDock body{background-color:var(--sj-dock-color)!important;overscroll-behavior-y:none}
 html.daleDock #inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,
 html.daleDock #sjSocial .sjDock{
@@ -2380,7 +2381,7 @@ function fitMobileDock(){
  const active=!!(visible && me?.role==='admin' && me.username==='dale' &&
    dockWidth.matches && (navigator.standalone || dockWindow.matches));
  document.documentElement.classList.toggle('daleDock',active);
- dockTheme.content=active?'#343a40':defaultDockTheme;
+ dockTheme.content=active?getComputedStyle(document.documentElement).getPropertyValue('--sj-dock-color').trim():defaultDockTheme;
  const gap=screen.height-window.innerHeight;
  const reserved=navigator.standalone && innerWidth<innerHeight && gap>0 && gap<=65 ? gap : 0;
  document.documentElement.style.setProperty('--sj-reserved-bottom',reserved+'px');
