@@ -1003,6 +1003,13 @@ html:has(#inbox:not([hidden]):not(.room-open) #sjNav:not([hidden])),html:has(#sj
 #sjSocial.stats .sjNav:after{content:'ข้อมูลเชิงลึก'}
 #inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,#sjSocial .sjDock{display:flex;position:fixed;inset:auto 0 calc(0px - var(--sj-reserved-bottom,0px));z-index:50;background:var(--sj-dock-color);padding:0 0 calc(var(--sj-reserved-bottom,0px) + max(0px,var(--sj-dock-inset)));margin:0;border:0;width:100%;height:auto}
 .sjDock::after{content:"";position:absolute;inset:100% 0 auto;height:100px;background:var(--sj-dock-color);pointer-events:none}
+/* The iOS home-screen canvas can extend beyond fixed, clipped panels. */
+html.daleDock,html.daleDock body{background-color:var(--sj-dock-color)!important;overscroll-behavior-y:none}
+html.daleDock #inbox:not(.room-open) #sjNav:not([hidden])~.sjDock,
+html.daleDock #sjSocial .sjDock{
+ bottom:0;padding-bottom:max(0px,var(--sj-dock-inset));
+ box-shadow:0 80px 0 0 var(--sj-dock-color);
+}
 #inbox .sjDock button,#sjSocial .sjDock button{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:none;color:#bac2ca;height:var(--sj-dock-height);padding:0;font:inherit;font-size:12px;line-height:16px;position:relative}
 #inbox .sjDock button[aria-current],#sjSocial .sjDock button[aria-current]{color:white;font-weight:600}
 .sjDock svg{width:26px;height:26px}
@@ -2362,12 +2369,27 @@ function mobileDock(parent,current){
  });
  parent.append(nav);updateDock();return nav
 }
-// Some iOS home-screen windows already exclude the status-bar height at the bottom.
+const dockTheme=document.querySelector('meta[name="theme-color"]');
+const defaultDockTheme=dockTheme.content;
+const dockWindow=matchMedia('(display-mode: standalone)');
+const dockWidth=matchMedia('(max-width:820px)');
 function fitMobileDock(){
+ const inbox=$('inbox');
+ const visible=!inbox.hidden && !$('sjNav').hidden &&
+   (!inbox.classList.contains('room-open') || $('sjSocial')?.open);
+ const active=!!(visible && me?.role==='admin' && me.username==='dale' &&
+   dockWidth.matches && (navigator.standalone || dockWindow.matches));
+ document.documentElement.classList.toggle('daleDock',active);
+ dockTheme.content=active?'#343a40':defaultDockTheme;
  const gap=screen.height-window.innerHeight;
  const reserved=navigator.standalone && innerWidth<innerHeight && gap>0 && gap<=65 ? gap : 0;
  document.documentElement.style.setProperty('--sj-reserved-bottom',reserved+'px');
 }
+const dockObserver=new MutationObserver(fitMobileDock);
+dockObserver.observe($('inbox'),{attributes:true,attributeFilter:['hidden','class']});
+dockObserver.observe($('sjNav'),{attributes:true,attributeFilter:['hidden']});
+dockWindow.addEventListener('change',fitMobileDock);
+window.visualViewport?.addEventListener('resize',fitMobileDock);
 window.addEventListener('resize',fitMobileDock);
 window.addEventListener('pageshow',fitMobileDock);
 fitMobileDock();
@@ -2379,6 +2401,7 @@ $('socialLaunch').onclick=async()=>{
  if($('sjSocial')){if(!$('sjSocial').open)$('sjSocial').showModal();$('sjRefresh').click();return}
  const panel=document.createElement('dialog');
  panel.id='sjSocial';panel.setAttribute('aria-label','AI Social Agent');
+ dockObserver.observe(panel,{attributes:true,attributeFilter:['open']});
  panel.innerHTML=`<style>
  #sjSocial{margin:auto;width:min(94vw,690px);height:auto;max-height:91dvh;padding:22px;overflow:auto;box-sizing:border-box;border:none;border-radius:18px;color:#0b2035;background:white;font:inherit}
  #sjSocial::backdrop{background:#061b32aa}
