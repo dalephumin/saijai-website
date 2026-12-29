@@ -1144,7 +1144,7 @@ html.daleDock :is(#inbox,#sjSocial) .sjDock b{top:6px}
 <dialog id="directory" aria-labelledby="directoryTitle">
 <div class="oaTop"><button id="dirBack" aria-label="กลับ">‹</button><strong id="directoryTitle"></strong><button id="dirSort" aria-label="เรียงลำดับตาม" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v4m0 4v10M12 3v10m0 4v4M20 3v6m0 4v8"/><circle cx="4" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="20" cy="11" r="2"/></svg></button></div>
 <div id="dirStore" hidden><div class="oaBrand"><img src="/saijai-192.png" alt="" width="52" height="52"><div><strong>SAIJAI T-Shirt</strong><div id="adminLabel"></div></div></div>
-<button id="socialLaunch" style="width:100%;text-align:left;padding:16px;background:white;color:#0b2035;border:0;border-bottom:1px solid #ddd;font:inherit" hidden>✦　AI Social Agent</button><button id="createStaff" hidden>＋　สร้างบัญชี</button>
+<button id="socialLaunch" style="width:100%;text-align:left;padding:16px;background:white;color:#0b2035;border:0;border-bottom:1px solid #ddd;font:inherit" hidden>Social Studio</button><button id="createStaff" hidden>＋　สร้างบัญชี</button>
 <button id="changeStaff" hidden>🔑　Change Password</button>
 <form id="passwordForm" hidden>
 <label>ชื่อผู้ใช้<input name="username" autocapitalize="none" spellcheck="false" required pattern="[a-zA-Z0-9_.\-]{3,40}" autocomplete="off" placeholder="ภาษาอังกฤษ ตัวเลข หรือ . _ - อย่างน้อย 3 ตัว"></label>
@@ -1206,12 +1206,12 @@ async function api(path,options={}){
  return data
 }
 function clearFile(){$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
-function showApp(){ $('shopOrders').style.display=me?.role==='admin'?'':'none'; $('sjNav').hidden=!(me?.role==='admin'&&me.username==='dale'); $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
+function showApp(){ $('shopOrders').style.display=''; $('sjNav').hidden=false; $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
 function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presenceLabel').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
 window.addEventListener('storage',e=>{
  if(e.key===tokenKey&&token&&e.oldValue===token&&e.newValue!==token)logout(false);
 });
-function logout(clear=true){document.getElementById('webOrders')?.close();delete $('inbox').dataset.unread;updateDock();$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+function logout(clear=true){document.getElementById('teamStudio')?.close();document.getElementById('webOrders')?.close();delete $('inbox').dataset.unread;updateDock();$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;const stop=loginProgress('กำลังเข้าสู่ระบบ…');try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init(r.admin)}catch(err){$('loginError').textContent=err.name==='TimeoutError'?'เซิร์ฟเวอร์ตอบช้า กรุณาลองอีกครั้ง':err.message}finally{stop();button.disabled=false}};
 $('logout').onclick=async()=>{closeHeaderMenu();const request=api('/logout',{method:'POST',body:'{}',keepalive:true});logout();await request.catch(()=>{if(!token)$('loginError').textContent='ออกจากเครื่องแล้ว แต่ยืนยันการออกจากระบบกับเซิร์ฟเวอร์ไม่ได้'})};
 function loginProgress(label){
@@ -2228,7 +2228,7 @@ function setHeaderMenu(open, restoreFocus=false){
  if(!open&&restoreFocus)toggle.focus({preventScroll:true});
 }
 function openWebOrders(){
- if(me?.role!=='admin')return
+ if(!me)return
  closeHeaderMenu()
  const dialog=document.createElement('dialog')
  dialog.id='webOrders'
@@ -2252,7 +2252,7 @@ function openWebOrders(){
   const id=++seq
   note.textContent='กำลังโหลด…';list.replaceChildren();foot.replaceChildren()
   try{
-   const {rows,autoTracking}=await api('/web-orders?q='+encodeURIComponent(q)+'&offset='+offset)
+   const {rows,autoTracking,readOnly}=await api('/web-orders?q='+encodeURIComponent(q)+'&offset='+offset)
    if(id!==seq||!dialog.open)return
    note.textContent=rows.length?'รายการ '+(offset+1)+'–'+(offset+rows.length):'ไม่พบออเดอร์'
    for(const row of rows){
@@ -2262,6 +2262,7 @@ function openWebOrders(){
     title.style.color=i.verified?'#087053':'#a32035'
     add(box,'p',i.created.slice(0,16).replace('T',' ')+' · '+d.package)
     add(box,'p',i.lines.join(' / '))
+    if(readOnly){add(box,'p',row.stage||'ยังไม่เริ่มงาน');continue}
     add(box,'p','ด้านบน '+(d.top||'–')+' · ด้านล่าง '+(d.bottom||'–'))
     add(box,'p',a?[a.name,a.phone,a.address].join(' · '):'รอที่อยู่')
     const result=add(box,'p','')
@@ -2307,6 +2308,7 @@ function openWebOrders(){
    if(rows.length===50)add(foot,'button','ถัดไป').onclick=()=>load(offset+50)
   }catch(e){note.textContent=e.message}
  }
+ if(me.role!=='admin')dialog.querySelector('input').placeholder='ค้นหาเลขออเดอร์'
  dialog.querySelector('form').onsubmit=e=>{e.preventDefault();q=dialog.querySelector('input').value.trim();load(0)}
  load(0)
 }
@@ -2369,7 +2371,7 @@ function dirPage(mode,tag=''){
  $('dirBack').innerHTML=mode==='store'?'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>':'‹';
  $('dirBack').setAttribute('aria-label',mode==='store'?'ปิดเมนู':'กลับ');
  $('dirStore').hidden=!['store','create','password'].includes(mode);
- $('socialLaunch').hidden=mode!=='store'||!canCreateStaff();$('createStaff').hidden=mode!=='store'||!canCreateStaff();$('changeStaff').hidden=$('createStaff').hidden;
+ $('socialLaunch').hidden=mode!=='store';$('createStaff').hidden=mode!=='store'||!canCreateStaff();$('changeStaff').hidden=$('createStaff').hidden;
  resetPasswordForm();$('passwordForm').hidden=mode!=='password'||!canCreateStaff();
  $('staffForm').hidden=mode!=='create'||!canCreateStaff();
  $('dirTools').hidden=!$('dirStore').hidden;
@@ -2456,7 +2458,7 @@ function mobileDock(parent,current){
   btn.setAttribute('aria-label',i?label:'หน้าหลัก Social Studio');
   if(i===current)btn.setAttribute('aria-current','page');
   btn.onclick=()=>{
-   if(!canCreateStaff())return;
+   if(!me)return;
    if(i===1){$('sjSocial')?.close();return}
    if(!$('sjSocial')?.open)$('socialLaunch').click();
    $('sjSocial')?.setView(i);
@@ -2473,7 +2475,7 @@ function fitMobileDock(){
  const inbox=$('inbox');
  const visible=!inbox.hidden && !$('sjNav').hidden &&
    (!inbox.classList.contains('room-open') || $('sjSocial')?.open);
- const active=!!(visible && me?.role==='admin' && me.username==='dale' &&
+ const active=!!(visible && me &&
    dockWidth.matches && (navigator.standalone || dockWindow.matches));
  document.documentElement.classList.toggle('daleDock',active);
  dockTheme.content=active?getComputedStyle(document.documentElement).getPropertyValue('--sj-dock-color').trim():defaultDockTheme;
@@ -2492,7 +2494,38 @@ fitMobileDock();
 mobileDock($('inbox'),1);
 $('sjOpen').onclick=()=>$('socialLaunch').click();
 $('socialLaunch').onclick=async()=>{
- if(!canCreateStaff())return;
+ if(!me)return;
+ if(!canCreateStaff()){
+  closeHeaderMenu()
+  if(typeof closeDirectory==='function')closeDirectory()
+  const view=document.createElement('dialog')
+  view.id='teamStudio'
+  view.style.cssText='width:min(640px,94vw);max-height:88dvh;overflow:auto;margin:auto;border:none;border-radius:18px;padding:20px;background:#f3f5fa;color:#122748;font:inherit'
+  view.innerHTML='<button style="float:right;padding:9px 16px;border:0;border-radius:9px;background:#122748;color:white">ปิด</button><h2>Social Studio</h2><p>ดูคิวและผลการเผยแพร่</p><button style="padding:8px 14px">รีเฟรช</button><section>กำลังโหลด…</section>'
+  document.body.append(view);view.showModal();view.onclose=()=>view.remove()
+  view.querySelector('button').onclick=()=>view.close()
+  const out=view.querySelector('section')
+  async function refreshTeam(){
+   try{
+    const data=await api('/social-overview')
+    out.replaceChildren()
+    for(const [label,items] of [['คิวโพสต์',data.planned],['ประวัติการเผยแพร่',data.rows]]){
+     const h=document.createElement('h3');h.textContent=label+' · '+items.length;out.append(h)
+     for(const item of items){
+      const card=document.createElement('article')
+      card.style.cssText='padding:16px;background:white;border-radius:12px;margin:10px 0;overflow-wrap:anywhere'
+      card.textContent=item.day+' · '+(item.title||'ร่างโพสต์')
+      const channels=['Facebook','Reels','Instagram','YouTube','TikTok','X']
+      const states=[item.fb_post_status,item.fb_reel_status,item.ig_reel_status,item.yt_short_status,item.tiktok_status,item.x_post_status]
+      const detail=document.createElement('p')
+      detail.textContent=states.map((v,i)=>v?channels[i]+' · '+v:'').filter(Boolean).join('  /  ')
+      card.append(detail);out.append(card)
+     }
+    }
+   }catch(e){out.textContent=e.message}
+  }
+  view.querySelectorAll('button')[1].onclick=refreshTeam;refreshTeam();return
+ }
  if(typeof closeDirectory==='function')closeDirectory();
  if($('sjSocial')){if(!$('sjSocial').open)$('sjSocial').showModal();$('sjRefresh').click();return}
  const panel=document.createElement('dialog');
