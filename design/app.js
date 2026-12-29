@@ -170,7 +170,7 @@ function openBag(){
  if(!order){$('next').innerHTML='<button class="link" onclick="review=false;openBag()">แก้ไขรายละเอียด</button><p>ร้านจะเก็บข้อมูลและรูปภาพเพื่อผลิตและจัดส่งสินค้า</p><button class="primary" onclick="submitOrder()">ยืนยันและดูข้อมูลโอนเงิน</button>';return}
  let html=''
  if(!order.slip)html=`<div class="pay"><b>พร้อมเพย์ · ${money(order.total)}</b><img src="${order.qr}" alt="QR พร้อมเพย์ตามยอดคำสั่งซื้อ"><a download="${order.id}.png" href="${order.qr}">บันทึก QR</a><p>ตรวจชื่อผู้รับและยอดก่อนโอน</p><strong id="receiver"></strong></div><details><summary>โอนผ่านเลขบัญชี</summary><p id="bankDetails"></p></details><p>${order.auto?'ร้านส่งสลิปให้ SlipOK ตรวจสอบ หากตรวจไม่ได้ ร้านจะตรวจยอดให้':'ร้านจะตรวจยอดหลังได้รับสลิป'}</p>`+'<form onsubmit="event.preventDefault();sendData(\'slip\',new FormData(this))"><label>แนบสลิปหลังโอนเงิน<input type="file" required name="slip" accept="image/png,image/jpeg,image/webp"></label><button class="primary">ส่งสลิปและกรอกที่อยู่</button></form>'
- else if(!order.complete)html='<h3>'+(order.verified?'ยืนยันยอดแล้ว':'รับสลิปแล้ว รอร้านตรวจยอด')+' • ที่อยู่จัดส่ง</h3><form onsubmit="event.preventDefault();sendData(\'address\',new FormData(this))"><label>ชื่อผู้รับ<input name="name" autocomplete="name" maxlength="100" required></label><label>เบอร์โทร<input name="phone" type="tel" required pattern="0[0-9]{8,9}" placeholder="08xxxxxxxx"></label><label>ที่อยู่พร้อมรหัสไปรษณีย์<textarea name="address" minlength="10" maxlength="600" required></textarea></label><button class="primary">บันทึกที่อยู่</button></form>'
+ else if(!order.complete)html='<h3>'+(order.verified?'ยืนยันยอดแล้ว':'รับสลิปแล้ว รอร้านตรวจยอด')+' • ที่อยู่จัดส่ง</h3><p>เมื่อยืนยันยอดและบันทึกที่อยู่แล้ว ร้านจะส่งใบยืนยันพร้อมลิงก์ติดตามไปยังบัญชี LINE ที่เชื่อมไว้</p><form onsubmit="event.preventDefault();sendData(\'address\',new FormData(this))"><label>ชื่อผู้รับ<input name="name" autocomplete="name" maxlength="100" required></label><label>เบอร์โทร<input name="phone" type="tel" required pattern="0[0-9]{8,9}" placeholder="08xxxxxxxx"></label><label>ที่อยู่พร้อมรหัสไปรษณีย์<textarea name="address" minlength="10" maxlength="600" required></textarea></label><button class="primary">บันทึกที่อยู่</button></form>'
  else if(order.verified)html='<h3 style="color:#137348">ยืนยันการชำระเงินแล้ว • '+money(order.total)+'</h3>บันทึกที่อยู่แล้ว<p>เริ่มคิว '+thai(order.dates[0])+'</p><h3>ส่งแบบ '+thai(order.dates[1])+'</h3>เริ่มจัดส่ง '+thai(order.dates[2])+'<p><button class="link" onclick="sendData(\'restore\')">ดูสถานะล่าสุด</button></p>'
  else html=`<h3>ยังไม่ยืนยันการชำระเงิน</h3><p>บันทึกที่อยู่แล้ว กรุณาอย่าโอนซ้ำ</p><p id="result" role="status"></p><button class="primary" onclick="sendData('status')">อัปเดตสถานะ</button>`
  $('next').innerHTML=html+'<p><a target="_blank" href="https://line.me/R/oaMessage/%40saijaitshirt/?'+encodeURIComponent('สอบถามออเดอร์ '+order.id)+'">ติดต่อร้านทาง LINE '+icon('external')+'</a></p><button onclick="resetOrder()">เริ่มออเดอร์ใหม่</button>'
@@ -219,6 +219,14 @@ async function sendData(action,data=new FormData()){
  const msg=document.createElement('p');msg.textContent=action==='status'?'กำลังตรวจสอบสลิป…':'กำลังบันทึก…';if(!feedback)$('next').prepend(msg)
  try{
  data.set('action',action)
+ if(['address','status'].includes(action)){
+  try{
+   const user=JSON.parse(localStorage.getItem('sj-line-session-v2'))
+   if(user?.profile?.userId&&user.expiresAt>Date.now()/1000){
+    data.set('lineSession',user.session);data.set('lineUser',user.profile.userId)
+   }
+  }catch{}
+ }
  if(action!=='create'){let saved=JSON.parse(localStorage.sj);data.set('id',saved.id);data.set('token',saved.token)}
  const r=await fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/design/order',{method:'POST',headers:{'X-Shop':'saijai'},body:data,signal:action==='status'?AbortSignal.timeout(32000):undefined})
  if(!r.ok&&r.headers.get('content-type')?.includes('application/json'))throw Error((await r.json()).error)

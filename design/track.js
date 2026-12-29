@@ -1,7 +1,8 @@
 const el=id=>document.getElementById(id)
 const api='https://saijai-t-shirt-bot-production.up.railway.app/api/design/order'
-const id=location.hash.slice(1)
-const saved=JSON.parse(localStorage.getItem('sj:'+id)||'null')
+const [id,expiry,signature]=location.hash.slice(1).split('.')
+const shared=!!expiry
+const saved=shared?{id,token:expiry+'.'+signature}:JSON.parse(localStorage.getItem('sj:'+id)||'null')
 const carriers={'SPX Express':'https://spx.co.th/','Flash Express':'https://www.flashexpress.co.th/','ไปรษณีย์ไทย':'https://track.thailandpost.co.th/','J&T Express':'https://www.jtexpress.co.th/','KEX':'https://th.kex-express.com/'}
 let previous='',busy=false
 const stamp=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})
@@ -9,7 +10,7 @@ async function read(action,extra={}){
  const data=new FormData()
  for(const [k,v] of Object.entries({...saved,action,...extra}))data.set(k,v)
  const r=await fetch(api,{method:'POST',headers:{'X-Shop':'saijai'},body:data,signal:AbortSignal.timeout(15000)})
- if(!r.ok)throw Error()
+ if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
 async function update(){
@@ -17,7 +18,13 @@ async function update(){
  if(!saved||saved.id!==id){el('toast').textContent='เปิดจากเครื่องและเบราว์เซอร์ที่สั่งซื้อ หรือติดต่อร้านพร้อมเลขออเดอร์';return}
  busy=true;el('refresh').disabled=true
  try{
- const o=await read('restore')
+ const o=await read(shared?'track':'restore')
+ if(!shared){
+  el('receipt').hidden=false
+  el('claim').hidden=!!o.receiptSent
+  if(o.receiptSent){el('receiptNote').textContent='ส่งใบยืนยันไปที่ LINE แล้ว';el('chat').hidden=true}
+  else if(!el('receiptNote').textContent)el('receiptNote').textContent='แตะปุ่มแล้วกดส่งข้อความที่เตรียมไว้ในแชท SAIJAI T-Shirt เพื่อรับลิงก์ติดตาม'
+ }
  if(!o.verified||!o.complete){location.replace('./');return}
  document.querySelector('main').hidden=false
  const [stage,number]=o.stage||['รอออกแบบ','']
@@ -51,10 +58,23 @@ async function update(){
  el('notice').textContent=o.subscribed?'ปิดแจ้งเตือนแล้ว':'เปิดแจ้งเตือนแล้ว';update()
  }catch{el('notice').textContent='ตั้งค่าไม่ได้ กรุณาตรวจสิทธิ์แจ้งเตือนของเบราว์เซอร์'}
  }}
- }catch{el('toast').textContent='โหลดสถานะไม่ได้ กำลังลองใหม่ใน 30 วินาที'}finally{busy=false;el('refresh').disabled=false}
+ }catch(e){if(shared&&['403','404'].includes(e.message)){el('toast').textContent='ลิงก์หมดอายุหรือไม่ถูกต้อง กรุณาติดต่อร้าน';return}el('toast').textContent='โหลดสถานะไม่ได้ กำลังลองใหม่ใน 30 วินาที'}finally{busy=false;el('refresh').disabled=false}
 }
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('number').textContent);el('copy').textContent='คัดลอกแล้ว'}catch{el('copy').textContent='กดค้างที่เลขเพื่อคัดลอก'}}
 el('refresh').onclick=update
 setInterval(()=>{if(!document.hidden)update()},30000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
 update()
+
+el('claim').onclick=async()=>{
+ el('claim').disabled=true
+ try{
+  const r=await read('claim')
+  if(!r.code){await update();return}
+  el('chat').href='https://line.me/R/oaMessage/%40saijaitshirt/?'+encodeURIComponent('รับใบยืนยัน '+id+' '+r.code)
+  el('chat').hidden=false
+  el('receiptNote').textContent='กดส่งข้อความใน LINE ภายใน 10 นาที รหัสใช้ได้ครั้งเดียว กรุณาอย่าส่งต่อ'
+  location.href=el('chat').href
+ }catch{el('receiptNote').textContent='ขอรหัสไม่ได้ กรุณาลองใหม่'}
+ finally{el('claim').disabled=false}
+}
