@@ -33,7 +33,7 @@ async function update(){
  el('parcel').hidden=!number;el('number').textContent=number
  el('link').hidden=!Object.hasOwn(carriers,o.carrier);el('link').href=carriers[o.carrier]||'#'
  el('history').replaceChildren()
- for(const h of [...(o.history||[])].reverse()){const p=document.createElement('p');p.textContent=h.stage+' · '+stamp(h.at);el('history').append(p)}
+ for(const h of [...(o.history||[])].reverse()){const p=document.createElement('p');p.textContent=h.stage+' · '+stamp(h.at)+(h.source==='17TRACK'?' · 17TRACK':'');el('history').append(p)}
  const paid=document.createElement('p');paid.textContent='ยืนยันการชำระเงินแล้ว';el('history').append(paid)
  const sig=JSON.stringify([stage,number,o.carrier])
  if(previous!==sig){el('toast').textContent=previous?'อัปเดตใหม่ • '+stage:sessionStorage.removeItem('sjPaid:'+id)||'ชำระเงินสำเร็จ • บันทึกที่อยู่แล้ว';previous=sig}
