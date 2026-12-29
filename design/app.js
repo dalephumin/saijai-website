@@ -174,6 +174,7 @@ function openBag(){
  else if(order.verified)html='<h3 style="color:#137348">ยืนยันการชำระเงินแล้ว • '+money(order.total)+'</h3>บันทึกที่อยู่แล้ว<p>เริ่มคิว '+thai(order.dates[0])+'</p><h3>ส่งแบบ '+thai(order.dates[1])+'</h3>เริ่มจัดส่ง '+thai(order.dates[2])+'<p><button class="link" onclick="sendData(\'restore\')">ดูสถานะล่าสุด</button></p>'
  else html=`<h3>ยังไม่ยืนยันการชำระเงิน</h3><p>บันทึกที่อยู่แล้ว กรุณาอย่าโอนซ้ำ</p><p id="result" role="status"></p><button class="primary" onclick="sendData('status')">อัปเดตสถานะ</button>`
  $('next').innerHTML=html+'<p><a target="_blank" href="https://line.me/R/oaMessage/%40saijaitshirt/?'+encodeURIComponent('สอบถามออเดอร์ '+order.id)+'">ติดต่อร้านทาง LINE '+icon('external')+'</a></p><button onclick="resetOrder()">เริ่มออเดอร์ใหม่</button>'
+ if(order.verified&&order.complete){const link=document.createElement('a');link.href='track.html#'+order.id;link.textContent='ติดตามพัสดุและเปิดแจ้งเตือน ›';$('next').prepend(link)}
  if(order.verified&&order.stage){const note=document.createElement('h3');note.textContent=order.stage.filter(Boolean).join(' • ');$('next').prepend(note)}
  if($('result'))$('result').textContent=order.statusMessage|| (order.auto?'กดอัปเดตเพื่อตรวจสลิปเดิมอีกครั้ง':'รอร้านตรวจยอด')
  if(!order.slip){
@@ -225,6 +226,10 @@ async function sendData(action,data=new FormData()){
  order=await r.json()
  if(action==='status'&&!order.verified){order.statusMessage=new Date().toLocaleTimeString('th-TH')+' • '+(order.auto?'ยังยืนยันยอดไม่ได้ ระบบจะลองตรวจอีกครั้งเมื่อกดอัปเดต':'ยังรอร้านตรวจยอดโอน')}
  localStorage.sj=JSON.stringify({id:order.id,token:order.token})
+ if(order.verified&&order.complete){
+  localStorage.setItem('sj:'+order.id,localStorage.sj)
+  if(action!=='restore'){location.assign('track.html#'+order.id);return}
+ }
  $('count').textContent=order.detail.items.reduce((a,x)=>a+x[2],0)
  $('design').reset();images=[];layers=[];stack=[];syncTools();showImages();$('above').value=$('below').value='';paint()
  openBag();$('bag').scrollTop=0
