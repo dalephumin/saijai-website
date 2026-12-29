@@ -2281,6 +2281,7 @@ function openWebOrders(){
     }
     if(!i.verified||!a)continue
     const dates=(row.schedule||i.dates).map((x,j)=>{const input=add(add(box,'label',['เริ่มคิว','ส่งแบบ','จัดส่ง'][j]),'input','');input.type='date';input.value=x;return input})
+    add(box,'h3','จัดส่งสินค้า')
     const stage=add(box,'select','')
     for(const s of ['รอออกแบบ','กำลังออกแบบ','ส่งแบบแล้ว','กำลังผลิต','จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย','จัดส่งสำเร็จ'])add(stage,'option',s)
     if(row.stage)stage.value=row.stage
@@ -2294,14 +2295,49 @@ function openWebOrders(){
     }
     stage.onchange=carrier.onchange=showTracking;showTracking()
     const tracking=add(box,'input','');tracking.placeholder='เลขพัสดุ';tracking.value=row.tracking||''
-    add(box,'button','บันทึก').onclick=async()=>{
+    const actions=add(box,'div','')
+    const save=add(actions,'button','บันทึก')
+    const shipping=()=>stage.selectedIndex>=4
+    function label(){save.textContent=shipping()?'บันทึกและแจ้งจัดส่ง':'บันทึก'}
+    stage.addEventListener('change',label);label()
+    const copy=add(actions,'button','คัดลอกข้อความพร้อมลิงก์')
+    copy.hidden=!row.tracking||!shipping()
+    const feedback=add(box,'p','')
+    feedback.setAttribute('role','status')
+    copy.onclick=async()=>{
+     try{
+      const {text}=await api('/web-orders/'+row.id+'/shipping-link')
+      try{await navigator.clipboard.writeText(text);feedback.textContent='คัดลอกแล้ว ส่งให้เจ้าของออเดอร์ '+row.id+' เท่านั้น'}
+      catch{feedback.textContent=text;feedback.style.overflowWrap='anywhere'}
+     }catch(e){feedback.textContent=e.message}
+    }
+    const print=add(actions,'button','พิมพ์ที่อยู่')
+    print.onclick=()=>{
+     const w=window.open('','_blank')
+     if(!w){feedback.textContent='อนุญาตหน้าต่างใหม่เพื่อพิมพ์ที่อยู่';return}
+     w.opener=null
+     const page=w.document
+     page.title=row.id
+     page.body.style.cssText='font:18px/1.6 system-ui;white-space:pre-wrap;overflow-wrap:anywhere'
+     page.body.textContent=['ผู้รับ',a.name,a.phone,a.address,'',row.id,i.lines.join(' / '),i.carrier||'',row.tracking||''].join('\n')
+     w.print()
+    }
+    save.onclick=async()=>{
+     save.disabled=true
+     tracking.value=tracking.value.trim().toUpperCase()
+     if(shipping()&&(!carrier.value||!/^[A-Z0-9-]{5,50}$/.test(tracking.value))){feedback.textContent='เลือกขนส่งและกรอกเลขพัสดุให้ถูกต้อง';save.disabled=false;return}
+     if(shipping()&&!confirm('ยืนยัน '+row.id+' · '+stage.value+' · '+carrier.value+' '+tracking.value+' หากมีการเปลี่ยนแปลง ระบบจะแจ้งลูกค้าที่เชื่อมไว้')){save.disabled=false;return}
+     feedback.textContent='กำลังบันทึก…'
      try{
       if(dates.some(x=>!x.value))throw Error('กรุณาระบุวันที่ให้ครบ')
       if(autoTracking&&carrier.value!=='อื่น ๆ'&&['จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย'].includes(stage.value)&&!/^[A-Za-z0-9-]{5,50}$/.test(tracking.value.trim()))throw Error('ตรวจเลขพัสดุและลบช่องว่าง')
-      const savedOrder=await api('/web-orders/'+row.id,{method:'POST',body:JSON.stringify({stage:stage.value,carrier:carrier.value,tracking:tracking.value,dates:dates.map(x=>x.value)})})
+      const savedOrder=await api('/web-orders/'+row.id,{method:'POST',body:JSON.stringify({original:[row.stage,row.tracking,i.carrier],stage:stage.value,carrier:carrier.value,tracking:tracking.value,dates:dates.map(x=>x.value)})})
       if(row.tracking!==tracking.value.trim()||i.carrier!==carrier.value){i.parcelSync=null;showTracking()}
+      row.stage=stage.value;row.tracking=tracking.value;i.carrier=carrier.value
+      copy.hidden=!shipping()
+      feedback.textContent=({accepted:'บันทึกแล้ว • LINE รับข้อความแล้ว',unlinked:'บันทึกแล้ว • ยังไม่มี LINE ที่เชื่อมกับรายการนี้ กรุณาคัดลอกข้อความส่งให้ลูกค้า',failed:'บันทึกแล้ว • ส่ง LINE ไม่สำเร็จ กรุณาคัดลอกข้อความส่งให้ลูกค้า'})[savedOrder.line]||'บันทึกแล้ว'
       result.textContent=savedOrder.pushFailed?'บันทึกแล้ว แต่ส่งแจ้งเตือนไม่สำเร็จ':'บันทึกแล้ว';title.textContent=[row.id,a.name,'฿'+i.total.toLocaleString(),'ยืนยันยอดแล้ว',stage.value].join(' · ')
-     }catch(e){result.textContent=e.message}
+     }catch(e){feedback.textContent=e.message}finally{save.disabled=false}
     }
    }
    if(offset)add(foot,'button','ก่อนหน้า').onclick=()=>load(offset-50)
