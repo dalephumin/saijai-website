@@ -2252,7 +2252,7 @@ function openWebOrders(){
   const id=++seq
   note.textContent='กำลังโหลด…';list.replaceChildren();foot.replaceChildren()
   try{
-   const {rows}=await api('/web-orders?q='+encodeURIComponent(q)+'&offset='+offset)
+   const {rows,autoTracking}=await api('/web-orders?q='+encodeURIComponent(q)+'&offset='+offset)
    if(id!==seq||!dialog.open)return
    note.textContent=rows.length?'รายการ '+(offset+1)+'–'+(offset+rows.length):'ไม่พบออเดอร์'
    for(const row of rows){
@@ -2286,11 +2286,19 @@ function openWebOrders(){
     const carrier=add(box,'select','')
     for(const value of ['','SPX Express','Flash Express','ไปรษณีย์ไทย','J&T Express','KEX','อื่น ๆ'])add(carrier,'option',value||'เลือกขนส่ง').value=value
     carrier.value=i.carrier||''
+    const hint=add(box,'p','')
+    function showTracking(){
+     const meta=i.parcelSync
+     hint.textContent=!autoTracking?'ติดตามด้วยตนเอง • ยังไม่ได้เชื่อม 17TRACK':carrier.value==='อื่น ๆ'?'ขนส่งนี้ต้องอัปเดตเอง':stage.value==='จัดส่งสำเร็จ'?'สิ้นสุดการติดตาม':!['จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย'].includes(stage.value)?'เลือกจัดส่งแล้วและกรอกเลขเพื่อเริ่มติดตาม':'17TRACK • '+(meta?.checked?({Error:'ตรวจไม่ได้ กรุณาเช็กเลขและบัญชี',Exception:'พบปัญหา กรุณาตรวจสอบกับขนส่ง',Pending:'รอข้อมูลขนส่ง'}[meta.status]||'ตรวจแล้ว')+' · '+new Date(meta.checked).toLocaleString('th-TH'):'รอตรวจครั้งแรก')
+    }
+    stage.onchange=carrier.onchange=showTracking;showTracking()
     const tracking=add(box,'input','');tracking.placeholder='เลขพัสดุ';tracking.value=row.tracking||''
     add(box,'button','บันทึก').onclick=async()=>{
      try{
       if(dates.some(x=>!x.value))throw Error('กรุณาระบุวันที่ให้ครบ')
+      if(autoTracking&&carrier.value!=='อื่น ๆ'&&['จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย'].includes(stage.value)&&!/^[A-Za-z0-9-]{5,50}$/.test(tracking.value.trim()))throw Error('ตรวจเลขพัสดุและลบช่องว่าง')
       const savedOrder=await api('/web-orders/'+row.id,{method:'POST',body:JSON.stringify({stage:stage.value,carrier:carrier.value,tracking:tracking.value,dates:dates.map(x=>x.value)})})
+      if(row.tracking!==tracking.value.trim()||i.carrier!==carrier.value){i.parcelSync=null;showTracking()}
       result.textContent=savedOrder.pushFailed?'บันทึกแล้ว แต่ส่งแจ้งเตือนไม่สำเร็จ':'บันทึกแล้ว';title.textContent=[row.id,a.name,'฿'+i.total.toLocaleString(),'ยืนยันยอดแล้ว',stage.value].join(' · ')
      }catch(e){result.textContent=e.message}
     }
