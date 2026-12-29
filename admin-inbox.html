@@ -1059,6 +1059,7 @@ html.daleDock :is(#inbox,#sjSocial) .sjDock b{top:6px}
 <button type="button" class="menu-choice" id="allReplies"><span class="menu-icon reply-icon" aria-hidden="true"></span><span class="menu-label">ข้อความตอบกลับ</span><span class="menu-arrow" aria-hidden="true"></span></button>
 <button type="button" class="menu-choice" id="presence" aria-pressed="false"><span class="menu-icon live-icon" aria-hidden="true"></span><span class="menu-label" id="presenceLabel">เปิดรับแชทสด</span><span class="menu-arrow" aria-hidden="true"></span></button>
 <button type="button" class="menu-choice" id="tagDirectory"><span class="menu-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1"/></svg></span><span class="menu-label">แท็ก</span><span class="menu-arrow"></span></button>
+<button type="button" class="menu-choice" id="shopOrders" style="display:none"><span class="menu-label">ออเดอร์เว็บ</span></button>
 <button type="button" class="menu-choice" id="logout"><span class="menu-icon" aria-hidden="true">⇥</span><span class="menu-label">ออกจากระบบ</span><span class="menu-arrow" aria-hidden="true"></span></button>
 </nav></div></header>
 <div class="inbox-grid"><nav id="deskRail" aria-label="เมนูแชท"></nav><aside class="sidebar"><div class="room-heading"><h2>กล่องข้อความ</h2><p class="muted">รายการห้องสนทนาล่าสุด</p><input id="roomSearch" type="search" placeholder="ค้นหา" aria-label="ค้นหาห้องสนทนา"></div><div id="rooms" class="rooms"></div></aside>
@@ -1205,12 +1206,12 @@ async function api(path,options={}){
  return data
 }
 function clearFile(){$('fileInput').value='';$('attachNote').textContent='';$('removeFile').hidden=true;pendingRef=null}
-function showApp(){ $('sjNav').hidden=!(me?.role==='admin'&&me.username==='dale'); $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
+function showApp(){ $('shopOrders').style.display=me?.role==='admin'?'':'none'; $('sjNav').hidden=!(me?.role==='admin'&&me.username==='dale'); $('login').hidden=true;$('inbox').hidden=false;$('replyTools').hidden=!selected;$('sendForm').hidden=!selected}
 function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active));$('presenceLabel').textContent=active?'หยุดรับแชทสด':'เปิดรับแชทสด';if(me)$('adminLabel').textContent=me.displayName+' · '+(active?'กำลังรับแชทสด':'ตัวช่วยตอบแทนร้าน')}
 window.addEventListener('storage',e=>{
  if(e.key===tokenKey&&token&&e.oldValue===token&&e.newValue!==token)logout(false);
 });
-function logout(clear=true){delete $('inbox').dataset.unread;updateDock();$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+function logout(clear=true){document.getElementById('webOrders')?.close();delete $('inbox').dataset.unread;updateDock();$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;const stop=loginProgress('กำลังเข้าสู่ระบบ…');try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init(r.admin)}catch(err){$('loginError').textContent=err.name==='TimeoutError'?'เซิร์ฟเวอร์ตอบช้า กรุณาลองอีกครั้ง':err.message}finally{stop();button.disabled=false}};
 $('logout').onclick=async()=>{closeHeaderMenu();const request=api('/logout',{method:'POST',body:'{}',keepalive:true});logout();await request.catch(()=>{if(!token)$('loginError').textContent='ออกจากเครื่องแล้ว แต่ยืนยันการออกจากระบบกับเซิร์ฟเวอร์ไม่ได้'})};
 function loginProgress(label){
@@ -2226,6 +2227,80 @@ function setHeaderMenu(open, restoreFocus=false){
  toggle.setAttribute('aria-label',open?'ปิดการตั้งค่า':'ตั้งค่าแชท');
  if(!open&&restoreFocus)toggle.focus({preventScroll:true});
 }
+function openWebOrders(){
+ if(me?.role!=='admin')return
+ closeHeaderMenu()
+ const dialog=document.createElement('dialog')
+ dialog.id='webOrders'
+ dialog.innerHTML=`<style>
+ #webOrders{width:min(720px,94vw);height:88dvh;padding:20px;border:0;border-radius:18px;color:#122748;background:#f3f5fa;margin:auto;overflow:auto}
+ #webOrders::backdrop{background:#08193da8}
+ #webOrders article{background:white;border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+ #webOrders :is(input,select,button){font:inherit;padding:9px;border:1px solid #ccd4df;border-radius:9px;margin:3px;max-width:95%;background:white;color:#142847}
+ #webOrders button{background:#132848;color:white;cursor:pointer}
+ #webOrders summary{cursor:pointer;font-weight:700}
+ #webOrders label{display:block}
+ </style><button style="float:right" data-close>ปิด</button><h2>ออเดอร์เว็บ</h2><form><input placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form><p role="status"></p><section></section><footer></footer>`
+ document.body.append(dialog)
+ dialog.showModal()
+ dialog.onclose=()=>dialog.remove()
+ dialog.querySelector('[data-close]').onclick=()=>dialog.close()
+ const list=dialog.querySelector('section'),note=dialog.querySelector('p'),foot=dialog.querySelector('footer')
+ function add(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
+ let q='',seq=0
+ async function load(offset){
+  const id=++seq
+  note.textContent='กำลังโหลด…';list.replaceChildren();foot.replaceChildren()
+  try{
+   const {rows}=await api('/web-orders?q='+encodeURIComponent(q)+'&offset='+offset)
+   if(id!==seq||!dialog.open)return
+   note.textContent=rows.length?'รายการ '+(offset+1)+'–'+(offset+rows.length):'ไม่พบออเดอร์'
+   for(const row of rows){
+    const i=row.info,d=i.detail,a=i.address
+    const box=add(add(list,'article',''),'details','')
+    const title=add(box,'summary',[row.id,a?.name,'฿'+i.total.toLocaleString(),i.verified?'ยืนยันยอดแล้ว':'รอตรวจยอด',row.stage].filter(Boolean).join(' · '))
+    title.style.color=i.verified?'#087053':'#a32035'
+    add(box,'p',i.created.slice(0,16).replace('T',' ')+' · '+d.package)
+    add(box,'p',i.lines.join(' / '))
+    add(box,'p','ด้านบน '+(d.top||'–')+' · ด้านล่าง '+(d.bottom||'–'))
+    add(box,'p',a?[a.name,a.phone,a.address].join(' · '):'รอที่อยู่')
+    const result=add(box,'p','')
+    for(const name of row.files){
+     add(box,'button',name==='slip'?'โหลดสลิป':Number(name)===d.photos?'โหลดแบบ':'โหลดรูป '+(Number(name)+1)).onclick=async()=>{
+      try{
+       const res=await fetch(API+'/web-orders/'+row.id+'/'+name,{headers:{Authorization:'Bearer '+token},cache:'no-store'})
+       if(!res.ok)throw Error()
+       const blob=await res.blob()
+       if(!dialog.open)return
+       const link=document.createElement('a')
+       link.href=URL.createObjectURL(blob);link.download=row.id+'-'+name+'.'+blob.type.split('/')[1];link.click()
+       setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      }catch{result.textContent='ดาวน์โหลดไม่ได้ กรุณาลองอีกครั้ง'}
+     }
+    }
+    if(!i.verified||!a)continue
+    const dates=(row.schedule||i.dates).map((x,j)=>{const input=add(add(box,'label',['เริ่มคิว','ส่งแบบ','จัดส่ง'][j]),'input','');input.type='date';input.value=x;return input})
+    const stage=add(box,'select','')
+    for(const s of ['รอออกแบบ','กำลังออกแบบ','ส่งแบบแล้ว','กำลังผลิต','จัดส่งแล้ว'])add(stage,'option',s)
+    if(row.stage)stage.value=row.stage
+    const tracking=add(box,'input','');tracking.placeholder='เลขพัสดุ';tracking.value=row.tracking||''
+    add(box,'button','บันทึก').onclick=async()=>{
+     try{
+      if(dates.some(x=>!x.value))throw Error('กรุณาระบุวันที่ให้ครบ')
+      await api('/web-orders/'+row.id,{method:'POST',body:JSON.stringify({stage:stage.value,tracking:tracking.value,dates:dates.map(x=>x.value)})})
+      result.textContent='บันทึกแล้ว';title.textContent=[row.id,a.name,'฿'+i.total.toLocaleString(),'ยืนยันยอดแล้ว',stage.value].join(' · ')
+     }catch(e){result.textContent=e.message}
+    }
+   }
+   if(offset)add(foot,'button','ก่อนหน้า').onclick=()=>load(offset-50)
+   if(rows.length===50)add(foot,'button','ถัดไป').onclick=()=>load(offset+50)
+  }catch(e){note.textContent=e.message}
+ }
+ dialog.querySelector('form').onsubmit=e=>{e.preventDefault();q=dialog.querySelector('input').value.trim();load(0)}
+ load(0)
+}
+$('shopOrders').onclick=openWebOrders
+
 function closeHeaderMenu(restoreFocus=false){
  if(!$('headerActions').hidden)setHeaderMenu(false,restoreFocus);
 }
