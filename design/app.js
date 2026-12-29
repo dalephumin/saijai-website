@@ -1,0 +1,280 @@
+const $=id=>document.getElementById(id),money=n=>'฿'+n.toLocaleString('en-US'),thai=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{dateStyle:'long'})
+let catalog,p=0,c=0,quantities=Array(9).fill(0),items=[],images=[],order,review=false
+const colors=['สีดำ','สีขาว'],assets=['tee0','tee1'],url=i=>'assets/'+assets[i]+'.webp'
+
+let model=0,closeView=false
+const drafts=[quantities,Array(4).fill(0)]
+const groupCount=()=>items.reduce((n,r)=>n+(r[3]===p?r[2]:0),0)
+const limit=()=>catalog[p].limit||10
+const cartPackage=()=>items.some(r=>r[3]===0)?0:(items[0]?.[3]??p)
+function ageGroup(kids){
+ if(!catalog||kids===(p===4))return
+ let next=kids?4:$('pack').selectedIndex
+ if(items.length && (next!==0&&next!==4||items.some(r=>![0,4].includes(r[3])))){
+  if(!confirm('เสื้อเด็กใช้แพ็กเกจ Bootleg สกรีน 1 ด้านเท่านั้น ต้องการล้างตะกร้าเพื่อเปลี่ยนประเภทงานหรือไม่?'))return
+  items=[]
+ }
+ p=next
+ quantities=drafts[Number(kids)]
+ displayModel();render()
+}
+function setModel(i){
+ model=i
+ displayModel()
+}
+// The shirt, artwork and watermark share one camera transform.
+const frame=$('modelFrame')
+const stage=frame.parentElement
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let camera
+function cameraMoving(){return camera?.playState==='running'}
+function frameCamera(){
+ const mobile=matchMedia('(max-width:950px)').matches
+ const zoom=Math.max(1.25,Math.min(stage.clientWidth*(mobile?1.7:1.58),frame.clientHeight*1.45)/frame.clientWidth)
+ frame.style.setProperty('--focus-scale',zoom)
+}
+new ResizeObserver(frameCamera).observe(stage)
+new ResizeObserver(frameCamera).observe(frame)
+function focusChest(near){
+ if(near===closeView)return
+ frameCamera()
+ const start=getComputedStyle(frame).transform
+ camera?.cancel()
+ closeView=near
+ stage.classList.toggle('closeView',near)
+ if(!reducedMotion.matches){
+  const end=getComputedStyle(frame).transform
+  const from=new DOMMatrix(start==='none'?undefined:start)
+  const to=new DOMMatrix(end==='none'?undefined:end)
+  const middle=from.translate((to.e-from.e)*.54/from.a,(to.f-from.f)*.54/from.a)
+  // Only the close-up follows an arc.
+  const ratio=Math.hypot(to.a,to.b)/Math.hypot(from.a,from.b)
+  const mid=middle.translate(12,0).rotate(-6-Math.atan2(from.b,from.a)*180/Math.PI).scale(1+(ratio-1)*.54)
+  const frames=near
+   ? [{transform:start},{transform:mid.toString(),offset:.54},{transform:end}]
+   : [{transform:start},{transform:end}]
+  camera=frame.animate(frames,
+    {duration:near?690:560,easing:'cubic-bezier(.42,0,.16,1)'})
+ }
+ document.querySelectorAll('.viewModes button').forEach((b,i)=>b.setAttribute('aria-pressed',near===!!i))
+}
+function displayModel(){
+ const kids=p===4
+ const names=kids?['เด็กชาย','เด็กหญิง']:['ผู้ชาย','ผู้หญิง']
+ const prefix=kids?(c?'kids-f48e':'kids-8c43'):(c?'41fa':'1bf')
+ const src='assets/'+prefix+'-'+model+'.webp'
+ $('modelFrame').classList.toggle('kids',kids)
+ document.querySelectorAll('.ageTabs,.priceCards').forEach(group=>Array.from(group.children).forEach((button,i)=>button.setAttribute('aria-pressed',kids===!!i)))
+ $('hero').src=src
+ $('hero').alt=names[model]+' เสื้อคอกลม'+colors[c]
+ $('modelFrame').classList.toggle('female',!!model)
+ document.querySelectorAll('#models button').forEach((b,i)=>{
+  b.setAttribute('aria-pressed',model===i)
+  b.firstChild.src='assets/'+prefix+'-'+i+'.webp';b.lastChild.textContent=names[i]
+ })
+}
+function choose(i){
+ c=i;paint()
+ displayModel()
+ $('color').textContent=colors[c]
+ Array.from($('colors').children).forEach((el,j)=>el.classList.toggle('on',j===c))
+ $('thumbs').innerHTML=assets.map((_,j)=>'<button aria-pressed="'+(i===j)+'" onclick="choose('+j+')"><i></i>'+colors[j]+'</button>').join('')
+}
+function render(){
+ $('typing').hidden=p===2
+ for(const name of ['top','bottom'])$('design').elements[name].parentElement.hidden=p===2
+ $('hint').textContent=p===2?'แนบไฟล์แบบ 1–5 ภาพ':'แนบรูปสำหรับออกแบบ 3–5 ภาพ'
+ paint()
+ const product=catalog[p]
+ $('title').textContent=['Bootleg Tee','Bootleg Duo','Custom Tee','DTF Tee','Kids Bootleg'][p]
+ $('desc').textContent=['ออกแบบจากรูปของคุณ • Gildan Premium Cotton 100%','ออกแบบจากรูปของคุณ • สกรีนทั้งหน้าและหลัง','ส่งไฟล์ลายของคุณให้ร้านสกรีน','พิมพ์ภาพถ่ายและงานไล่เฉดสี • Gildan Premium Cotton 100%','เสื้อเด็กพร้อมออกแบบ Vintage / Bootleg • รอบอก 24–30 นิ้ว'][p]
+ $('pack').parentElement.hidden=p===4
+ const range=prod=>money(prod.sizes[0].price)+'–'+money(prod.sizes.at(-1).price)
+ $('price').textContent=range(catalog[$('pack').selectedIndex])
+ $('kidPrice').textContent=range(catalog[4])
+ $('sizes').classList.toggle('kids',p===4)
+ $('sizes').innerHTML=product.sizes.map(({size,price},i)=>`
+ <div class="sizebox" role="group" aria-label="ไซส์ ${size}">
+ <button class="sizehead" onclick="change(${i},1)"><strong>${size}</strong>${p===4?'<span>อก '+product.sizes[i].chest+'″</span>':''}<small>${money(price)}</small></button>
+ <div class="counter"><button aria-label="ลด ${size}" onclick="change(${i},-1)">${icon('minus')}</button><b>0</b><button aria-label="เพิ่ม ${size}" onclick="change(${i},1)">${icon('plus')}</button></div></div>`).join('')
+ updateCounts()
+}
+function updateCounts(){
+ const count=groupCount()
+ const selectedCount=quantities.reduce((a,q)=>a+q,0)
+ $('count').textContent=items.reduce((a,r)=>a+r[2],0)
+ $('qty').textContent=selectedCount
+ $('total').textContent=money(quantities.reduce((a,q,i)=>a+q*catalog[p].sizes[i].price,0))
+ $('addAll').disabled=!selectedCount
+ $('selection').textContent=quantities.map((q,i)=>q?catalog[p].sizes[i].size+' × '+q:'').filter(Boolean).join('  ·  ')||'เลือกไซส์และจำนวน'
+ $('checkout').textContent=selectedCount?'เพิ่มลงตะกร้า · '+selectedCount+' ตัว · '+$('total').textContent:'เลือกไซส์เพื่อสั่งซื้อ'
+ $('picker').querySelector('.basketline small').textContent=count?'เพิ่มได้อีก '+(limit()-count-selectedCount)+' ตัว':'สูงสุด '+limit()+' ตัวต่อแบบ'
+ Array.from($('sizes').children).forEach((box,i)=>{
+  box.classList.toggle('chosen',quantities[i]>0)
+  box.querySelector('.counter b').textContent=quantities[i]
+  const [head,minus,plus]=box.querySelectorAll('button')
+  minus.disabled=!quantities[i]
+  head.disabled=plus.disabled=count+selectedCount>=limit()
+ })
+}
+function change(i,delta){
+ if(delta>0&&groupCount()+Number($('qty').textContent)>=limit())return alert('รวมได้สูงสุด '+limit()+' ตัวต่อแบบ')
+ quantities[i]=Math.max(0,quantities[i]+delta)
+ updateCounts()
+}
+$('pack').onchange=e=>{
+ if(items.length&&!confirm('เปลี่ยนประเภทงานและล้างรายการในตะกร้าเดิม?')){e.target.selectedIndex=p;return}
+ items=[];p=e.target.selectedIndex;render()
+}
+function add(){
+ if(order){openBag();return}
+ if(!quantities.some(Boolean))return
+ quantities.forEach((q,i)=>{
+  if(!q)return
+  const row=items.find(r=>r[0]===c&&r[1]===i&&r[3]===p)
+  if(row)row[2]+=q
+  else items.push([c,i,q,p])
+ })
+ quantities.fill(0);review=false;render();openBag()
+}
+function openBag(){
+ if(!$('bag').open)$('bag').showModal()
+ const detail=order?.detail||{p:cartPackage(),items,top:$('design').elements.top.value,bottom:$('design').elements.bottom.value,photos:images.length}
+ let sum=0
+ let htmlRows=''
+ for(const group of [...new Set(detail.items.map(r=>r[3]??detail.p))].sort()){
+  const product=catalog[group]
+  let subtotal=0,rows=''
+  detail.items.forEach(([color,size,q,pkg=detail.p],i)=>{
+   if(pkg!==group)return
+   const item=product.sizes[size],amount=q*item.price
+   subtotal+=amount
+   rows+='<div class="item">'+colors[color]+' / '+item.size+'　'+money(item.price)+' × '+q+'<b>'+money(amount)+'</b>'+(!order&&!review?'<button aria-label="ลบ" onclick="items.splice('+i+',1);render();openBag()">' + icon('close') + '</button>':'')+'</div>'
+  })
+  sum+=subtotal
+  htmlRows+='<div class="groupTotal">'+(group===4?'เสื้อเด็ก':'เสื้อผู้ใหญ่')+'<b>'+money(subtotal)+'</b></div><small>'+product.name+'</small>'+rows
+ }
+ $('summary').innerHTML='<h2>'+(order?'คำสั่งซื้อ '+order.id:review?'ตรวจสอบคำสั่งซื้อ':'ตะกร้าของคุณ')+'</h2>'+(htmlRows||'ยังไม่มีสินค้า')+(detail.items.length?'<h3>รวม '+detail.items.reduce((a,row)=>a+row[2],0)+' ตัว · '+money(order?.total??sum)+'　<small>จัดส่งฟรี</small></h3>':'')
+ if(!review&&!order&&items.length&&[0,4].includes(p)&&[0,4].includes($('pack').selectedIndex)){
+  const more=document.createElement('button')
+  more.className='link';more.innerHTML=icon('plus')+(p===4?' เพิ่มเสื้อผู้ใหญ่แบบเดียวกัน':' เพิ่มเสื้อเด็กแบบเดียวกัน')
+  more.onclick=()=>{$('bag').close();ageGroup(p!==4);openPicker()}
+  $('summary').append(more)
+ }
+ $('design').hidden=!!order||review||!items.length
+ $('next').innerHTML=''
+ if(!review&&!order)return
+ const brief=document.createElement('p')
+ brief.textContent=detail.p===2?'ไฟล์แบบ '+detail.photos+' ภาพ':'ด้านบน '+(detail.top||'–')+' / ด้านล่าง '+(detail.bottom||'–')+' / รูป '+detail.photos+' ภาพ'
+ $('summary').append(brief);if(!order)$('summary').append(mockup(items[0][0]))
+ if(!order){$('next').innerHTML='<button class="link" onclick="review=false;openBag()">แก้ไขรายละเอียด</button><p>ร้านจะเก็บข้อมูลและรูปภาพเพื่อผลิตและจัดส่งสินค้า</p><button class="primary" onclick="submitOrder()">ยืนยันและดูข้อมูลโอนเงิน</button>';return}
+ let html=''
+ if(!order.slip)html=`<div class="pay"><b>พร้อมเพย์ · ${money(order.total)}</b><img src="${order.qr}" alt="QR พร้อมเพย์ตามยอดคำสั่งซื้อ"><a download="${order.id}.png" href="${order.qr}">บันทึก QR</a><p>ตรวจชื่อผู้รับและยอดก่อนโอน</p><strong id="receiver"></strong></div><details><summary>โอนผ่านเลขบัญชี</summary><p id="bankDetails"></p></details><p>${order.auto?'ร้านส่งสลิปให้ SlipOK ตรวจสอบ หากตรวจไม่ได้ ร้านจะตรวจยอดให้':'ร้านจะตรวจยอดหลังได้รับสลิป'}</p>`+'<form onsubmit="event.preventDefault();sendData(\'slip\',new FormData(this))"><label>แนบสลิปหลังโอนเงิน<input type="file" required name="slip" accept="image/png,image/jpeg,image/webp"></label><button class="primary">ส่งสลิปและกรอกที่อยู่</button></form>'
+ else if(!order.complete)html='<h3>'+(order.verified?'ยืนยันยอดแล้ว':'รับสลิปแล้ว รอร้านตรวจยอด')+' • ที่อยู่จัดส่ง</h3><form onsubmit="event.preventDefault();sendData(\'address\',new FormData(this))"><label>ชื่อผู้รับ<input name="name" autocomplete="name" maxlength="100" required></label><label>เบอร์โทร<input name="phone" type="tel" required pattern="0[0-9]{8,9}" placeholder="08xxxxxxxx"></label><label>ที่อยู่พร้อมรหัสไปรษณีย์<textarea name="address" minlength="10" maxlength="600" required></textarea></label><button class="primary">บันทึกที่อยู่</button></form>'
+ else if(order.verified)html='<h3 style="color:#137348">ยืนยันการชำระเงินแล้ว • '+money(order.total)+'</h3>บันทึกที่อยู่แล้ว<p>เริ่มคิว '+thai(order.dates[0])+'</p><h3>ส่งแบบ '+thai(order.dates[1])+'</h3>เริ่มจัดส่ง '+thai(order.dates[2])+'<p><button class="link" onclick="sendData(\'restore\')">ดูสถานะล่าสุด</button></p>'
+ else html=`<h3>ยังไม่ยืนยันการชำระเงิน</h3><p>บันทึกที่อยู่แล้ว กรุณาอย่าโอนซ้ำ</p><p id="result" role="status"></p><button class="primary" onclick="sendData('status')">อัปเดตสถานะ</button>`
+ $('next').innerHTML=html+'<p><a target="_blank" href="https://line.me/R/oaMessage/%40saijaitshirt/?'+encodeURIComponent('สอบถามออเดอร์ '+order.id)+'">ติดต่อร้านทาง LINE '+icon('external')+'</a></p><button onclick="resetOrder()">เริ่มออเดอร์ใหม่</button>'
+ if(order.verified&&order.stage){const note=document.createElement('h3');note.textContent=order.stage.filter(Boolean).join(' • ');$('next').prepend(note)}
+ if($('result'))$('result').textContent=order.statusMessage|| (order.auto?'กดอัปเดตเพื่อตรวจสลิปเดิมอีกครั้ง':'รอร้านตรวจยอด')
+ if(!order.slip){
+  $('receiver').textContent=order.bank[1]
+  $('bankDetails').textContent=order.bank.join(' · ')
+ }
+}
+function resetOrder(){
+ if(confirm('จดเลขออเดอร์ไว้แล้วใช่ไหม? การเริ่มใหม่จะล้างลิงก์ติดตามจากเครื่องนี้ แต่ไม่ยกเลิกออเดอร์เดิม')){localStorage.removeItem('sj');location.reload()}
+}
+$('files').onchange=e=>{
+ let selected=[...e.target.files];e.target.value=''
+ if(selected.length+images.length>5||selected.some(f=>f.size>8388608))return alert('แนบได้ไม่เกิน 5 รูป รูปละ 8 MB')
+ processFiles(selected)
+}
+function showImages(){
+ $('photos').replaceChildren()
+ images.forEach((file,i)=>{
+ let b=document.createElement('button'),im=new Image()
+ b.type='button';b.setAttribute('aria-label','ลบรูป '+(i+1));b.innerHTML=icon('close');im.src=URL.createObjectURL(file);im.onload=()=>URL.revokeObjectURL(im.src)
+ b.prepend(im);b.onclick=()=>{removeLayer(i)};$('photos').append(b)
+ })
+}
+$('design').onsubmit=e=>{e.preventDefault();if(processing)return;if(images.length<(p===2?1:3))return alert(p===2?'กรุณาแนบไฟล์แบบ':'กรุณาแนบรูปอย่างน้อย 3 ภาพ');review=true;openBag()}
+async function submitOrder(){
+ document.getElementById("next").querySelector('button.primary').disabled=true
+ let data=new FormData($('design'))
+ data.set('items',JSON.stringify(items));data.set('p',cartPackage())
+ images.forEach(f=>data.append('photo',f))
+ if(p===2){data.delete('top');data.delete('bottom')}
+ data.append('preview',await new Promise(resolve=>mockup(items[0][0],false).toBlob(resolve,'image/jpeg',.9)),'preview.jpg')
+ await sendData('create',data)
+ if(!order)openBag()
+}
+let busy=false
+async function sendData(action,data=new FormData()){
+ if(busy)return
+ busy=true
+ const feedback=action==='status'&&$('result')
+ if(feedback)feedback.textContent='กำลังตรวจสอบสลิป…'
+ $('next').inert=true
+ const msg=document.createElement('p');msg.textContent=action==='status'?'กำลังตรวจสอบสลิป…':'กำลังบันทึก…';if(!feedback)$('next').prepend(msg)
+ try{
+ data.set('action',action)
+ if(action!=='create'){let saved=JSON.parse(localStorage.sj);data.set('id',saved.id);data.set('token',saved.token)}
+ const r=await fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/design/order',{method:'POST',headers:{'X-Shop':'saijai'},body:data,signal:action==='status'?AbortSignal.timeout(32000):undefined})
+ if(!r.ok&&r.headers.get('content-type')?.includes('application/json'))throw Error((await r.json()).error)
+ if(!r.ok)throw Error(r.status===413?'ภาพใหญ่เกินกำหนด':'ตรวจสอบข้อมูลและไฟล์ภาพอีกครั้ง')
+ order=await r.json()
+ if(action==='status'&&!order.verified){order.statusMessage=new Date().toLocaleTimeString('th-TH')+' • '+(order.auto?'ยังยืนยันยอดไม่ได้ ระบบจะลองตรวจอีกครั้งเมื่อกดอัปเดต':'ยังรอร้านตรวจยอดโอน')}
+ localStorage.sj=JSON.stringify({id:order.id,token:order.token})
+ $('count').textContent=order.detail.items.reduce((a,x)=>a+x[2],0)
+ $('design').reset();images=[];layers=[];stack=[];syncTools();showImages();$('above').value=$('below').value='';paint()
+ openBag();$('bag').scrollTop=0
+ }catch(e){if(feedback)feedback.textContent=e instanceof TypeError||e.name==='TimeoutError'?'เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง':e.message;else alert(e.message)}finally{busy=false;msg.remove();$('next').inert=false}
+}
+fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/design/data').then(r=>r.json()).then(d=>{
+ catalog=d.catalog;choose(0);render()
+ $('date').textContent='รอบส่งแบบถัดไป '+thai(d.dates[1])+' • แก้แบบได้ 1 ครั้ง'
+ if(localStorage.sj)sendData('restore')
+})
+
+const picker=$('picker')
+function alignPicker(){
+ if(!picker.open)return
+ if(matchMedia('(max-width:800px)').matches){
+  picker.removeAttribute('style')
+  return
+ }
+ const trigger=$('sizeTrigger')
+ picker.style.width=Math.max(350,trigger.offsetWidth)+'px'
+ const height=picker.offsetHeight
+ const r=trigger.getBoundingClientRect()
+ const top=r.bottom+height+16<=innerHeight?r.bottom+8:
+  r.top>=height+16?r.top-height-8:(innerHeight-height)/2
+ picker.style.left=Math.min(r.left,innerWidth-picker.offsetWidth-16)+'px'
+ picker.style.top=Math.max(8,top)+'px'
+}
+function openPicker(){
+ if(order)return openBag()
+ if(!catalog)return
+ if(groupCount()>=limit())return openBag()
+ $('pickPhoto').src=mockup(c).toDataURL()
+ $('pickLabel').textContent=$('title').textContent+' · '+colors[c]
+ $('sizeTrigger').setAttribute('aria-expanded','true')
+ picker.showModal()
+ alignPicker()
+}
+picker.onclose=()=>$('sizeTrigger').setAttribute('aria-expanded','false')
+picker.onclick=e=>{
+ if(e.target!==picker)return
+ const r=picker.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)picker.close()
+}
+window.addEventListener('resize',alignPicker)
+
+// Keep browser zoom gestures separate from the artwork controls.
+document.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey)e.preventDefault()
+},{passive:false})
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&['+','=','-','0'].includes(e.key))e.preventDefault()
+})
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false})
