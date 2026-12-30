@@ -1,22 +1,26 @@
 const $=id=>document.getElementById(id),money=n=>'฿'+n.toLocaleString('en-US'),thai=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{dateStyle:'long'})
 let catalog,p=0,c=0,quantities=Array(9).fill(0),items=[],images=[],order,review=false
-const colors=['สีดำ','สีขาว'],assets=['tee0','tee1'],url=i=>'assets/'+assets[i]+'.webp'
-
+const colors=shirtOptions.map(option=>option.label)
+shirtOptions.forEach(({label,swatch},i)=>{
+ const b=document.createElement('button')
+ b.setAttribute('aria-label',label);b.style.background=swatch
+ b.onclick=()=>choose(i);$('colors').append(b)
+})
 let model=0,closeView=false
 const drafts=[quantities,Array(4).fill(0)]
 const cartCount=()=>items.reduce((n,r)=>n+r[2],0)
 const limit=()=>Math.min(10,catalog[p].limit||10)
 const cartPackage=()=>items.some(r=>r[3]===0)?0:(items[0]?.[3]??p)
 function ageGroup(kids){
- if(!catalog||kids===(p===4))return
+ if(processing||!catalog||kids===(p===4))return
  let next=kids?4:$('pack').selectedIndex
  if(items.length && (next!==0&&next!==4||items.some(r=>![0,4].includes(r[3])))){
   if(!confirm('เสื้อเด็กใช้แพ็กเกจ Bootleg สกรีน 1 ด้านเท่านั้น ต้องการล้างตะกร้าเพื่อเปลี่ยนประเภทงานหรือไม่?'))return
   items=[]
  }
- p=next
+ storeFace();p=next
  quantities=drafts[Number(kids)]
- displayModel();render()
+ loadFace(0);render()
 }
 function setModel(i){
  model=i
@@ -61,7 +65,8 @@ function focusChest(near){
 function displayModel(){
  const kids=p===4
  const names=kids?['เด็กชาย','เด็กหญิง']:['ผู้ชาย','ผู้หญิง']
- const prefix=kids?(c?'kids-f48e':'kids-8c43'):(c?'41fa':'1bf')
+ const prefix=kids?shirtOptions[c].kids:shirtOptions[c].adult
+ syncSide()
  const src='assets/'+prefix+'-'+model+'.webp'
  $('modelFrame').classList.toggle('kids',kids)
  document.querySelectorAll('.ageTabs,.priceCards').forEach(group=>Array.from(group.children).forEach((button,i)=>button.setAttribute('aria-pressed',kids===!!i)))
@@ -81,14 +86,15 @@ function displayModel(){
  })
 }
 function choose(i){
- c=i;paint()
+ if(c!==i)beforeEdit()
+ c=i;syncType();paint()
  displayModel()
  $('color').textContent=colors[c]
  Array.from($('colors').children).forEach((el,j)=>el.classList.toggle('on',j===c))
- $('thumbs').innerHTML=assets.map((_,j)=>'<button aria-pressed="'+(i===j)+'" onclick="choose('+j+')"><i></i>'+colors[j]+'</button>').join('')
+ $('thumbs').innerHTML=shirtOptions.map((option,j)=>'<button aria-pressed="'+(i===j)+'" onclick="choose('+j+')"><i style="background:'+option.swatch+'"></i>'+colors[j]+'</button>').join('')
 }
 function render(){
- $('typing').hidden=p===2
+ $('typePanel').hidden=$('typing').hidden=p===2
  for(const name of ['top','bottom'])$('design').elements[name].parentElement.hidden=p===2
  $('hint').textContent=p===2?'แนบไฟล์แบบ 1–5 ภาพ':'แนบรูปสำหรับออกแบบ 3–5 ภาพ'
  paint()
@@ -132,8 +138,13 @@ function change(i,delta){
  updateCounts()
 }
 $('pack').onchange=e=>{
+ if(processing){e.target.selectedIndex=p;return}
  if(items.length&&!confirm('เปลี่ยนประเภทงานและล้างรายการในตะกร้าเดิม?')){e.target.selectedIndex=p;return}
- items=[];p=e.target.selectedIndex;render()
+ changePackage(e.target.selectedIndex)
+}
+function changePackage(next){
+ storeFace();items=[];p=next;review=false
+ loadFace(0);render()
 }
 function add(){
  if(order){openBag();return}
@@ -174,10 +185,12 @@ function openBag(){
  }
  $('design').hidden=!!order||review||!items.length
  $('next').innerHTML=''
+ if(!order&&items.length&&p===1)refreshProofs()
  if(!review&&!order)return
  const brief=document.createElement('p')
  brief.textContent=detail.p===2?'ไฟล์แบบ '+detail.photos+' ภาพ':'ด้านบน '+(detail.top||'–')+' / ด้านล่าง '+(detail.bottom||'–')+' / รูป '+detail.photos+' ภาพ'
- $('summary').append(brief);if(!order)$('summary').append(mockup(items[0][0]))
+ if(order||p!==1)$('summary').append(brief)
+ if(!order&&p!==1)$('summary').append(mockup(items[0][0]))
  if(!order){$('next').innerHTML='<button class="link" onclick="review=false;openBag()">แก้ไขรายละเอียด</button><p>ร้านจะเก็บข้อมูลและรูปภาพเพื่อผลิตและจัดส่งสินค้า</p><button class="primary" onclick="submitOrder()">ยืนยันและดูข้อมูลโอนเงิน</button>';return}
  let html=''
  if(!order.slip)html=`<div class="pay"><b>พร้อมเพย์ · ${money(order.total)}</b><img src="${order.qr}" alt="QR พร้อมเพย์ตามยอดคำสั่งซื้อ"><a download="${order.id}.png" href="${order.qr}">บันทึก QR</a><p>ตรวจชื่อผู้รับและยอดก่อนโอน</p><strong id="receiver"></strong></div><details><summary>โอนผ่านเลขบัญชี</summary><p id="bankDetails"></p></details><p>${order.auto?'ร้านส่งสลิปให้ SlipOK ตรวจสอบ หากตรวจไม่ได้ ร้านจะตรวจยอดให้':'ร้านจะตรวจยอดหลังได้รับสลิป'}</p>`+'<form onsubmit="event.preventDefault();sendData(\'slip\',new FormData(this))"><label>แนบสลิปหลังโอนเงิน<input type="file" required name="slip" accept="image/png,image/jpeg,image/webp"></label><button class="primary">ส่งสลิปและกรอกที่อยู่</button></form>'
@@ -198,10 +211,12 @@ function resetOrder(){
 }
 $('files').onchange=e=>{
  let selected=[...e.target.files];e.target.value=''
- if(selected.length+images.length>5||selected.some(f=>f.size>8388608))return alert('แนบได้ไม่เกิน 5 รูป รูปละ 8 MB')
+ if(selected.length+storeFace().reduce((n,f)=>n+f.images.length,0)>5||selected.some(f=>f.size>8388608))return alert('แนบได้ไม่เกิน 5 รูป รูปละ 8 MB')
+ if(selected.some(f=>!["image/png","image/jpeg","image/webp"].includes(f.type)))return alert("กรุณาใช้ JPG, PNG หรือ WebP")
  processFiles(selected)
 }
 function showImages(){
+ refreshProofs()
  $('photos').replaceChildren()
  images.forEach((file,i)=>{
  let b=document.createElement('button'),im=new Image()
@@ -209,14 +224,20 @@ function showImages(){
  b.prepend(im);b.onclick=()=>{removeLayer(i)};$('photos').append(b)
  })
 }
-$('design').onsubmit=e=>{e.preventDefault();if(processing)return;if(images.length<(p===2?1:3))return alert(p===2?'กรุณาแนบไฟล์แบบ':'กรุณาแนบรูปอย่างน้อย 3 ภาพ');review=true;openBag()}
+$('design').onsubmit=e=>{e.preventDefault();if(processing)return;if(orderPhotos().length<(p===2?1:3))return alert(p===2?'กรุณาแนบไฟล์แบบ':'กรุณาแนบรูปอย่างน้อย 3 ภาพ');review=true;openBag()}
 async function submitOrder(){
  document.getElementById("next").querySelector('button.primary').disabled=true
  let data=new FormData($('design'))
  data.set('items',JSON.stringify(items));data.set('p',cartPackage())
- images.forEach(f=>data.append('photo',f))
+ orderPhotos().forEach(f=>data.append('photo',f))
  if(p===2){data.delete('top');data.delete('bottom')}
- data.append('preview',await new Promise(resolve=>mockup(items[0][0],false).toBlob(resolve,'image/jpeg',.9)),'preview.jpg')
+ try{
+  if(p===1){
+   data.set('top',pairedText(0));data.set('bottom',pairedText(1))
+  }
+  const preview=await designPreview(items[0][0],false)
+  data.append('preview',await asBlob(preview,'image/jpeg'),'preview.jpg')
+ }catch{openBag();return previewError()}
  await sendData('create',data)
  if(!order)openBag()
 }
@@ -250,7 +271,7 @@ async function sendData(action,data=new FormData()){
   if(action!=='restore'){location.assign('track.html#'+order.id);return}
  }
  $('count').textContent=order.detail.items.reduce((a,x)=>a+x[2],0)
- $('design').reset();images=[];layers=[];stack=[];syncTools();showImages();$('above').value=$('below').value='';paint()
+ $('design').reset();past.length=future.length=0;clearStudio()
  openBag();$('bag').scrollTop=0
  }catch(e){if(feedback)feedback.textContent=e instanceof TypeError||e.name==='TimeoutError'?'เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง':e.message;else alert(e.message)}finally{busy=false;msg.remove();$('next').inert=false}
 }
@@ -281,7 +302,7 @@ function openPicker(){
  if(order)return openBag()
  if(!catalog)return
  if(cartCount()>=limit())return openBag()
- if(images.length){
+ if(orderPhotos().length){
   const photo=new Image()
   photo.id='pickPhoto'
   photo.alt='ตัวอย่างลายบนเสื้อ'+colors[c]
