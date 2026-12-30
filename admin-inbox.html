@@ -1084,9 +1084,8 @@ body :is(#inbox,#directory,#finder,#replyModal,#webOrders) input[type=search]{
  appearance:none;box-sizing:border-box;min-width:0;height:30px;min-height:30px;margin:0;
  background:white;border:1px solid #d7dfe7;border-radius:2px;font-size:16px;padding:2px 8px;line-height:24px
 }
-body #webOrders>form{display:flex;align-items:center;gap:6px;clear:both}
-body #webOrders>form input{flex:1}
-body #webOrders>form button{height:30px;min-height:30px;margin:0;padding:0 10px;font-size:13px;border-radius:5px}
+body #webOrders .woTop form{display:flex;align-items:center;gap:6px;clear:both}
+body #webOrders .woTop form input{flex:1}
 body :is(#webOrders,#teamStudio,#finder) button.windowClose{
  display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;
  background:transparent;color:#343a40;border:0;box-shadow:none;cursor:pointer
@@ -1951,7 +1950,7 @@ function isBackSwipe(dx,dy,x){
 }
 document.addEventListener('touchstart',e=>{
  swipe=null;
- if(photoView.open||!token||e.touches.length!==1||e.target.closest('input:not([readonly]),textarea,select,video')||window.visualViewport?.scale>1.01)return;
+ if(document.getElementById("webOrders")?.open||photoView.open||!token||e.touches.length!==1||e.target.closest('input:not([readonly]),textarea,select,video')||window.visualViewport?.scale>1.01)return;
  const t=e.touches[0];swipe={x:t.clientX,y:t.clientY,id:t.identifier}
 },{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{
@@ -2335,9 +2334,17 @@ function openWebOrders(){
  closeHeaderMenu()
  const dialog=document.createElement('dialog')
  dialog.id='webOrders'
+ // Keep pinch/trackpad zoom handling local to this modal.
+ const preventZoom=e=>{
+  if(e.cancelable&&(e.type.startsWith('gesture')||e.touches?.length>1||e.ctrlKey||e.metaKey))e.preventDefault()
+ }
+ for(const type of ['gesturestart','gesturechange','touchmove','wheel']){
+  dialog.addEventListener(type,preventZoom,{passive:false})
+ }
  dialog.innerHTML=`<style>
- #webOrders{--admin-font:Inter,"Noto Sans Thai",sans-serif;--ink:#162c49;--border:#dce3ed;width:min(660px,96vw);max-width:96vw;height:91dvh;max-height:95dvh;box-sizing:border-box;padding:0;border:clamp(6px,2.5vw,10px) solid var(--ink);border-radius:24px;color:var(--ink);background:#f4f6fa;margin:auto;overflow:auto;overscroll-behavior:contain;font:13px/1.55 var(--admin-font)}
- #webOrders::backdrop{background:#08193da8}
+ #webOrders{--admin-font:Inter,"Noto Sans Thai",sans-serif;--ink:#162c49;--border:#dce3ed;width:min(660px,96vw);max-width:96vw;height:91dvh;max-height:95dvh;box-sizing:border-box;padding:0;border:clamp(6px,2.5vw,10px) solid var(--ink);border-radius:24px;color:var(--ink);background:#f4f6fa;margin:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:pan-y;font:13px/1.55 var(--admin-font)}
+ #webOrders::backdrop{background:#08193da8;touch-action:none}
+ html:has(#webOrders[open]),body:has(#webOrders[open]){overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
  #webOrders *{box-sizing:border-box;min-width:0}
  #webOrders .woTop{position:sticky;top:0;z-index:2;background:white;padding:16px;border-bottom:1px solid #e7ebf2}
  #webOrders .woRow,#webOrders form{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -2349,12 +2356,18 @@ function openWebOrders(){
  #webOrders article{background:white;border:1px solid #edf0f5;border-radius:16px;margin:12px;overflow-wrap:anywhere;box-shadow:0 2px 4px #162c4908}
  #webOrders :is(input,select,button){margin:0;padding:9px 10px;border:1px solid #cdd6e2;border-radius:12px;background:white;color:var(--ink);line-height:1.4;font-size:14px;min-height:40px}
  #webOrders :is(select,input){width:100%;font-size:16px;font-weight:400;min-height:42px}
- body #webOrders .woTop input[type=search]{background:#f7f9fb;border-radius:12px;padding:10px;font-size:16px;flex:1;min-height:44px}
+ body #webOrders .woTop input[type=search]{height:30px;min-height:30px;padding:2px 8px;margin:0;border-radius:5px;font-size:16px}
+ body #webOrders .woTop form button{height:30px;min-height:30px;flex:none;padding:0 10px;border-radius:5px}
+ body #webOrders .woTop button.windowClose{display:grid;place-items:center;width:44px;height:44px;padding:0;margin:0 -6px 0 0;background:transparent;color:var(--ink);border:0}
+ #webOrders .dispatch select{font-size:16px}
  #webOrders button{cursor:pointer;font-size:13px;font-weight:600}
  #webOrders button:disabled{opacity:.48;cursor:default}
  #webOrders .woTop button,#webOrders .primary{background:var(--ink);color:white;border-color:transparent}
  #webOrders .woTop button{padding-inline:16px}
- #webOrders .filters{display:flex;gap:6px;overflow:auto;scrollbar-width:thin}
+ #webOrders .filters{display:flex;gap:6px;flex-wrap:wrap}
+ @media(max-width:520px){
+  #webOrders .woTop .filters button{flex:1 0 29%;padding-inline:3px;min-height:32px}
+ }
  #webOrders .filters button{background:white;color:#42526a;border:1px solid var(--border);white-space:nowrap;flex:none;padding:6px 12px;border-radius:32px;font-size:12px;min-height:34px}
  #webOrders .filters [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
  #webOrders summary{cursor:pointer;font-weight:600;padding:14px 16px;border-radius:16px;color:#1e293b;--order-color:var(--ink)}
@@ -2391,7 +2404,7 @@ function openWebOrders(){
  #webOrders .dates label:focus-within{outline:2px solid #0f9f8e}
  #webOrders .dates b{font-size:12px;color:var(--ink);font-weight:600}
  #webOrders .dates input{position:absolute;inset:0;opacity:0;height:100%;margin:0;cursor:pointer}
- #webOrders .dispatch select{font-size:13px;font-weight:500}
+ #webOrders .dispatch select{font-weight:500}
  #webOrders .route small{font-size:11.5px}
  #webOrders .dispatch>label{margin-top:10px}
  #webOrders .dispatch .routeToggle{display:block;color:#0f766e;background:none;border:0;width:100%;margin-top:6px}
@@ -2407,7 +2420,7 @@ function openWebOrders(){
   #webOrders :is(.three,.two) button,#webOrders .dates b{font-size:11px}
   #webOrders select{padding-inline:3px}
  }
- </style><div class="woTop"><div class="woRow"><div><h2>ออเดอร์เว็บ</h2><small>SAIJAI T-Shirt · จัดการคำสั่งซื้อ</small></div><button type="button" data-close>ปิด</button></div><form><input type="search" aria-label="ค้นหาออเดอร์" placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form></div><p role="status"></p><section></section><footer></footer>`
+ </style><div class="woTop"><div class="woRow"><div><h2>ออเดอร์เว็บ</h2><small>SAIJAI T-Shirt · จัดการคำสั่งซื้อ</small></div><button type="button" class="windowClose" data-close aria-label="ปิดหน้าต่างออเดอร์เว็บ"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button></div><form><input type="search" aria-label="ค้นหาออเดอร์" placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form></div><p role="status"></p><section></section><footer></footer>`
  document.body.append(dialog)
  dialog.showModal()
  dialog.onclose=()=>dialog.remove()
