@@ -1,10 +1,26 @@
 <!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>ติดตามพัสดุ • SAIJAI</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f2f5fa;color:#102544;font:16px/1.6 system-ui;max-width:640px;padding:16px}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:8px 4px 18px}a{color:#bb1631;text-decoration:none}article,header{background:white;border-radius:20px;margin-bottom:14px;padding:20px;box-shadow:0 5px 22px #13274809}header{background:#102544;color:white}header small{color:#c6d4e8}h1,h3,p{margin:5px 0 12px}h1{font-size:26px}small{color:#62738a}button,.cta{font:inherit;font-weight:600;background:#be1835;color:white;border:none;border-radius:12px;padding:11px 15px;cursor:pointer}button.alt{background:#eaf0f8;color:#102544}#number{font-size:19px;overflow-wrap:anywhere}#steps{display:flex;margin:22px 0 8px}#steps div{flex:1;position:relative;text-align:center;font-size:13px;color:#64758c}#steps div:before{content:"";display:block;margin:0 auto 10px;width:16px;height:16px;background:#ccd5df;border-radius:50%;position:relative;z-index:1;outline:4px solid white}#steps div:not(:first-child):after{content:"";position:absolute;top:6px;right:50%;height:4px;width:100%;background:#ccd5df}#steps div.done:before,#steps div.done:after{background:#078673}#steps div.done{color:#067965;font-weight:700}#toast{position:sticky;top:8px;z-index:2;background:#d8f7ed;color:#075748;border-radius:14px;padding:14px;margin-bottom:12px}#toast:empty{display:none}#history p{border-left:3px solid #dce5f0;padding-left:12px}button:disabled{opacity:.65}
+
+#history ol{list-style:none;padding:0;margin:20px 0 24px}
+#history li{display:grid;grid-template-columns:6.2em 24px minmax(0,1fr);font-size:14px;color:#52647d}
+#history time{text-align:right;font-variant-numeric:tabular-nums;line-height:1.45}
+#history time span,#history small{display:block;font-size:13px}
+#history li::before{content:"";grid-column:2;grid-row:1;width:2px;background:#e2e7ee;justify-self:center}
+#history li:first-child::before{margin-top:11px}
+#history li:last-child::before{height:11px}
+#history li:only-child::before{display:none}
+#history li::after{content:"";grid-column:2;grid-row:1;justify-self:center;margin-top:6px;width:10px;height:10px;border-radius:50%;background:#b5bfcc;box-shadow:0 0 0 3px white}
+#history li:first-child::after{background:#26aa99;box-shadow:0 0 0 4px #e0f6f2}
+#history li div{grid-column:3;grid-row:1;padding-left:4px;overflow-wrap:anywhere;font-size:15px}
+#history li:not(:last-child) div{padding-bottom:22px}
+#history li:first-child,#history li:first-child small{color:#087567;font-weight:600}
+#history li small{margin-top:4px}
+@media(max-width:370px){#history li{grid-template-columns:5.5em 20px minmax(0,1fr);font-size:13px}}
 </style>
 <nav><a href="./">‹ กลับร้าน</a><img src="assets/saijai.svg" width="104" alt="SAIJAI"><a href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้าน</a></nav>
 <div id="toast" role="status"></div><main hidden>
 <header><small id="orderNo"></small><h1 id="stage"></h1><div id="estimate"></div><small id="checked"></small></header><article id="receipt" hidden><h3>ใบยืนยันทาง LINE</h3><p id="receiptNote"></p><button id="claim" style="background:#087953">รับใบยืนยันใน LINE</button><a id="chat" hidden>เปิดแชทร้านอีกครั้ง ↗</a></article>
 <article><h3>ติดตามการจัดส่ง</h3><div id="steps"></div><p id="shipping"></p><div id="parcel" hidden><div class="line"><b id="number"></b><button class="alt" id="copy">คัดลอก</button></div><p><a id="link" target="_blank" rel="noopener">เปิดเว็บขนส่ง ↗</a></p></div><small>สถานะจากร้าน • ตรวจข้อมูลทุก 30 วินาทีขณะเปิดหน้านี้</small></article>
-<article><h3>ประวัติออเดอร์</h3><div id="history"></div><div class="line"><button id="notify">เปิดแจ้งเตือน</button><button class="alt" id="refresh">อัปเดตตอนนี้</button></div><p id="notice" role="status"></p></article></main>
-<script src="track.js"></script></html>
+<article><h3 id="historyTitle">ประวัติออเดอร์</h3><div id="history"></div><div class="line"><button id="notify">เปิดแจ้งเตือน</button><button class="alt" id="refresh">อัปเดตตอนนี้</button></div><p id="notice" role="status"></p></article></main>
+<script src="track.js?v=17track24"></script></html>
