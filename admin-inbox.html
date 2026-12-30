@@ -2342,9 +2342,9 @@ function openWebOrders(){
   dialog.addEventListener(type,preventZoom,{passive:false})
  }
  dialog.innerHTML=`<style>
- #webOrders{--admin-font:Inter,"Noto Sans Thai",sans-serif;--ink:#162c49;--border:#dce3ed;width:min(660px,96vw);max-width:96vw;height:91dvh;max-height:95dvh;box-sizing:border-box;padding:0;border:clamp(6px,2.5vw,10px) solid var(--ink);border-radius:24px;color:var(--ink);background:#f4f6fa;margin:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;touch-action:pan-y;font:13px/1.55 var(--admin-font)}
+ #webOrders{--admin-font:Inter,"Noto Sans Thai",sans-serif;--ink:#162c49;--border:#dce3ed;width:min(660px,96vw);max-width:96vw;height:91dvh;max-height:95dvh;box-sizing:border-box;padding:0;border:clamp(6px,2.5vw,10px) solid var(--ink);border-radius:24px;color:var(--ink);background:#f4f6fa;margin:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;font:13px/1.55 var(--admin-font)}
  #webOrders::backdrop{background:#08193da8;touch-action:none}
- html:has(#webOrders[open]),body:has(#webOrders[open]){overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+ html:has(#webOrders[open]),body:has(#webOrders[open]){overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
  #webOrders *{box-sizing:border-box;min-width:0}
  #webOrders .woTop{position:sticky;top:0;z-index:2;background:white;padding:16px;border-bottom:1px solid #e7ebf2}
  #webOrders .woRow,#webOrders form{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -2364,10 +2364,7 @@ function openWebOrders(){
  #webOrders button:disabled{opacity:.48;cursor:default}
  #webOrders .woTop button,#webOrders .primary{background:var(--ink);color:white;border-color:transparent}
  #webOrders .woTop button{padding-inline:16px}
- #webOrders .filters{display:flex;gap:6px;flex-wrap:wrap}
- @media(max-width:520px){
-  #webOrders .woTop .filters button{flex:1 0 29%;padding-inline:3px;min-height:32px}
- }
+ #webOrders .filters{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
  #webOrders .filters button{background:white;color:#42526a;border:1px solid var(--border);white-space:nowrap;flex:none;padding:6px 12px;border-radius:32px;font-size:12px;min-height:34px}
  #webOrders .filters [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
  #webOrders summary{cursor:pointer;font-weight:600;padding:14px 16px;border-radius:16px;color:#1e293b;--order-color:var(--ink)}
