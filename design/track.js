@@ -42,10 +42,31 @@ function localize(value){
  return text.replace(placeNames,name=>places[name.toLowerCase().replace(/[ -]/g,'')]||name)
 }
 
+let latestOrder=null
+el('translate').onclick=()=>{
+ const enabled=el('translate').getAttribute('aria-pressed')!=='true'
+ el('translate').setAttribute('aria-pressed',enabled)
+ el('translate').textContent=enabled?'แปลไทย: เปิด':'แปลไทย: ปิด'
+ if(latestOrder)renderHistory(latestOrder)
+}
+function scanDate(stamp){
+ return new Date(/[zZ]$|[+-]\d{2}:?\d{2}$/.test(stamp)?stamp:stamp+'+07:00')
+}
+function deliveryLabel(o){
+ const delivered=(o.parcelEvents||o.events||[]).find(event=>/^(?:delivered(?: successful(?:ly)?)?|successfully delivered|delivery successful|จัดส่งสำเร็จ(?:แล้ว)?|นำจ่ายสำเร็จ)[.!]?$/i.test(event.desc?.trim()))
+ const recorded=[...(o.history||[])].reverse().find(h=>h.stage==='จัดส่งสำเร็จ')
+ const date=scanDate(delivered?.time||recorded?.at)
+ if(!Number.isFinite(date.getTime()))return ''
+ return (delivered?'จัดส่งเมื่อ ':'บันทึกสถานะเมื่อ ')+dayFormat.format(date)+' เวลา '+timeFormat.format(date)+' น.'
+}
 function renderHistory(o){
+ latestOrder=o
+ const translate=el('translate').getAttribute('aria-pressed')==='true'?localize:value=>value
  const history=el('history')
  history.replaceChildren()
  const events=o.parcelEvents||o.events||[]
+ el('translate').hidden=!events.length
+ el('sortNote').hidden=!events.length
  if(!events.length){
   el('historyTitle').textContent='ประวัติออเดอร์'
   for(const h of [...(o.history||[])].reverse()){const p=document.createElement('p');p.textContent=h.stage+' · '+stamp(h.at)+(h.source==='17TRACK'?' · 17TRACK':'');el('history').append(p)}
@@ -61,14 +82,14 @@ function renderHistory(o){
   const detail=document.createElement('div')
   const stamp=event.time
   // Local Thai scans sometimes arrive without an explicit offset.
-  const date=new Date(/[zZ]$|[+-]\d{2}:?\d{2}$/.test(stamp)?stamp:stamp+'+07:00')
+  const date=scanDate(stamp)
   if(Number.isFinite(date.getTime())){
    when.dateTime=date.toISOString()
    const clock=document.createElement('span')
    clock.textContent=timeFormat.format(date)+' น.'
    when.append(dayFormat.format(date),clock)
   }else when.textContent='—'
-  const desc=localize(event.desc),branchName=localize(event.location)
+  const desc=translate(event.desc),branchName=translate(event.location)
   detail.textContent=desc||branchName
   if(branchName&&desc&&!desc.includes(branchName)){
    const branch=document.createElement('small')
@@ -107,6 +128,8 @@ async function update(){
  el('orderNo').textContent='คำสั่งซื้อ '+id+' · ชำระแล้ว ฿'+o.total.toLocaleString()
  el('stage').textContent=stage
  el('estimate').textContent=pos<0?'กำหนดส่งแบบ '+new Date(o.dates[1]+'T00:00:00').toLocaleDateString('th-TH')+' • เริ่มจัดส่ง '+new Date(o.dates[2]+'T00:00:00').toLocaleDateString('th-TH'):''
+ el('delivered').toggleAttribute('hidden',pos!==3)
+ if(pos===3)el('estimate').textContent=deliveryLabel(o)
  el('checked').textContent='ตรวจล่าสุด '+new Date().toLocaleTimeString('th-TH')
  el('steps').replaceChildren()
  steps.forEach((s,i)=>{const node=document.createElement('div');node.textContent=i===1?'กำลังจัดส่ง':s;if(i===pos)node.setAttribute('aria-current','step');if(i<=pos)node.className='done';el('steps').append(node)})
@@ -114,13 +137,13 @@ async function update(){
  el('shipping').classList.toggle('badge',!!number)
  el('shipping').dataset.carrier=number?o.carrier||'':''
  el('parcel').hidden=!number;el('number').textContent=number
- el('link').hidden=!Object.hasOwn(carriers,o.carrier);el('link').href=carriers[o.carrier]||'#'
+ el('link').hidden=!number||!Object.hasOwn(carriers,o.carrier);el('link').href=carriers[o.carrier]||'#'
  renderHistory(o)
  const sig=JSON.stringify([stage,number,o.carrier])
  if(el('toast').classList.contains('error'))el('toast').hidden=true
- if(previous!==sig){showToast(previous?'อัปเดตใหม่ • '+stage:sessionStorage.removeItem('sjPaid:'+id)||'ชำระเงินสำเร็จ • บันทึกที่อยู่แล้ว');previous=sig}
+ if(previous!==sig){showToast(previous?'อัปเดตใหม่ • '+stage:sessionStorage.removeItem('sjPaid:'+id)||'ชำระเงินสำเร็จ · บันทึกที่อยู่จัดส่งแล้ว');previous=sig}
  if(!o.pushKey||!('PushManager'in window)||!('serviceWorker'in navigator)||!('Notification'in window)){el('notify').hidden=true;el('notice').textContent='ติดตามอัปเดตได้ขณะเปิดหน้านี้'}
- else{el('notify').textContent=o.subscribed?'ปิดแจ้งเตือน':'เปิดแจ้งเตือน';el('notify').onclick=async()=>{
+ else{el('notify').hidden=false;el('notify').textContent=o.subscribed?'ปิดแจ้งเตือน':'เปิดแจ้งเตือน';el('notify').onclick=async()=>{
  try{
  if(o.subscribed){await read('unsubscribe')}
  else{
