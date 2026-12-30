@@ -3,7 +3,7 @@ const api='https://saijai-t-shirt-bot-production.up.railway.app/api/design/order
 const [id,expiry,signature]=location.hash.slice(1).split('.')
 const shared=!!expiry
 const saved=shared?{id,token:expiry+'.'+signature}:JSON.parse(localStorage.getItem('sj:'+id)||'null')
-const carriers={'SPX Express':'https://spx.co.th/','Flash Express':'https://www.flashexpress.co.th/','ไปรษณีย์ไทย':'https://track.thailandpost.co.th/','J&T Express':'https://www.jtexpress.co.th/','KEX':'https://th.kex-express.com/'}
+const carriers={'SPX Express':'https://spx.co.th/','Flash Express':'https://www.flashexpress.co.th/','ไปรษณีย์ไทย':'https://track.thailandpost.co.th/','J&T Express':'https://www.jtexpress.co.th/','KEX':'https://th.kex-express.com/th/track-parcel'}
 let previous='',busy=false
 const stamp=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})
 const dayFormat=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short',year:'2-digit',timeZone:'Asia/Bangkok'})
@@ -15,38 +15,12 @@ function showToast(text,error=false){
 }
 el('dismiss').onclick=()=>{el('toast').hidden=true}
 
-const translations=[
- [/\b(?:delivered successful(?:ly)?|successfully delivered|delivery successful)\b/gi,'จัดส่งสำเร็จแล้ว'],
- [/\bout for delivery\b/gi,'พัสดุอยู่ระหว่างการนำจ่าย'],
- [/\barrived at (?:the )?destination station\b/gi,'พัสดุถึงสาขาปลายทางแล้ว'],
- [/\barrived at (?:the )?(?:hub\s*\/\s*transit station|hub|transit station|sorting cent(?:er|re))\b/gi,'พัสดุถึงศูนย์คัดแยกสินค้า'],
- [/\b(?:shipment|parcel|package) picked up\b/gi,'ขนส่งเข้ารับพัสดุแล้ว'],
- [/\b(?:departed from|left) (?:the )?(?:hub|transit station|sorting cent(?:er|re))\b/gi,'พัสดุออกจากศูนย์คัดแยกสินค้าแล้ว'],
- [/\b(?:delivery failed|unsuccessful delivery|delivery attempt failed)\b/gi,'นำจ่ายไม่สำเร็จ'],
- [/\bin transit\b/gi,'พัสดุอยู่ระหว่างการขนส่ง'],
- [/\bshipment information received\b/gi,'ขนส่งได้รับข้อมูลพัสดุแล้ว'],
- [/^delivered[.!]?$/i,'จัดส่งสำเร็จแล้ว']
-]
-const places={
- bangkok:'กรุงเทพฯ',samutprakan:'สมุทรปราการ',nonthaburi:'นนทบุรี',pathumthani:'ปทุมธานี',
- samutsakhon:'สมุทรสาคร',nakhonpathom:'นครปฐม',chonburi:'ชลบุรี',rayong:'ระยอง',
- chiangmai:'เชียงใหม่',chiangrai:'เชียงราย',phuket:'ภูเก็ต',khonkaen:'ขอนแก่น',
- nakhonratchasima:'นครราชสีมา',udonthani:'อุดรธานี',ubonratchathani:'อุบลราชธานี',
- songkhla:'สงขลา',hatyai:'หาดใหญ่',suratthani:'สุราษฎร์ธานี',ayutthaya:'อยุธยา',
- phranakhonsiayutthaya:'พระนครศรีอยุธยา',chachoengsao:'ฉะเชิงเทรา',thailand:'ประเทศไทย'
-}
-const placeNames=/\b(?:bangkok|samut[ -]?(?:prakan|sakhon)|nonthaburi|pathum[ -]?thani|nakhon[ -]?(?:pathom|ratchasima)|chon[ -]?buri|rayong|chiang[ -]?(?:mai|rai)|phuket|khon[ -]?kaen|udon[ -]?thani|ubon[ -]?ratchathani|songkhla|hat[ -]?yai|surat[ -]?thani|(?:phra[ -]?nakhon[ -]?si[ -]?)?ayutthaya|chachoengsao|thailand)\b/gi
-function localize(value){
- let text=(value||'').trim()
- for(const [pattern,thai] of translations)text=text.replace(pattern,thai)
- return text.replace(placeNames,name=>places[name.toLowerCase().replace(/[ -]/g,'')]||name)
-}
-
+const localize=window.SJParcelLanguage?.localize||(value=>value)
 let latestOrder=null
 el('translate').onclick=()=>{
  const enabled=el('translate').getAttribute('aria-pressed')!=='true'
  el('translate').setAttribute('aria-pressed',enabled)
- el('translate').textContent=enabled?'แปลไทย: เปิด':'แปลไทย: ปิด'
+ el('translate').textContent=enabled?'ภาษาไทย':'ต้นฉบับ'
  if(latestOrder)renderHistory(latestOrder)
 }
 function scanDate(stamp){
@@ -142,7 +116,7 @@ async function update(){
  const sig=JSON.stringify([stage,number,o.carrier])
  if(el('toast').classList.contains('error'))el('toast').hidden=true
  if(previous!==sig){showToast(previous?'อัปเดตใหม่ • '+stage:sessionStorage.removeItem('sjPaid:'+id)||'ชำระเงินสำเร็จ · บันทึกที่อยู่จัดส่งแล้ว');previous=sig}
- if(!o.pushKey||!('PushManager'in window)||!('serviceWorker'in navigator)||!('Notification'in window)){el('notify').hidden=true;el('notice').textContent='ติดตามอัปเดตได้ขณะเปิดหน้านี้'}
+ if(!o.pushKey||!('PushManager'in window)||!('serviceWorker'in navigator)||!('Notification'in window)){el('notify').hidden=true;el('notice').textContent=''}
  else{el('notify').hidden=false;el('notify').textContent=o.subscribed?'ปิดแจ้งเตือน':'เปิดแจ้งเตือน';el('notify').onclick=async()=>{
  try{
  if(o.subscribed){await read('unsubscribe')}
