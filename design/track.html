@@ -1,26 +1,129 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>ติดตามพัสดุ • SAIJAI</title>
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ติดตามพัสดุ • SAIJAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
 <style>
-*{box-sizing:border-box}body{margin:auto;background:#f2f5fa;color:#102544;font:16px/1.6 system-ui;max-width:640px;padding:16px}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{padding:8px 4px 18px}a{color:#bb1631;text-decoration:none}article,header{background:white;border-radius:20px;margin-bottom:14px;padding:20px;box-shadow:0 5px 22px #13274809}header{background:#102544;color:white}header small{color:#c6d4e8}h1,h3,p{margin:5px 0 12px}h1{font-size:26px}small{color:#62738a}button,.cta{font:inherit;font-weight:600;background:#be1835;color:white;border:none;border-radius:12px;padding:11px 15px;cursor:pointer}button.alt{background:#eaf0f8;color:#102544}#number{font-size:19px;overflow-wrap:anywhere}#steps{display:flex;margin:22px 0 8px}#steps div{flex:1;position:relative;text-align:center;font-size:13px;color:#64758c}#steps div:before{content:"";display:block;margin:0 auto 10px;width:16px;height:16px;background:#ccd5df;border-radius:50%;position:relative;z-index:1;outline:4px solid white}#steps div:not(:first-child):after{content:"";position:absolute;top:6px;right:50%;height:4px;width:100%;background:#ccd5df}#steps div.done:before,#steps div.done:after{background:#078673}#steps div.done{color:#067965;font-weight:700}#toast{position:sticky;top:8px;z-index:2;background:#d8f7ed;color:#075748;border-radius:14px;padding:14px;margin-bottom:12px}#toast:empty{display:none}#history p{border-left:3px solid #dce5f0;padding-left:12px}button:disabled{opacity:.65}
-
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;max-width:680px;padding:0 16px 32px;background:#f5f7fa;color:#102544;font:400 15px/1.6 Inter,"Noto Sans Thai",sans-serif}
+button,a{color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+button,.cta{border:0;padding:10px 16px;background:#102544;color:white;border-radius:11px}
+button:disabled{opacity:.55;cursor:wait}
+button:hover,a:hover{opacity:.8}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav,.line,#toast,.shipment{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{height:82px;font-size:14px}
+nav a,#refresh,#link,#copy{display:inline-flex;align-items:center;gap:6px}
+nav a:last-child{color:#bc1935}
+nav img{width:104px}
+article{border:1px solid #e6ebf2;border-radius:20px;background:white;padding:24px;margin-bottom:16px;box-shadow:0 4px 16px #10254405}
+h1,h2,p{margin:0}
+h1{font-size:28px;line-height:1.4;margin-top:6px}
+h2{font-size:19px}
+small,#estimate,#notice,#receiptNote{color:#64748b;font-size:14px}
+#toast{padding:6px 8px 6px 16px;border-radius:12px;background:#def6ee;color:#0f766e;font-size:14px;font-weight:500;margin-bottom:14px}
+#toast.error{color:#a41c36;background:#ffe8ee}
+#dismiss{display:grid;place-items:center;background:none;color:inherit;padding:10px}
+#steps{display:grid;grid-template-columns:repeat(4,1fr);margin:24px -12px;font-size:14px;font-weight:500;text-align:center;color:#64748b}
+#steps div{position:relative;white-space:nowrap}
+#steps div:before{content:"";display:block;position:relative;z-index:1;width:20px;height:20px;border-radius:50%;margin:0 auto 9px;background:#e2e8f0;outline:4px solid white}
+#steps div:not(:first-child):after{content:"";position:absolute;top:9px;right:50%;height:2px;width:100%;background:#e2e8f0}
+#steps .done{color:#0f766e;font-weight:600}
+#steps .done:before{background:#0f9f8e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3.2 3.2L15 6.5' stroke='white' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+#steps .done:not(:first-child):after{background:#0f9f8e}
+.shipment{background:#f4f7fb;padding:14px;border-radius:13px;flex-wrap:wrap}
+#shipping{font-size:14px;font-weight:600}
+#shipping.badge{background:white;border:1px solid #e2e8f0;padding:4px 9px;border-radius:7px}
+#shipping[data-carrier="KEX"]{color:#c84c0c;font-weight:700}
+#parcel{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#number{overflow-wrap:anywhere;font-size:16px}
+#copy,#link{background:none;color:#405777;font-size:13px;padding:6px 2px}
+#link{margin-left:auto;color:#b71c38;white-space:nowrap}
+#receiptNote{margin-top:6px}
+#receipt :is(button,a){display:inline-block;margin-top:12px;background:#0f766e}
+#notify,#refresh{color:#102544;background:#eef3f9;font-size:14px}
+#history p{border-left:2px solid #e2e8f0;padding-left:12px;color:#64748b;margin:14px 0}
 #history ol{list-style:none;padding:0;margin:20px 0 24px}
-#history li{display:grid;grid-template-columns:6.2em 24px minmax(0,1fr);font-size:14px;color:#52647d}
-#history time{text-align:right;font-variant-numeric:tabular-nums;line-height:1.45}
-#history time span,#history small{display:block;font-size:13px}
-#history li::before{content:"";grid-column:2;grid-row:1;width:2px;background:#e2e7ee;justify-self:center}
+#history li{display:grid;grid-template-columns:6.2em 34px minmax(0,1fr);font-size:14px;color:#94a3b8}
+#history time{text-align:right;font-variant-numeric:tabular-nums;line-height:1.5}
+#history time span,#history small{display:block;font-size:13px;color:inherit}
+#history li::before{content:"";grid-column:2;grid-row:1;width:2px;background:#e2e8f0;justify-self:center}
 #history li:first-child::before{margin-top:11px}
 #history li:last-child::before{height:11px}
 #history li:only-child::before{display:none}
-#history li::after{content:"";grid-column:2;grid-row:1;justify-self:center;margin-top:6px;width:10px;height:10px;border-radius:50%;background:#b5bfcc;box-shadow:0 0 0 3px white}
-#history li:first-child::after{background:#26aa99;box-shadow:0 0 0 4px #e0f6f2}
-#history li div{grid-column:3;grid-row:1;padding-left:4px;overflow-wrap:anywhere;font-size:15px}
+#history li::after{content:"";grid-column:2;grid-row:1;justify-self:center;margin-top:6px;width:10px;height:10px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 4px white}
+#history li:first-child::after{background:#0f9f8e;box-shadow:0 0 0 4px #def6ee}
+#history li div{grid-column:3;grid-row:1;overflow-wrap:anywhere;font-size:15px;font-weight:500}
 #history li:not(:last-child) div{padding-bottom:22px}
-#history li:first-child,#history li:first-child small{color:#087567;font-weight:600}
-#history li small{margin-top:4px}
-@media(max-width:370px){#history li{grid-template-columns:5.5em 20px minmax(0,1fr);font-size:13px}}
+#history li:first-child{color:#0f766e;font-weight:600}
+#history li:first-child div{font-weight:600}
+#history li small{margin-top:3px;font-weight:400}
+footer{border-top:1px solid #e6ebf2;padding-top:16px}
+#refresh{flex:none}
+#checked,#notice{font-size:13px}
+#notice{text-align:center}
+@media(max-width:540px){
+ body{padding-inline:12px}
+ nav{height:70px;font-size:13px}
+ nav img{width:88px}
+ article{padding:17px;border-radius:16px}
+ h1{font-size:24px}
+ h2{font-size:17px}
+ #steps{font-size:clamp(11px,3.2vw,14px);margin:20px -12px}
+ .shipment{padding:11px;gap:8px}
+ #parcel{display:contents}
+ #number{flex:1 1 max-content;min-width:0;font-size:14px}
+ #link{justify-content:flex-end}
+ #history li{grid-template-columns:5.8em 26px minmax(0,1fr);font-size:13px}
+ #notify,#refresh{padding:9px 10px;font-size:13px}
+ #orderNo{font-size:12px}
+}
 </style>
-<nav><a href="./">‹ กลับร้าน</a><img src="assets/saijai.svg" width="104" alt="SAIJAI"><a href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้าน</a></nav>
-<div id="toast" role="status"></div><main hidden>
-<header><small id="orderNo"></small><h1 id="stage"></h1><div id="estimate"></div><small id="checked"></small></header><article id="receipt" hidden><h3>ใบยืนยันทาง LINE</h3><p id="receiptNote"></p><button id="claim" style="background:#087953">รับใบยืนยันใน LINE</button><a id="chat" hidden>เปิดแชทร้านอีกครั้ง ↗</a></article>
-<article><h3>ติดตามการจัดส่ง</h3><div id="steps"></div><p id="shipping"></p><div id="parcel" hidden><div class="line"><b id="number"></b><button class="alt" id="copy">คัดลอก</button></div><p><a id="link" target="_blank" rel="noopener">เปิดเว็บขนส่ง ↗</a></p></div><small>สถานะจากร้าน • ตรวจข้อมูลทุก 30 วินาทีขณะเปิดหน้านี้</small></article>
-<article><h3 id="historyTitle">ประวัติออเดอร์</h3><div id="history"></div><div class="line"><button id="notify">เปิดแจ้งเตือน</button><button class="alt" id="refresh">อัปเดตตอนนี้</button></div><p id="notice" role="status"></p></article></main>
-<script src="track.js?v=17track24"></script></html>
+</head>
+<body>
+<nav>
+ <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>กลับร้าน</a>
+ <img src="assets/saijai.svg" alt="SAIJAI">
+ <a href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้าน</a>
+</nav>
+<div id="toast" hidden>
+ <span id="message" role="status"></span>
+ <button id="dismiss" aria-label="ปิดการแจ้งเตือน"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+<main hidden>
+ <article>
+  <header><small id="orderNo"></small><h1 id="stage"></h1><div id="estimate"></div></header>
+  <div id="steps" aria-label="ขั้นตอนการจัดส่ง"></div>
+  <div class="shipment">
+   <span id="shipping"></span>
+   <div id="parcel" hidden>
+    <b id="number"></b>
+    <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg><span id="copyText">คัดลอก</span></button>
+    <a id="link" target="_blank" rel="noopener">เปิดเว็บขนส่ง<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+   </div>
+  </div>
+ </article>
+ <article id="receipt" hidden>
+  <h2>ใบยืนยันทาง LINE</h2><p id="receiptNote"></p>
+  <button id="claim">รับใบยืนยันใน LINE</button>
+  <a id="chat" class="cta" hidden>เปิดแชทร้านอีกครั้ง ↗</a>
+ </article>
+ <article>
+  <div class="line"><h2 id="historyTitle">ประวัติออเดอร์</h2><button id="notify">เปิดแจ้งเตือน</button></div>
+  <div id="history"></div>
+  <footer class="line">
+   <small id="checked"></small>
+   <button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>อัปเดตตอนนี้</button>
+  </footer>
+ </article>
+ <p id="notice" role="status"></p>
+</main>
+<script src="track.js?v=timeline-th-1"></script>
+</body>
+</html>
