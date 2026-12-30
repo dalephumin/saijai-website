@@ -6,6 +6,45 @@ const saved=shared?{id,token:expiry+'.'+signature}:JSON.parse(localStorage.getIt
 const carriers={'SPX Express':'https://spx.co.th/','Flash Express':'https://www.flashexpress.co.th/','ไปรษณีย์ไทย':'https://track.thailandpost.co.th/','J&T Express':'https://www.jtexpress.co.th/','KEX':'https://th.kex-express.com/'}
 let previous='',busy=false
 const stamp=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})
+const dayFormat=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short',year:'2-digit',timeZone:'Asia/Bangkok'})
+const timeFormat=new Intl.DateTimeFormat('th-TH',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})
+function renderHistory(o){
+ const history=el('history')
+ history.replaceChildren()
+ const events=o.parcelEvents||o.events||[]
+ if(!events.length){
+  el('historyTitle').textContent='ประวัติออเดอร์'
+  for(const h of [...(o.history||[])].reverse()){const p=document.createElement('p');p.textContent=h.stage+' · '+stamp(h.at)+(h.source==='17TRACK'?' · 17TRACK':'');el('history').append(p)}
+  const paid=document.createElement('p');paid.textContent='ยืนยันการชำระเงินแล้ว';el('history').append(paid)
+  return
+ }
+ el('historyTitle').textContent='เส้นทางพัสดุ'
+ const timeline=document.createElement('ol')
+ timeline.setAttribute('aria-label','ประวัติการจัดส่ง เรียงจากล่าสุด')
+ for(const event of events){
+  const row=document.createElement('li')
+  const when=document.createElement('time')
+  const detail=document.createElement('div')
+  const stamp=event.time
+  // Local Thai scans sometimes arrive without an explicit offset.
+  const date=new Date(/[zZ]$|[+-]\d{2}:?\d{2}$/.test(stamp)?stamp:stamp+'+07:00')
+  if(Number.isFinite(date.getTime())){
+   when.dateTime=date.toISOString()
+   const clock=document.createElement('span')
+   clock.textContent=timeFormat.format(date)+' น.'
+   when.append(dayFormat.format(date),clock)
+  }else when.textContent='—'
+  detail.textContent=event.desc||event.location
+  if(event.location&&event.desc&&event.location!==event.desc){
+   const branch=document.createElement('small')
+   branch.textContent=event.location
+   detail.append(branch)
+  }
+  row.append(when,detail)
+  timeline.append(row)
+ }
+ history.append(timeline)
+}
 async function read(action,extra={}){
  const data=new FormData()
  for(const [k,v] of Object.entries({...saved,action,...extra}))data.set(k,v)
@@ -39,9 +78,7 @@ async function update(){
  el('shipping').textContent=number?(o.carrier||'เลขพัสดุ'):'รอร้านแจ้งเลขพัสดุ'
  el('parcel').hidden=!number;el('number').textContent=number
  el('link').hidden=!Object.hasOwn(carriers,o.carrier);el('link').href=carriers[o.carrier]||'#'
- el('history').replaceChildren()
- for(const h of [...(o.history||[])].reverse()){const p=document.createElement('p');p.textContent=h.stage+' · '+stamp(h.at)+(h.source==='17TRACK'?' · 17TRACK':'');el('history').append(p)}
- const paid=document.createElement('p');paid.textContent='ยืนยันการชำระเงินแล้ว';el('history').append(paid)
+ renderHistory(o)
  const sig=JSON.stringify([stage,number,o.carrier])
  if(previous!==sig){el('toast').textContent=previous?'อัปเดตใหม่ • '+stage:sessionStorage.removeItem('sjPaid:'+id)||'ชำระเงินสำเร็จ • บันทึกที่อยู่แล้ว';previous=sig}
  if(!o.pushKey||!('PushManager'in window)||!('serviceWorker'in navigator)||!('Notification'in window)){el('notify').hidden=true;el('notice').textContent='ติดตามอัปเดตได้ขณะเปิดหน้านี้'}
