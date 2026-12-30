@@ -1,0 +1,31 @@
+#manualOrder{margin:auto;padding:0;border:0;border-radius:20px;width:min(540px,96vw);max-width:96vw;max-height:94dvh;background:#f4f6fa;color:#162c49;font:14px "Noto Sans Thai",Arial,sans-serif}
+#manualOrder::backdrop{background:#071a37a6}
+#manualOrder *{box-sizing:border-box;min-width:0}
+#manualOrder form{display:flex;flex-direction:column;max-height:94dvh;margin:0;padding:0}
+#manualOrder .moBody{overflow:auto;overscroll-behavior:contain;padding:12px}
+#manualOrder .moHead,#manualOrder .moFoot{flex:none;background:white;padding:14px 18px}
+#manualOrder .moHead,#manualOrder .moRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#manualOrder h2,#manualOrder strong{display:block;color:#162c49;font-size:18px;margin:0}
+#manualOrder fieldset{display:block;background:white;border:1px solid #e4eaf1;border-radius:16px;margin:0 0 12px;padding:14px}
+#manualOrder legend{float:left;width:100%;font-size:15px;font-weight:700;margin-bottom:6px}
+#manualOrder label{display:block;font-size:13px;margin:6px 0}
+#manualOrder small{color:#5e6f87;font-size:12px}
+#manualOrder :is(select,textarea,input,button){font:inherit;color:inherit;border:1px solid #ccd6e2;background:white;border-radius:10px;padding:8px 10px;margin:4px 0;min-height:40px}
+#manualOrder :is(select,textarea,input){width:100%;font-size:16px;display:block}
+#manualOrder input[type=file]{font-size:13px}
+#manualOrder input[type=checkbox]{width:19px;display:inline;min-height:0;height:19px;vertical-align:middle;accent-color:#0f9f8e}
+#manualOrder .moPair,#manualOrder .moVariants{display:grid;grid-template-columns:1fr 1fr;gap:8px;clear:both}
+#manualOrder .moVariants{grid-template-columns:1fr 1fr .85fr}
+#manualOrder .moItem{border-bottom:1px solid #e1e7ed;padding-bottom:6px;margin-bottom:8px}
+#manualOrder button{cursor:pointer;font-weight:600}
+#manualOrder button:disabled{opacity:.45}
+#manualOrder .moItem button{color:#be123c;border:0;font-size:12px}
+#manualOrder #moAdd{width:100%;background:#f4f7fb}
+#manualOrder #moClose{border:0;font-size:25px;line-height:1}
+#manualOrder #moSave,#sheetMain #chatOrder{background:#162c49;color:white;padding:10px 14px}
+#manualOrder #moError{color:#b91c42;font-size:13px}
+#manualOrder [hidden],#sheetMain #chatOrder[hidden]{display:none!important}
+#webOrders .moBar{display:flex;gap:8px;margin:10px 0}
+#webOrders .moBar select{flex:1;font-size:14px}
+#webOrders .moBar button{flex:none}
+#webOrders .content textarea{max-width:100%;width:100%;height:100px}
