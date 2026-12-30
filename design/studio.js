@@ -51,7 +51,7 @@ function constrainCaption(t,x,y){
 function paint(color=c,target=art,credit=true,face={stack,captions},background=bases[color]){
  const ctx=target.getContext('2d')
  ctx.clearRect(0,0,900,900)
- if(target!==art)ctx.drawImage(background,0,0,900,900)
+ if(target!==art&&background)ctx.drawImage(background,0,0,900,900)
  ctx.save();ctx.beginPath();ctx.rect(205,165,490,590);ctx.clip()
  const parts=pieces(face.stack)
  let overflow=parts.some(outside)
@@ -178,6 +178,7 @@ async function importFiles(files){
  syncTools();showImages()
 }
 function removeLayer(i){
+ if(processing)return
  const l=layers[i]
  if(l.locked)return alert('ปลดล็อกเลเยอร์ภาพก่อนลบ')
  beforeEdit()
@@ -185,6 +186,7 @@ function removeLayer(i){
  layers.splice(i,1);images.splice(i,1);syncTools();showImages()
 }
 function deletePart(){
+ if(!current||current.locked)return
  if(!current.key)return removeLayer(layers.indexOf(current))
  beforeEdit();stack=stack.filter(t=>t!==current);syncTools()
 }

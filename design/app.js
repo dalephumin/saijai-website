@@ -211,7 +211,7 @@ function resetOrder(){
 }
 $('files').onchange=e=>{
  let selected=[...e.target.files];e.target.value=''
- if(selected.length+storeFace().reduce((n,f)=>n+f.images.length,0)>5||selected.some(f=>f.size>8388608))return alert('แนบได้ไม่เกิน 5 รูป รูปละ 8 MB')
+ if(selected.length+orderPhotos().length>5||selected.some(f=>f.size>8388608))return alert('แนบได้ไม่เกิน 5 รูป รูปละ 8 MB')
  if(selected.some(f=>!["image/png","image/jpeg","image/webp"].includes(f.type)))return alert("กรุณาใช้ JPG, PNG หรือ WebP")
  processFiles(selected)
 }
@@ -224,7 +224,14 @@ function showImages(){
  b.prepend(im);b.onclick=()=>{removeLayer(i)};$('photos').append(b)
  })
 }
-$('design').onsubmit=e=>{e.preventDefault();if(processing)return;if(orderPhotos().length<(p===2?1:3))return alert(p===2?'กรุณาแนบไฟล์แบบ':'กรุณาแนบรูปอย่างน้อย 3 ภาพ');review=true;openBag()}
+$('design').onsubmit=e=>{
+ e.preventDefault()
+ if(processing)return
+ const count=orderPhotos().length
+ if(count>5)return alert('กรุณาลดรูปทั้งสองด้านให้เหลือรวมไม่เกิน 5 รูป')
+ if(count<(p===2?1:3))return alert(p===2?'กรุณาแนบไฟล์แบบ':'กรุณาแนบรูปอย่างน้อย 3 ภาพ')
+ review=true;openBag()
+}
 async function submitOrder(){
  document.getElementById("next").querySelector('button.primary').disabled=true
  let data=new FormData($('design'))
@@ -275,11 +282,14 @@ async function sendData(action,data=new FormData()){
  openBag();$('bag').scrollTop=0
  }catch(e){if(feedback)feedback.textContent=e instanceof TypeError||e.name==='TimeoutError'?'เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง':e.message;else alert(e.message)}finally{busy=false;msg.remove();$('next').inert=false}
 }
-fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/design/data').then(r=>r.json()).then(d=>{
- catalog=d.catalog;choose(0);render()
- document.fonts.ready.then(()=>paint())
- $('date').textContent='รอบส่งแบบถัดไป '+thai(d.dates[1])+' • แก้แบบได้ 1 ครั้ง'
- if(localStorage.sj)sendData('restore')
+// Wait for the designer controls to initialize even with a cached catalog.
+document.addEventListener('DOMContentLoaded',()=>{
+ fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/design/data').then(r=>r.json()).then(d=>{
+  catalog=d.catalog;choose(0);render()
+  document.fonts.ready.then(()=>paint())
+  $('date').textContent='รอบส่งแบบถัดไป '+thai(d.dates[1])+' • แก้แบบได้ 1 ครั้ง'
+  if(localStorage.sj)sendData('restore')
+ })
 })
 
 const picker=$('picker')
@@ -305,9 +315,13 @@ function openPicker(){
  if(orderPhotos().length){
   const photo=new Image()
   photo.id='pickPhoto'
-  photo.alt='ตัวอย่างลายบนเสื้อ'+colors[c]
-  photo.src=mockup(c).toDataURL()
-  picker.querySelector('.pickHead').prepend(photo)
+  const face=storeFace()[side]
+  photo.alt=sideNames[side]+' · '+colors[c]
+  facePreview(face,side,c,true).then(image=>{
+   if(!picker.open||$('pickPhoto'))return
+   photo.src=image.toDataURL()
+   picker.querySelector('.pickHead').prepend(photo)
+  }).catch(previewError)
  }
  $('pickLabel').textContent=$('title').textContent+' · '+colors[c]
  $('sizeTrigger').setAttribute('aria-expanded','true')

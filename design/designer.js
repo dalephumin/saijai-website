@@ -34,6 +34,7 @@ function snapshot(){return {side,c,faces:storeFace().map(cloneFace)}}
 function updateHistory(){
  $('undo').disabled=!past.length||processing
  $('redo').disabled=!future.length||processing
+ // Limit retained deleted photos too, since a single 25 MP decode can be large.
  const used=new Set()
  for(const state of [...past,...future,{faces:storeFace()}]){
   for(const face of state.faces)for(const l of face.layers)used.add(l.img.src)
@@ -44,7 +45,11 @@ function beforeEdit(key=''){
  const now=performance.now()
  if(!key||key!==lastEdit||now-lastTime>600){
   past.push(snapshot())
-  if(past.length>32)past.shift()
+  const retained=new Set()
+  for(let i=past.length-1;i>=0;i--){
+   for(const f of past[i].faces)for(const l of f.layers)retained.add(l.img)
+   if(past.length-i>32||retained.size>10){past.splice(0,i+1);break}
+  }
   future.length=0
   updateHistory()
  }
@@ -169,11 +174,11 @@ function drawText(ctx,t,color){
  const whole=!arc&&!t.gap
  const width=whole?metrics.width:widths.reduce((sum,w)=>sum+w,0)+(chars.length-1)*t.gap
  const fit=Math.min(1,470/Math.max(width,1))
- const rise=arc?width/arc*(1-Math.cos(arc/2)):0
+ const rise=arc?fit*width/arc*(1-Math.cos(arc/2)):0
  t.half=Math.min(235,width/2)
  t.ascent=Math.max(t.size*.72,metrics.actualBoundingBoxAscent)-Math.min(0,rise)
  t.descent=Math.max(t.size*.17,metrics.actualBoundingBoxDescent)+Math.max(0,rise)
- ctx.translate(t.x,t.y);ctx.scale(fit,1)
+ ctx.translate(t.x,t.y);ctx.scale(fit,arc?fit:1)
  if(whole)ctx.fillText(t.text,0,0)
  else{
   let left=-width/2
@@ -205,6 +210,8 @@ function warnings(ctx,overflow){
   'รูป '+(i+1)+' ('+img.naturalWidth+' × '+img.naturalHeight+' px)':'').filter(Boolean)
  const text=[overflow?'ลายหรือข้อความเกินกรอบ ส่วนที่เกินจะถูกตัด':'',
   low.length?low.join(', ')+' อาจพิมพ์ไม่คม แนะนำอย่างน้อย 1000 px ทั้งสองด้าน':''].filter(Boolean).join(' • ')
+ const bagNote=$('fileNote')
+ bagNote.hidden=!text;bagNote.textContent=text
  if($('artWarning').textContent!==text){
   $('artWarning').hidden=!text;$('artWarning').textContent=text
  }
@@ -224,9 +231,14 @@ async function facePreview(face,i,color,credit){
  if(i===1){
   const rear=await backFrame(color,model)
   const scale=rear.width/256,size=256*.62
-  const crop=canvas(900,900)
-  crop.drawImage(rear,(128-size/2)*scale,(backModels[model].y-size/2)*scale,size*scale,size*scale,0,0,900,900)
-  background=crop.canvas
+  // Show the full back including the collar, with the same print scale as the model.
+  const span=210
+  ctx.drawImage(rear,(128-span/2)*scale,(backModels[model].y-span/2)*scale,span*scale,span*scale,0,0,900,900)
+  const overlay=canvas(900,900).canvas
+  paint(color,overlay,credit,face,null)
+  const width=900*size/span
+  ctx.drawImage(overlay,(900-width)/2,(900-width)/2,width,width)
+  return ctx.canvas
  }else await background.decode()
  paint(color,ctx.canvas,credit,face,background)
  return ctx.canvas
@@ -257,6 +269,12 @@ function refreshProofs(){
   const figure=document.createElement('figure'),label=document.createElement('figcaption')
   label.textContent=faceSummary(face,i)
   figure.append(label);wrap.append(figure)
+  if(!review&&i!==side){
+   const edit=document.createElement('button')
+   edit.type='button';edit.className='link';edit.textContent='แก้ไข'+sideNames[i]
+   edit.onclick=()=>{if(!processing){switchSide(i);$('bag').close()}}
+   figure.append(edit)
+  }
   facePreview(face,i,items[0][0],true).then(image=>figure.prepend(image)).catch(()=>label.prepend('โหลดภาพไม่ได้ • '))
  }
  const old=$('summary').querySelector('.proofs')
@@ -285,7 +303,7 @@ $('saveArt').onclick=async()=>{
  finally{$('saveArt').disabled=false}
 }
 function lineSummary(){
- const lines=['สวัสดีค่ะ สนใจสอบถามแบบเสื้อ SAIJAI',catalog[p].name,colors[c]]
+ const lines=['สนใจสอบถามแบบเสื้อ SAIJAI',p===4?'เสื้อเด็ก Bootleg สกรีน 1 ด้าน':catalog[p].name,colors[c]]
  const rows=[...items]
  quantities.forEach((q,i)=>{if(q)rows.push([c,i,q,p])})
  if(!rows.length)lines.push('ยังไม่ได้เลือกไซส์')
