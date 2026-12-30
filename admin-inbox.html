@@ -1028,14 +1028,66 @@ html.daleDock .sjDock button:first-child svg{transform:translateX(-1.25vw)}
 html.daleDock .sjDock button:last-child svg{transform:translateX(1.25vw)}
 html.daleDock :is(#inbox,#sjSocial) .sjDock b{top:6px}
 #inbox:has(#sjNav:not([hidden])) #rooms,#sjSocial .sjBody,#sjSocial #sjInsights{padding-bottom:calc(var(--sj-dock-height) + 16px + max(0px,var(--sj-dock-inset)))}
-#inbox .room-heading{background:#f6f8fa;padding:9px}
-#inbox #roomSearch{height:36px;background:white;border-radius:3px;font-size:16px}
-#inbox #rooms .room{min-height:90px;padding:17px 20px;gap:12px;box-shadow:none;border:none}
-#inbox #rooms .room strong{font-size:17px;font-weight:500;color:#424b54}
-#inbox #rooms .room small,#inbox #rooms .room-time{color:#778493;font-size:14px}
-#inbox #rooms .room-time{font-size:12px;align-self:flex-start}
+#inbox .room-heading{background:#f6f8fa;padding:8px}
+#inbox .app-header svg{width:20px;height:20px}
+#inbox .app-header #storeBtn{margin-right:24px}
+#inbox .app-header #headerMenu>button{width:36px}
+#inbox .oaFilter{display:grid;grid-template-areas:"filter";align-items:center;justify-items:center}
+#inbox .oaFilter #status{grid-area:filter;min-height:42px;width:auto;field-sizing:content;padding:4px 19px 4px 0}
+#inbox .oaFilter:after{right:3px}
+#inbox .oaFilter #status:has(option[value="all"]:checked){width:74px}
+#inbox #roomSearch::placeholder{font-size:13px;color:#88939e}
+#inbox #roomSearch{height:30px;min-height:30px;background:white;border-radius:2px;font-size:16px;padding:2px 8px;line-height:24px}
+#inbox #rooms .room{min-height:90px;padding:13px 20px;gap:12px;box-shadow:none;border:none}
+#inbox #rooms .room strong{font-size:15px;line-height:21px;font-weight:400;color:#424b54}
+#inbox #rooms .room.unread strong{font-weight:600}
+#inbox #rooms .room small{line-height:19px;margin-top:1px}
+#inbox #rooms .room-copy{align-self:center}
+#inbox #rooms .avatar{font-size:15px}
+#inbox #rooms .room small,#inbox #rooms .room-time{color:#76828e;font-size:13px}
+#inbox #rooms .room-time{font-size:11.5px;line-height:17px;align-self:flex-start;text-align:right}
 #rooms .room.unread strong:before{display:none}
 #rooms .unread .room-time:after{content:'';display:block;margin:9px 0 0 auto;background:#00bf59;width:12px;height:12px;border-radius:50%}
+}
+/* Shared admin scale. Keep editable fields at their native mobile size. */
+#teamStudio h2{font-size:18px;margin:6px 0 12px}
+body #inbox,body dialog,body #login{font-size:14px;line-height:1.45}
+#login .login-brand{min-height:92px;padding:20px 36px}
+#login .login-brand svg{max-width:200px}
+#login label{font-size:14px}
+#login input:not([type=checkbox]),#login button{min-height:44px}
+#login button{font-size:15px}
+#messages .bubble{font-size:14px;line-height:1.52;border-radius:15px}
+#messages .bubble:not(.hasPhoto):not(.album):not(.sj-joined){padding:8px 12px}
+#messages .bubble.outgoing>.msg-label:first-of-type{font-size:11px;top:-19px}
+#messages .bubble.outgoing{margin-top:28px}
+#inbox .chathead #customer,#replyModalTitle,#directory .oaTop,#headerActions>b{font-size:16px}
+#inbox .chathead svg,#sendForm button svg{max-width:22px;max-height:22px}
+#sendForm #message::placeholder{font-size:14px}
+#inbox .live-bar,#inbox .live-bar button,#inbox .live-time,#inbox .tools{font-size:13px}
+#headerActions .menu-choice .menu-label,#dirRows button,#replyList .reply-info strong,#roomSheet #book{font-size:14px}
+#replyList .reply-info p{font-size:13px!important;line-height:1.45}
+#directory #dirRows .avatar{width:40px;height:40px}
+#inbox #extras button{font-size:12px}
+#inbox #extras svg{max-width:26px;max-height:26px}
+#inbox .sjNav img,#sjSocial .sjNav img{width:30px;height:30px}
+#inbox .sjNav strong,#sjSocial .sjNav strong{font-size:16px}
+#sjSocial .sjNav:after{font-size:13px}
+#inbox .sjNav button,#sjSocial .sjNav button{font-size:13px;padding:7px 12px}
+#sjInsights{padding:14px}
+#sjInsights article{padding:14px;border-radius:12px;margin-bottom:10px}
+#sjInsights h2{font-size:16px;margin-bottom:8px}
+#sjInsights p{margin:8px 0 3px}
+@media(min-width:821px){
+ #rooms .room{min-height:72px;padding:10px 14px;gap:10px}
+ #rooms .room .avatar{width:42px;height:42px;flex-basis:42px}
+ #rooms .room strong,#sendForm #message{font-size:14px}
+ #rooms .room small{font-size:13px;margin-top:1px}
+ #inbox #roomSearch,#dirSearch{font-size:14px;padding:5px 8px}
+}
+@media(max-width:360px){
+ #inbox #rooms .room{padding-inline:14px;gap:10px}
+ #inbox #rooms .avatar{width:42px;height:42px;flex-basis:42px}
 }
 </style></head>
 <body>
@@ -1650,7 +1702,7 @@ async function loadRooms(){
  $('rooms').replaceChildren();if(!r.items.length){const p=document.createElement('p');p.className='muted';p.textContent='ยังไม่มีห้องสนทนา';$('rooms').append(p)}
  r.items.forEach(c=>{const el=document.createElement('div');el.className='room'+(selected===c.id?' active':'')+(Number(c.unread_count)>0?' unread':'');el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRoom(c).catch(showError)}};const name=document.createElement('strong');name.textContent=(c.marks.pin?'📌 ':'')+(c.marks.alias||c.customer_name||'ลูกค้าเว็บไซต์');const msg=document.createElement('small');msg.textContent=(c.last_message||'ยังไม่มีข้อความ');const copy=document.createElement("div");copy.className="room-copy";copy.append(name,msg);
  if(c.marks.done||c.marks.todo)copy.append(elem('span',c.marks.done?'✓ ดำเนินการแล้ว':'ต้องดำเนินการ',c.marks.done?'workStatus done':'workStatus'));
- const avatar=elem('span','','avatar');avatar.dataset.cid=c.id;drawAvatar(avatar,c);const time=document.createElement("span");time.className="room-time";const d=new Date(c.last_message_at||c.updated_at||c.created_at||"");if(!isNaN(d))time.textContent=d.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});el.append(avatar,copy,time);bindRoom(el,c);$('rooms').append(el)});filterRooms()
+ const avatar=elem('span','','avatar');avatar.dataset.cid=c.id;drawAvatar(avatar,c);const time=document.createElement("span");time.className="room-time";const d=new Date(c.last_message_at||c.updated_at||c.created_at||"");if(!isNaN(d)){time.title=d.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});time.textContent=roomTimestamp(d);time.setAttribute("aria-label",time.title)}el.append(avatar,copy,time);bindRoom(el,c);$('rooms').append(el)});filterRooms()
  if(incoming){const [,room,id]=incoming;incoming=null;
  const c=r.items.find(x=>x.id===room);
  if(c){await openRoom(c);if(selected===room)jumpTo(id)}else alert('ไม่พบห้องในรายการที่โหลดไว้')}
@@ -1788,6 +1840,14 @@ $('insertions').onclick=e=>{
  if(v&&t.value.length+v.length-(t.selectionEnd-t.selectionStart)<=t.maxLength){t.setRangeText(v,t.selectionStart,t.selectionEnd,'end');updateCounter();t.focus()}
 };
 
+function roomTimestamp(date,now=new Date()){
+ const day=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+ const ago=(day(now)-day(date))/86400000;
+ if(ago===0)return date.getHours()+'.'+String(date.getMinutes()).padStart(2,'0')+' น.';
+ if(ago===1)return 'เมื่อวาน';
+ if(ago>1&&ago<7)return ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][date.getDay()];
+ return date.toLocaleDateString('th-TH',{day:'numeric',month:'short',...(date.getFullYear()===now.getFullYear()?{}:{year:'2-digit'})});
+}
 function filterRooms(){const q=$('roomSearch').value.trim().toLowerCase();for(const el of $('rooms').querySelectorAll('.room'))el.hidden=!el.textContent.toLowerCase().includes(q)}
 $('roomSearch').oninput=filterRooms;
 function showError(e){$('sendError').textContent=e.message}
@@ -2233,19 +2293,20 @@ function openWebOrders(){
  const dialog=document.createElement('dialog')
  dialog.id='webOrders'
  dialog.innerHTML=`<style>
- #webOrders{width:min(720px,94vw);height:88dvh;padding:20px;border:0;border-radius:18px;color:#122748;background:#f3f5fa;margin:auto;overflow:auto}
+ #webOrders{width:min(720px,94vw);height:88dvh;padding:clamp(12px,3vw,16px);border:0;border-radius:14px;color:#122748;background:#f3f5fa;margin:auto;overflow:auto}
  #webOrders::backdrop{background:#08193da8}
- #webOrders article{background:white;border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+ #webOrders article{background:white;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
  #webOrders :is(input,select,button){font:inherit;padding:9px;border:1px solid #ccd4df;border-radius:9px;margin:3px;max-width:95%;background:white;color:#142847}
  #webOrders button{background:#132848;color:white;cursor:pointer}
  #webOrders .filters{display:flex;flex-wrap:wrap;margin-top:10px}
- #webOrders .filters button{background:white;color:#132848;font-size:14px}
+ #webOrders .filters button{background:white;color:#132848;font-size:13px;padding:7px 9px}
  #webOrders .filters [aria-pressed=true]{background:#132848;color:white}
  #webOrders .pending{margin:12px 0;padding:12px;border-radius:10px;background:#fff1f3;color:#a32035}
  #webOrders .pending button{background:#cb1231;border:0;display:block;margin:8px 0 0}
  #webOrders .pending button:disabled{opacity:.55;cursor:default}
  #webOrders summary{cursor:pointer;font-weight:700}
  #webOrders label{display:block}
+ #webOrders h2{font-size:18px;margin:6px 0 12px}
  </style><button style="float:right" data-close>ปิด</button><h2>ออเดอร์เว็บ</h2><form><input placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form><p role="status"></p><section></section><footer></footer>`
  document.body.append(dialog)
  dialog.showModal()
@@ -2583,7 +2644,7 @@ $('socialLaunch').onclick=async()=>{
   if(typeof closeDirectory==='function')closeDirectory()
   const view=document.createElement('dialog')
   view.id='teamStudio'
-  view.style.cssText='width:min(640px,94vw);max-height:88dvh;overflow:auto;margin:auto;border:none;border-radius:18px;padding:20px;background:#f3f5fa;color:#122748;font:inherit'
+  view.style.cssText='width:min(640px,94vw);max-height:88dvh;overflow:auto;margin:auto;border:none;border-radius:14px;padding:14px;background:#f3f5fa;color:#122748;font:inherit;font-size:14px'
   view.innerHTML='<button style="float:right;padding:9px 16px;border:0;border-radius:9px;background:#122748;color:white">ปิด</button><h2>Social Studio</h2><p>ดูคิวและผลการเผยแพร่</p><button style="padding:8px 14px">รีเฟรช</button><section>กำลังโหลด…</section>'
   document.body.append(view);view.showModal();view.onclose=()=>view.remove()
   view.querySelector('button').onclick=()=>view.close()
@@ -2681,6 +2742,31 @@ $('socialLaunch').onclick=async()=>{
 #sjSocial .sjAudioLink{color:#c81020}
 @media(max-width:920px){#sjSocial .sjDays{grid-template-columns:repeat(7,78px)}#sjSocial .sjSteps{grid-template-columns:1fr 1fr;gap:8px}#sjSocial .sjSteps button{padding:12px}}
 @media(max-width:760px){#sjSocial .sjColumns{grid-template-columns:1fr}#sjSocial .sjLeft{position:static}#sjSocial .sjHeading{font-size:22px}#sjSocial .sjCard{padding:14px}#sjSocial .sjSteps small{font-size:12px}#sjSocial .sjPhone{width:min(100%,250px)}}
+#sjSocial{font-size:14px}
+#sjSocial .sjBody{padding:16px clamp(12px,2.5vw,28px) 70px}
+#sjSocial .sjHeading{font-size:21px;line-height:1.4}
+#sjSocial .sjRow{gap:7px}
+#sjSocial .sjSteps,#sjSocial .sjColumns,#sjSocial .sjDays{gap:10px;margin-top:12px}
+#sjSocial .sjCard,#sjSocial .sjSteps button{padding:14px;border-radius:12px}
+#sjSocial .sjCard+.sjCard{margin-top:10px}
+#sjSocial .sjCard strong{font-size:16px}
+#sjSocial .sjSteps span{font-size:11px}
+#sjSocial .sjSteps strong{font-size:14px}
+#sjSocial .sjSteps button{gap:3px}
+#sjSocial small{font-size:12px}
+#sjSocial .sjCtrls button,#sjSocial .sjPlatforms button{font-size:13px;padding:7px 9px}
+#sjSocial .sjPhone{margin:12px auto}
+#sjSocial .sjCard textarea{font-size:14px}
+@media(max-width:820px){
+ #sjSocial .sjBody,#sjSocial #sjInsights{padding:12px 12px calc(var(--sj-dock-height) + 16px + max(0px,var(--sj-dock-inset)))}
+ #sjSocial .sjHeading{font-size:19px}
+ #sjSocial .sjCard,#sjInsights article{padding:12px}
+ #sjSocial .sjSteps{gap:8px}
+ #sjSocial .sjSteps button{padding:10px}
+ #sjSocial .sjPhone{width:min(100%,224px,32dvh)}
+ #sjSocial .sjDays{grid-template-columns:repeat(7,68px);gap:6px}
+ #sjSocial .sjDays button{font-size:12px}
+}
 </style><nav class="sjNav" aria-label="ส่วนงานร้าน"><img src="/saijai-192.png" alt=""><strong>SAIJAI T-Shirt</strong><button type="button" id="sjBack">Inbox</button><button type="button" aria-current="page">Social Studio</button></nav>
  <div class="sjBody"><div class="sjRow"><div class="sjHeading">วางแผนคอนเทนต์</div><small>เวลาเป้าหมาย 07:00 น. · กรุงเทพฯ</small></div>
  <div class="sjSteps"><button data-target="#sjCreate"><span>01　MEDIA</span><strong>เลือกรูปประกอบ</strong><small id="sjMediaCount"></small></button><button data-target="#sjCopy"><span>02　COPY</span><strong>ตรวจบทน้องใส่ใจ</strong><small>แคปชั่นและซับ 4 ฉาก</small></button><button data-target=".sjLeft"><span>03　REEL</span><strong>ดูคลิปแนวตั้ง 9:16</strong><small>ภาพเต็มกรอบ</small></button><button data-target="#sjQueue"><span>04　PUBLISH</span><strong>ตรวจคิว 6 ช่องทาง</strong><small id="sjQueueCount">ดูประวัติการส่ง</small></button></div>
