@@ -5,30 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ติดตามพัสดุ • SAIJAI</title>
+<link rel="stylesheet" href="/assets/brand.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:auto;max-width:680px;padding:0 16px 32px;background:#f5f7fa;color:#162c49;font:400 15px/1.6 Inter,"Noto Sans Thai",sans-serif}
+body{margin:auto;max-width:680px;padding:0 16px 32px;background:var(--bg);color:var(--brand-primary);font:400 15px/1.6 Inter,"Noto Sans Thai",sans-serif}
 button,a{color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
-button,.cta{border:0;padding:10px 16px;background:#162c49;color:white;border-radius:11px}
+button,.cta{border:0;padding:10px 16px;background:var(--brand-primary);color:var(--surface);border-radius:11px}
 button:disabled{opacity:.55;cursor:wait}
-button:hover,a:hover{opacity:.8}
+nav a:hover{color:var(--accent-hover);text-decoration:underline}
+button:enabled:hover,.cta:hover,#receipt :is(button:enabled,a):hover{background:var(--accent-hover);color:var(--surface)}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 nav,.line,#toast{display:flex;align-items:center;justify-content:space-between;gap:10px}
 nav{height:82px;font-size:14px}
 nav a,#refresh,#link,#copy{display:inline-flex;align-items:center;gap:6px}
-nav a:last-child{color:#bc1935}
+nav a:last-child{color:var(--brand-accent)}
 nav img{width:104px}
 #translate{margin-bottom:12px;background:#f1f5f9;color:#475569;font-size:13px;font-weight:500;border-radius:40px;padding:6px 12px;white-space:nowrap}
-article{border:1px solid #edf0f5;border-radius:18px;background:white;padding:22px;margin-bottom:14px;box-shadow:0 2px 5px #162c4906}
+article{border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:22px;margin-bottom:14px;box-shadow:0 2px 5px #162c4906}
 h1,h2,p{margin:0}
-h1{font-size:25px;line-height:1.4;margin:2px 0;color:#0f766e}
+h1{font-size:25px;line-height:1.4;margin:2px 0;color:var(--brand-primary)}
 h2{font-size:17px}
-small,#estimate,#notice,#receiptNote{color:#64748b;font-size:14px}
-#orderNo,#sortNote{font-size:13px;color:#8391a6}
+small,#estimate,#notice,#receiptNote{color:var(--text-muted);font-size:14px}
+#orderNo,#sortNote{font-size:13px;color:var(--text-muted)}
 header{position:relative}
 #delivered{position:absolute;right:0;top:0;width:44px;height:44px;padding:11px;border-radius:50%;background:#ecfdf5;color:#0f766e;stroke-width:2.6}
 header:has(#delivered:not([hidden])) #orderNo{display:block;padding-right:46px;overflow-wrap:anywhere}
@@ -38,43 +40,43 @@ header:has(#delivered:not([hidden])) #orderNo{display:block;padding-right:46px;o
 #toast.error{color:#a41c36;background:#ffe8ee;border-color:#ffced6}
 #toast.error>svg{display:none}
 #dismiss{display:grid;place-items:center;background:none;color:inherit;padding:10px}
-#steps{display:grid;grid-template-columns:repeat(4,1fr);margin:25px 0 20px;font-size:14px;font-weight:500;text-align:center;color:#64748b}
+#steps{display:grid;grid-template-columns:repeat(4,1fr);margin:25px 0 20px;font-size:14px;font-weight:500;text-align:center;color:var(--text-muted)}
 #steps div{position:relative;white-space:nowrap}
-#steps div:before{content:"";display:block;position:relative;z-index:1;width:16px;height:16px;border-radius:50%;margin:0 auto 11px;background:#e2e8f0;outline:4px solid white}
-#steps div:not(:first-child):after{content:"";position:absolute;top:7px;right:50%;height:3px;width:100%;background:#e2e8f0}
+#steps div:before{content:"";display:block;position:relative;z-index:1;width:16px;height:16px;border-radius:50%;margin:0 auto 11px;background:var(--border);outline:4px solid white}
+#steps div:not(:first-child):after{content:"";position:absolute;top:7px;right:50%;height:3px;width:100%;background:var(--border)}
 #steps .done{color:#475569}
 #steps .done:before,#steps .done:not(:first-child):after{background:#0f9f8e}
 #steps [aria-current]{color:#0f766e;font-weight:600}
 #steps [aria-current]:before{transform:scale(1.32);outline-color:#e6faf6;background:#0f9f8e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3.2 3.2L15 6.5' stroke='white' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
-.shipment{background:#f8fafc;border:1px solid #edf0f5;padding:13px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px}
+.shipment{background:#f8fafc;border:1px solid var(--border);padding:13px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px}
 .shipment>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #shipping{font-size:14px;font-weight:600}
-#shipping.badge{background:#162c49;color:white;padding:2px 9px;border-radius:6px;font-size:12px}
+#shipping.badge{background:var(--brand-primary);color:var(--surface);padding:2px 9px;border-radius:6px;font-size:12px}
 #shipping[data-carrier="KEX"]{background:#f57413;font-weight:700}
 #parcel{display:contents}
 #number{grid-column:1;overflow-wrap:anywhere;font:700 17px/1.35 ui-monospace,monospace}
-#copy{grid-area:1/2/3/3;background:white;border:1px solid #d7dee8;border-radius:14px;color:#334155;font-size:14px;padding:9px 15px}
+#copy{grid-area:1/2/3/3;background:var(--surface);border:1px solid #d7dee8;border-radius:14px;color:#334155;font-size:14px;padding:9px 15px}
 #link{color:#52647d;font-size:13px;font-weight:500;gap:2px}
 #link svg{width:14px;height:14px}
 #receiptNote{margin-top:6px}
-#receipt :is(button,a){display:inline-block;margin-top:12px;background:#0f766e}
-#notify,#refresh{color:#162c49;background:#eef3f9;font-size:14px}
-#history p{font-size:13px;border-left:2px solid #e2e8f0;padding-left:12px;color:#64748b;margin:14px 0}
+#receipt :is(button,a){display:inline-block;margin-top:12px;background:var(--brand-accent)}
+#notify,#refresh{color:var(--brand-primary);background:#eef3f9;font-size:14px}
+#history p{font-size:13px;border-left:2px solid var(--border);padding-left:12px;color:var(--text-muted);margin:14px 0}
 #history ol{list-style:none;padding:0;margin:20px 0 24px}
-#history li{display:grid;grid-template-columns:6.2em 34px minmax(0,1fr);font-size:12px;color:#94a3b8}
+#history li{display:grid;grid-template-columns:6.2em 34px minmax(0,1fr);font-size:12px;color:var(--text-muted)}
 #history time{text-align:right;font-variant-numeric:tabular-nums;line-height:1.5}
 #history time span,#history small{display:block;font-size:12px;color:inherit}
-#history li::before{content:"";grid-column:2;grid-row:1;width:2px;background:#e2e8f0;justify-self:center}
+#history li::before{content:"";grid-column:2;grid-row:1;width:2px;background:var(--border);justify-self:center}
 #history li:first-child::before{margin-top:11px}
 #history li:last-child::before{height:11px}
 #history li:only-child::before{display:none}
 #history li::after{content:"";grid-column:2;grid-row:1;justify-self:center;margin-top:6px;width:10px;height:10px;border-radius:50%;background:#cbd5e1;box-shadow:0 0 0 4px white}
 #history li:first-child::after{background:#0f9f8e;box-shadow:0 0 0 4px #def6ee}
-#history li div{grid-column:3;grid-row:1;overflow-wrap:anywhere;font-size:14px;line-height:1.5;font-weight:400;color:#94a3b8}
+#history li div{grid-column:3;grid-row:1;overflow-wrap:anywhere;font-size:14px;line-height:1.5;font-weight:400;color:var(--text-muted)}
 #history li:not(:last-child) div{padding-bottom:16px}
 #history li:first-child{color:#0f766e;font-weight:600}
 #history li:first-child div{font-weight:600;color:#0f766e}
-#history li small{margin-top:1px;font-weight:400;color:#94a3b8}
+#history li small{margin-top:1px;font-weight:400;color:var(--text-muted)}
 footer{border-top:1px solid #e6ebf2;padding-top:16px}
 #refresh{flex:none}
 #checked,#notice,.auto{font-size:12px}
@@ -108,7 +110,7 @@ footer{border-top:1px solid #e6ebf2;padding-top:16px}
 <nav>
  <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>กลับร้าน</a>
  <img src="assets/saijai.svg" alt="SAIJAI">
- <a href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้าน</a>
+ <a target="_blank" rel="noopener noreferrer" href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้าน</a>
 </nav>
 <div id="toast" hidden>
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span id="message" role="status"></span>
@@ -121,7 +123,7 @@ footer{border-top:1px solid #e6ebf2;padding-top:16px}
   <div class="shipment">
    <div>
     <span id="shipping"></span>
-    <a id="link" target="_blank" rel="noopener">เปิดเว็บขนส่ง<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    <a id="link" target="_blank" rel="noopener noreferrer">เปิดเว็บขนส่ง<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
    </div>
    <div id="parcel" hidden>
     <b id="number"></b>
@@ -132,7 +134,7 @@ footer{border-top:1px solid #e6ebf2;padding-top:16px}
  <article id="receipt" hidden>
   <h2>ใบยืนยันทาง LINE</h2><p id="receiptNote"></p>
   <button id="claim">รับใบยืนยันใน LINE</button>
-  <a id="chat" class="cta" hidden>เปิดแชทร้านอีกครั้ง ↗</a>
+  <a target="_blank" rel="noopener noreferrer" id="chat" class="cta" hidden>เปิดแชทร้านอีกครั้ง ↗</a>
  </article>
  <article>
   <div class="line"><h2 id="historyTitle">ประวัติออเดอร์</h2><small id="sortNote" hidden>เรียงจากล่าสุด</small></div>

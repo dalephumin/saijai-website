@@ -134,16 +134,20 @@ function mount({root,d,btn,captureSeen}){
  const $=s=>root.querySelector(s),mobile=matchMedia('(max-width:640px)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const style=document.createElement('style');
  style.textContent=`
- #sj-mascot{position:fixed;inset:auto 18px 18px auto;margin:0;z-index:1000;width:90px;height:94px;overflow:visible;background:transparent;padding:0;border:none;will-change:transform;color:#081e37;touch-action:manipulation}
+ #sj-fold{position:fixed;right:8px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:1001;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);font:500 14px var(--font-thai);padding:6px 10px;cursor:pointer}
+ #sj-fold:hover{background:var(--brand-primary);color:var(--surface)}
+ #sj-fold[aria-expanded=false]{bottom:calc(8px + env(safe-area-inset-bottom))}
+ .chat-wrap[open]~#sj-fold{display:none}
+ #sj-mascot{position:fixed;inset:auto 18px calc(12px + env(safe-area-inset-bottom)) auto;margin:0;z-index:1000;width:90px;height:94px;overflow:visible;background:transparent;padding:0;border:none;will-change:transform;color:var(--brand-primary);touch-action:manipulation}
  #sj-mascot[hidden],#sj-badge[hidden]{display:none!important}
  #sj-mascot:popover-open{pointer-events:none}
  #sj-mascot::backdrop{background:transparent;pointer-events:none}
  #sj-mascot canvas{display:block;width:100%;height:100%}
- #sj-badge{position:absolute;top:3px;right:1px;background:#e60012;min-width:22px;height:22px;font:700 12px/18px system-ui;color:white;padding:0 3px;border:2px solid white;border-radius:50%}
- #sj-bubble{position:absolute;bottom:100%;right:0;width:max-content;max-width:min(218px,72vw);padding:10px 13px;background:white;border-radius:18px 18px 4px 18px;box-shadow:0 4px 22px #00183325;font:500 14px/1.5 system-ui;pointer-events:none}
+ #sj-badge{position:absolute;top:3px;right:1px;background:var(--brand-accent);min-width:22px;height:22px;font:700 12px/18px var(--font-thai);color:var(--surface);padding:0 3px;border:2px solid white;border-radius:50%}
+ #sj-bubble{position:absolute;bottom:calc(100% + 25px);right:0;width:max-content;max-width:min(218px,72vw);padding:10px 13px;background:var(--surface);border-radius:18px 18px 4px 18px;box-shadow:0 4px 22px #00183325;font:500 14px/1.5 var(--font-thai);pointer-events:none}
  #sj-mascot.sj-left #sj-bubble{max-width:min(215px,calc(100vw - 408px))}
  #sj-bubble:empty{display:none}
- #sj-mascot i{position:absolute;top:5px;left:40%;font:bold 19px system-ui;color:#e60012;text-shadow:0 0 3px white;pointer-events:none}
+ #sj-mascot i{position:absolute;top:5px;left:40%;font:bold 19px var(--font-thai);color:var(--brand-accent);text-shadow:0 0 3px white;pointer-events:none}
  .chat-wrap[open]{transform-origin:center top;border-radius:22px}
  .chat-wrap[data-moving]{transition:none;will-change:transform,clip-path}
  .chat-head{padding:12px;gap:6px}.chat-head button{flex:none;width:34px;height:34px;position:relative}
@@ -152,7 +156,18 @@ function mount({root,d,btn,captureSeen}){
  const box=document.createElement('button');
  box.id='sj-mascot';box.type='button';box.setAttribute('aria-label','เปิดแชทกับน้องใส่ใจ');box.setAttribute('aria-haspopup','dialog');
  box.innerHTML='<canvas width="440" height="460"></canvas><span id="sj-bubble"></span><span id="sj-badge" hidden></span>';
- root.append(style,box);
+ const fold=document.createElement('button');
+ fold.id='sj-fold';fold.type='button';
+ fold.setAttribute('aria-controls',box.id);
+ function expand(value){
+  fold.setAttribute('aria-expanded',String(value));
+  fold.textContent=value?'พับ':'น้องใส่ใจ';
+  fold.setAttribute('aria-label',value?'พับน้องใส่ใจ':'แสดงน้องใส่ใจ');
+  box.hidden=!value;
+ }
+ expand(true);
+ fold.onclick=()=>expand(fold.getAttribute('aria-expanded')!=='true');
+ root.append(style,fold,box);
  const m=new Mascot(box.firstChild,MASCOT_ASSETS),bubble=$('#sj-bubble'),badge=$('#sj-badge');
  m.play("idle");
  d.classList.add('chat-wrap');const head=d.querySelector('header');head.classList.add('chat-head');
@@ -162,7 +177,7 @@ function mount({root,d,btn,captureSeen}){
  const toast=document.createElement('button');
  toast.type='button';toast.id='sj-reply-toast';toast.hidden=true;
  toast.setAttribute('aria-live','polite');
- toast.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483646;width:max-content;max-width:calc(100vw - 28px);padding:12px 18px;border-radius:16px;border:1px solid #ffffff55;background:#0a203a;color:white;box-shadow:0 6px 22px #00173038;font:600 14px/1.6 system-ui;cursor:pointer';
+ toast.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483646;width:max-content;max-width:calc(100vw - 28px);padding:12px 18px;border-radius:16px;border:1px solid #ffffff55;background:var(--brand-primary);color:var(--surface);box-shadow:0 6px 22px #00173038;font:600 14px/1.6 var(--font-thai);cursor:pointer';
  toast.onclick=()=>btn.click();root.append(toast);
  function showToast(){
   if(opened||document.hidden||!count)return;
@@ -192,7 +207,7 @@ function mount({root,d,btn,captureSeen}){
  function queueFirstHum(){
   if(!firstHum||ctx?.state!=='running'||opened||motion||document.hidden||reduce.matches)return;
   plan=['hum',...plan.filter(a=>a!=='hum')];
-  if(target===null&&!hum)schedule(700);
+  if(!hum)schedule(700);
   firstHum=false;
  }
  async function unlock(){
@@ -236,29 +251,17 @@ function mount({root,d,btn,captureSeen}){
    const source=ctx.createBufferSource();speech=source;source.onended=()=>{if(speech===source)speech=null};source.buffer=clip;source.connect(bus);source.start(Math.max(t+.49,ctx.currentTime));
   }catch{}
  }
- function quietPose(){target=null;hum=false;clearTimeout(poseTimer);m.play('idle')}
+ function quietPose(){hum=false;clearTimeout(poseTimer);m.play('idle')}
  function incoming({senderType}={}){
   if(senderType!=='admin'&&senderType!=='staff')return;
   ring();
   if(opened)return;
   badge.textContent=String(++count);badge.hidden=false;showToast();
-  if(!motion&&!reduce.matches){quietPose();m.play('jump');plan=['walk',...plan.filter(a=>a!=='walk')];schedule(1450)}
+  if(!motion&&!reduce.matches){quietPose();m.play('jump');schedule(1450)}
   say('พี่คะ มีข้อความจากร้านใส่ใจส่งมาหาพี่ค่ะ');
  }
  const phrases=['สวัสดีค่ะ พี่ๆ สนใจสกรีนเสื้อกับน้องใส่ใจไหมคะ','ร้านของน้องรับสกรีนเริ่มต้น 1 ตัวเลยนะคะ','พี่แตะน้องใส่ใจเพื่อเริ่มแชทได้เลยค่ะ'];
- let distance=0,target=null,limit=0,plan=[],hover=false;
- function place(){
-  box.style.transform='translate3d('+(-distance)+'px,0,0)';
-  bubble.style.right= Math.min(0,limit-distance+90-Math.min(218,innerWidth*.72))+'px';
- }
- function bounds(){
-  limit=Math.max(0,document.documentElement.clientWidth-126);
-  distance=Math.min(limit,distance);
-  if(!opened&&!motion){
-   if(target!==null&&target>limit){target=null;quietPose();schedule(900)}
-   place();
-  }
- }
+ let plan=[],hover=false;
  function schedule(ms){
   clearTimeout(poseTimer);
   if(!opened&&!motion&&!reduce.matches)poseTimer=setTimeout(nextPose,ms);
@@ -266,22 +269,16 @@ function mount({root,d,btn,captureSeen}){
  function nextPose(){
   if(opened||motion||reduce.matches)return;
   if(document.hidden||hover){schedule(600);return}
-  quietPose();if(badge.hidden||plan[0]!=='walk')say('');
+  quietPose();say('');
   if(!plan.length){
    const actions=['wave','wink','jump','openwin','hum','talk','wai','dance'];
    for(let i=actions.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
     [actions[i],actions[j]]=[actions[j],actions[i]];
    }
-   plan=['walk',actions[0],'idle',actions[1],'walk',actions[2],actions[3],'home','idle',actions[4],actions[5],'idle',actions[6],actions[7],'idle'];
+   plan=[actions[0],'idle',actions[1],actions[2],actions[3],'idle',actions[4],actions[5],'idle',actions[6],actions[7],'idle'];
   }
   const act=plan.shift();
-  if(act==='walk'||act==='home'){
-   target=act==='home'?0:limit*(.15+Math.random()*.85);
-   if(act==='walk'&&Math.abs(target-distance)<limit*.2)target=distance>limit*.5?limit*.22:limit*.85;
-   if(Math.abs(target-distance)<2){target=null;schedule(300);return}
-   m.face(target>distance?-1:1);m.play('walk');return;
-  }
   m.play(act);
   if(act==='talk')say(phrases[phrase++%phrases.length]);
   if(act==='openwin')sprinkle();
@@ -291,21 +288,14 @@ function mount({root,d,btn,captureSeen}){
     try{humNote(hz)}catch{}
    },i*460));
   }
-  schedule(({wai:3200,dance:8000,talk:4200,hum:3100,idle:distance?2200:5400,wave:2300}[act]||1800)+Math.random()*900);
+  schedule(({wai:3200,dance:8000,talk:4200,hum:3100,idle:5400,wave:2300}[act]||1800)+Math.random()*900);
  }
- m.move=px=>{
-  if(target===null||hover||opened||motion)return;
-  const delta=target-distance;
-  distance+=Math.sign(delta)*Math.min(Math.abs(delta),Math.abs(px)*2.6);
-  place();
-  if(Math.abs(distance-target)<.01){target=null;m.play('idle');schedule(500)}
- };
  box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});
  box.addEventListener('pointerleave',()=>hover=false);
- window.addEventListener('resize',bounds);bounds();
+
  reduce.addEventListener('change',()=>{
   if(opened||motion)return;
-  quietPose();distance=0;place();schedule(1600);
+  quietPose();schedule(1600);
  });
  function park(){
   box.hidden=opened&&mobile.matches;
@@ -316,7 +306,7 @@ function mount({root,d,btn,captureSeen}){
  mobile.addEventListener('change',()=>{if(opened&&!motion)park()});
  function move(show){
   if(show===opened)return;
-  opened=show;if(show){toast.hidden=true;stopSpeech();}quietPose();say('');
+  opened=show;if(show){expand(true);toast.hidden=true;stopSpeech();}quietPose();say('');
   cancelAnimationFrame(motion);
   const from=box.hidden?18:document.documentElement.clientWidth-box.getBoundingClientRect().right;
   if(show){
@@ -325,7 +315,7 @@ function mount({root,d,btn,captureSeen}){
    box.tabIndex=-1;box.style.pointerEvents='none';
    requestAnimationFrame(ack);
   }
-  distance=0;hover=false;bubble.style.right='';box.style.right='18px';box.classList.remove('sj-left');
+  hover=false;bubble.style.right='';box.style.right='18px';box.classList.remove('sj-left');
   d.dataset.moving='';d.toggleAttribute('data-folding',!show);
   const peakY=d.offsetHeight*.50, end=show&&!mobile.matches?394:18;
   const start=performance.now(), duration=show?1150:490;
