@@ -46,7 +46,7 @@ function statusText(text){
 }
 async function processFiles(files){
  if(processing||!files.length)return
- processing=true
+ processing=true;updateHistory();syncSide()
  $('files').disabled=true
  $('design').querySelector('.primary').disabled=true
  statusText('กำลังอ่านรูป…')
@@ -63,7 +63,7 @@ async function processFiles(files){
  }
  statusText(failed?'บางภาพแยกพื้นหลังไม่ได้ จึงใช้ต้นฉบับแทน':'')
  }finally{
- processing=false
+ processing=false;updateHistory();syncSide();refreshProofs()
  $('files').disabled=false
  $('design').querySelector('.primary').disabled=false
  }

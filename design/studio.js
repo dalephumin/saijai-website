@@ -2,8 +2,6 @@ function icon(name){
  return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`
 }
 const measures=[[34.6,25.2],[37,26.4],[39.4,27.6],[41.7,28.7],[44,29.5],[46.4,30.3],[48.8,31.1],[51.8,32.6],[55.8,33.8]]
-// Fill in confirmed garment lengths in inches, keyed by size.
-const kidsLengthInches={S:null,M:null,L:null,XL:null}
 function chart(cm=false){
  if(!catalog)return
  const kids=p===4,unit=cm?'ซม.':'นิ้ว'
@@ -45,31 +43,22 @@ function chart(cm=false){
 }
 let layers=[],stack=[],current=null
 const art=document.getElementById('art')
-const bases=[0,1].map(i=>{let im=new Image();im.src='assets/tee'+i+'.webp';return im})
-const captions=[{id:'above',x:450,y:230},{id:'below',x:450,y:718}]
+let captions
 function constrainCaption(t,x,y){
  t.x=Math.max(205+t.half,Math.min(695-t.half,x))
  t.y=Math.max(165+t.ascent,Math.min(755-t.descent,y))
 }
-function paint(color=c,target=art,credit=true){
+function paint(color=c,target=art,credit=true,face={stack,captions},background=bases[color]){
  const ctx=target.getContext('2d')
  ctx.clearRect(0,0,900,900)
- if(target!==art)ctx.drawImage(bases[color],0,0,900,900)
+ if(target!==art&&background)ctx.drawImage(background,0,0,900,900)
  ctx.save();ctx.beginPath();ctx.rect(205,165,490,590);ctx.clip()
- for(const piece of pieces())drawPiece(ctx,piece)
- if(p!==2){
- ctx.fillStyle=color?'black':'white';ctx.font='bold 58px "Noto Sans Thai",Arial,sans-serif';ctx.textAlign='center'
- for(const t of captions){
-  const text=$(t.id).value
-  const m=ctx.measureText(text)
-  t.half=Math.min(235,m.width/2)
-  t.ascent=Math.max(42,m.actualBoundingBoxAscent)
-  t.descent=Math.max(10,m.actualBoundingBoxDescent)
-  constrainCaption(t,t.x,t.y)
-  ctx.fillText(text,t.x,t.y,470)
- }
- }
+ const parts=pieces(face.stack)
+ let overflow=parts.some(outside)
+ for(const piece of parts)drawPiece(ctx,piece)
+ if(p!==2)for(const t of face.captions)overflow=drawText(ctx,t,color)||overflow
  ctx.restore()
+ if(target===art)warnings(ctx,overflow)
  if(target===art)art.style.pointerEvents=stack.length||(p!==2&&captions.some(t=>$(t.id).value.trim()))?'auto':'none'
  if(credit){
   ctx.save()
@@ -96,8 +85,11 @@ for(const [key,name,x,y,size] of ornaments){
  b.setAttribute('aria-label','เพิ่มลาย'+name)
  b.append(img,name);document.getElementById('fx').append(b)
  b.onclick=async()=>{
+  const faceIndex=side
   try{await img.decode()}catch{return statusText('โหลดลายไม่ได้ กรุณาลองอีกครั้ง')}
+  if(faceIndex!==side)return
   if(stack.filter(l=>l.key).length>=20)return statusText('เพิ่มลายตกแต่งได้สูงสุด 20 ชิ้น')
+  beforeEdit()
   current={img,key,name,x,y,size,angle:0,strength:100}
   if(key==='circle')stack.unshift(current)
   else stack.push(current)
@@ -105,7 +97,10 @@ for(const [key,name,x,y,size] of ornaments){
  }
 }
 function toggleLock(layer){
- layer.locked=!layer.locked
+ beforeEdit();layer.locked=!layer.locked
+ syncLock(layer);syncType()
+}
+function syncLock(layer){
  if(layer.id){
   const i=captions.indexOf(layer)
   const btn=document.querySelectorAll('.textLock')[i]
@@ -119,7 +114,7 @@ function toggleLock(layer){
 function selected(){return current}
 function adjust(prop,v){
  if(current.locked)return
- current[prop]=v
+ beforeEdit(prop);current[prop]=v
  if(prop==='color'){current.colored=null;$('tint').value=v||originalColor()}
  paint()
 }
@@ -127,6 +122,7 @@ function originalColor(){return current.key?.startsWith('wing')?'#ffffff':'#ff33
 function shiftPiece(step){
  const i=stack.indexOf(current),j=i+step
  if(j<0||j>=stack.length||current.locked||stack[j].locked)return
+ beforeEdit()
  ;[stack[i],stack[j]]=[stack[j],stack[i]]
  syncTools()
 }
@@ -140,7 +136,7 @@ function syncTools(){
   b.className=l===current?'on':''
   im.src=l.img.src;im.alt=l.name||'รูป '+(layers.indexOf(l)+1);b.title=im.alt+(l.locked?' (ล็อกแล้ว)':'');b.classList.toggle('locked',!!l.locked)
   if(l.locked)b.innerHTML=icon('lock')
-  b.append(im);b.onclick=()=>{current=l;syncTools()};$('layers').append(b)
+  b.append(im);b.onclick=()=>{lastEdit='';current=l;syncTools()};$('layers').append(b)
  }
  if(current){
   const locked=!!current.locked
@@ -166,13 +162,15 @@ async function importFiles(files){
  let incoming=[]
  try{
  for(const file of files){
- const img=new Image();img.src=URL.createObjectURL(file);await img.decode()
- if(img.naturalWidth*img.naturalHeight>25000000)throw Error()
+ const img=new Image();img.src=URL.createObjectURL(file)
  incoming.push({img,x:450,y:450,size:36,angle:0})
+ await img.decode()
+ if(img.naturalWidth*img.naturalHeight>25000000)throw Error()
  }
- }catch{return alert('โปรดเลือกไฟล์ภาพ JPG, PNG หรือ WebP ไม่เกิน 25 ล้านพิกเซล')}
- if(images.length+files.length>5)return
+ }catch{incoming.forEach(l=>URL.revokeObjectURL(l.img.src));return alert('โปรดเลือกไฟล์ภาพ JPG, PNG หรือ WebP ไม่เกิน 25 ล้านพิกเซล')}
+ beforeEdit()
  incoming.forEach((l,i)=>{
+ photoURLs.add(l.img.src)
  const k=layers.length
  if(k){l.x=[450,330,570,330,570][k];l.y=k<3?340:570;l.size=22}
  layers.push(l);images.push(files[i]);stack.push(l);current=l
@@ -180,16 +178,19 @@ async function importFiles(files){
  syncTools();showImages()
 }
 function removeLayer(i){
+ if(processing)return
  const l=layers[i]
  if(l.locked)return alert('ปลดล็อกเลเยอร์ภาพก่อนลบ')
+ beforeEdit()
  stack=stack.filter(t=>t!==l)
- URL.revokeObjectURL(l.img.src);layers.splice(i,1);images.splice(i,1);syncTools();showImages()
+ layers.splice(i,1);images.splice(i,1);syncTools();showImages()
 }
 function deletePart(){
+ if(!current||current.locked)return
  if(!current.key)return removeLayer(layers.indexOf(current))
- stack=stack.filter(t=>t!==current);syncTools()
+ beforeEdit();stack=stack.filter(t=>t!==current);syncTools()
 }
-function resetLayer(){Object.assign(current,{x:450,y:450});syncTools()}
+function resetLayer(){beforeEdit();Object.assign(current,{x:450,y:450});syncTools()}
 function artwork(t){
  if(!t.key||!t.color)return t.clean?t.cut:t.img
  if(t.colored)return t.colored
@@ -208,8 +209,8 @@ function artwork(t){
  }
  ctx.putImageData(frame,0,0);t.colored=ctx.canvas;return t.colored
 }
-function pieces(){
- return stack.map(t=>{
+function pieces(list=stack){
+ return list.map(t=>{
   const scale=t.size*9/Math.max(t.img.naturalWidth,t.img.naturalHeight)
   return {id:t.key,t,image:artwork(t),w:t.img.naturalWidth*scale,h:t.img.naturalHeight*scale}
  })
@@ -261,17 +262,23 @@ art.onpointerdown=e=>{
 art.onpointermove=e=>{
  if(!drag||drag.t.locked||!art.hasPointerCapture(e.pointerId))return
  const [x,y]=point(e)
+ if(!drag.moved){beforeEdit();drag.moved=true}
  if(drag.caption){constrainCaption(drag.t,x-drag.dx,y-drag.dy);paint();return}
  drag.t.x=Math.max(220,Math.min(680,x-drag.dx))
  drag.t.y=Math.max(180,Math.min(740,y-drag.dy))
  paint()
 }
-art.onlostpointercapture=()=>{drag=null}
-document.getElementById('scale').oninput=e=>{selected().size=+e.target.value;paint()}
-document.getElementById('angle').oninput=e=>{selected().angle=+e.target.value;paint()}
+art.onlostpointercapture=()=>{drag=null;paint()}
+document.getElementById('scale').oninput=e=>{adjust('size',+e.target.value)}
+document.getElementById('angle').oninput=e=>{adjust('angle',+e.target.value)}
 for(const [id,name] of [['above','top'],['below','bottom']]){
  const a=document.getElementById(id),b=document.getElementById('design').elements[name]
- a.oninput=()=>{b.value=a.value;paint()};b.oninput=()=>{a.value=b.value;paint()}
+ a.oninput=b.oninput=e=>{
+  beforeEdit(id)
+  const t=captions.find(t=>t.id===id)
+  t.text=a.value=b.value=e.target.value
+  paint();refreshProofs()
+ }
 }
 const decorToggle=document.getElementById('fxToggle')
 const decorPanel=document.getElementById('fxPanel')

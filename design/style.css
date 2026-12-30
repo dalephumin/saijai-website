@@ -278,3 +278,39 @@ body,button,input,select,textarea{font-family:"Noto Sans Thai",Arial,sans-serif}
  #hero{transition:opacity .18s ease}
  #hero[aria-busy="true"]{opacity:.55}
 }
+
+@font-face{font-family:Prompt;src:url(assets/prompt.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Anton;src:url(assets/anton.woff2) format("woff2");font-weight:400;font-display:swap}
+#rearModel{width:100%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+#modelFrame.rear{--cx:50%;--cy:var(--rear-y);--side:62%}
+.sideTabs,#sideNote{grid-column:1/-1}
+.sideTabs,.typeTabs,.editActions,.inks,.shareArt{display:flex;align-items:center;gap:6px}
+.sideTabs,.typeTabs{background:#eff1f5;border-radius:12px;padding:4px}
+.sideTabs button,.typeTabs button,.editActions button,.shareArt>*{flex:1;min-height:36px;border-radius:9px;font-size:14px;font-weight:500}
+.sideTabs [aria-pressed=true],.typeTabs [aria-pressed=true]{background:#102340;color:white}
+#sideNote{display:block;font-size:12px;text-align:center;color:#616b7d;margin:4px 0 8px}
+.editActions button,#typePanel,.shareArt button{border:1px solid #dcdfe7;background:white}
+.editActions button:disabled,.sideTabs button:disabled,#typeFields:disabled{opacity:.45;cursor:default}
+#resetArt{color:var(--blue)}
+.guideCheck,#typeFields label{display:flex;align-items:center;gap:8px;font-size:14px;margin:9px 0}
+.guideCheck input,#typeFields input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#102340}
+#artWarning,.fileWarning{background:#fff6d9;color:#795111;font-size:13px;border-radius:10px;padding:9px 12px;margin:6px 0}
+#typePanel{border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px}
+#typePanel summary{cursor:pointer;font-weight:500}
+.typeTabs{margin-top:10px}
+#typeFields{padding:0;border:0;margin:0;min-width:0}
+#typeFields select,#typeFields input[type=range]{flex:1;min-width:0;margin:0;padding:5px;accent-color:#102340}
+.inks input,.inks [data-ink]{width:28px;height:28px;border:1px solid #ccd2dc;padding:0;margin:0;border-radius:50%}
+.inks input{border-radius:5px}
+.inks{flex-wrap:wrap}
+#autoInk{font-size:12px}
+.shareArt{flex-direction:column;margin:12px 0 6px}
+.shareArt>*{display:grid;place-items:center;width:100%;padding:9px}
+.shareArt a{background:#087751;color:white}
+#studioDialog .actions{gap:18px}
+#studioDialog .primary{width:auto;flex:1}
+#summary .proofs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#summary .proofs figure{margin:0;min-width:0}
+#summary .proofs canvas{width:100%}
+.proofs figcaption{font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:950px){#sideNote{margin:-4px 0 0}.sideTabs button{min-height:32px}}
