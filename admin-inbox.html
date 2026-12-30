@@ -2336,7 +2336,7 @@ function openWebOrders(){
  const dialog=document.createElement('dialog')
  dialog.id='webOrders'
  dialog.innerHTML=`<style>
- #webOrders{--admin-font:Inter,"Noto Sans Thai",sans-serif;--ink:#162c49;--border:#dce3ed;width:min(660px,96vw);max-width:96vw;height:91dvh;max-height:95dvh;padding:0;border:0;border-radius:20px;color:var(--ink);background:#f4f6fa;margin:auto;overflow:auto;overscroll-behavior:contain;font:13px/1.55 var(--admin-font)}
+ #webOrders{--admin-font:Inter,"Noto Sans Thai",sans-serif;--ink:#162c49;--border:#dce3ed;width:min(660px,96vw);max-width:96vw;height:91dvh;max-height:95dvh;box-sizing:border-box;padding:0;border:clamp(6px,2.5vw,10px) solid var(--ink);border-radius:24px;color:var(--ink);background:#f4f6fa;margin:auto;overflow:auto;overscroll-behavior:contain;font:13px/1.55 var(--admin-font)}
  #webOrders::backdrop{background:#08193da8}
  #webOrders *{box-sizing:border-box;min-width:0}
  #webOrders .woTop{position:sticky;top:0;z-index:2;background:white;padding:16px;border-bottom:1px solid #e7ebf2}
@@ -2357,12 +2357,21 @@ function openWebOrders(){
  #webOrders .filters{display:flex;gap:6px;overflow:auto;scrollbar-width:thin}
  #webOrders .filters button{background:white;color:#42526a;border:1px solid var(--border);white-space:nowrap;flex:none;padding:6px 12px;border-radius:32px;font-size:12px;min-height:34px}
  #webOrders .filters [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
- #webOrders summary{cursor:pointer;font-weight:600;padding:14px 16px;border-radius:16px}
+ #webOrders summary{cursor:pointer;font-weight:600;padding:14px 16px;border-radius:16px;color:#1e293b;--order-color:var(--ink)}
+ #webOrders summary[data-tone="red"]{--order-color:#be123c}
+ #webOrders summary[data-tone="green"]{--order-color:#047857;background:#f9fafc}
+ #webOrders summary[data-tone="teal"]{--order-color:#0f766e}
+ #webOrders summary::-webkit-details-marker{color:var(--order-color)}
+ #webOrders summary::marker{color:var(--order-color);font-size:11px}
+ #webOrders summary strong{color:var(--order-color);font-size:14px;font-weight:700}
+ #webOrders summary .sep{color:#cbd5e1;margin:0 6px}
+ #webOrders .badges .tag+.tag{font-weight:500;border-color:transparent}
+ #webOrders .badges .tag.amber{border-color:#fef3c7}
  #webOrders details[open]>summary{background:#fafbfd;border-radius:16px 16px 0 0;border-bottom:1px solid #edf0f5}
  #webOrders .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
  #webOrders .tag{font-size:11px;line-height:1.4;font-weight:600;padding:3px 8px;border-radius:20px;border:1px solid transparent}
- #webOrders .red{color:#b91c3b;background:#fff1f3;border-color:#fecdd3}
- #webOrders .blue{color:#2055a4;background:#eff6ff;border-color:#bfdbfe}
+ #webOrders .red{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+ #webOrders .blue{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
  #webOrders .teal{color:#0f766e;background:#e6f8f6;border-color:#a8ede4}
  #webOrders .green{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
  #webOrders .amber{color:#92400e;background:#fffbeb;border-color:#fef3c7}
@@ -2476,7 +2485,13 @@ function openWebOrders(){
     function headline(){
      const status=i.verified?(row.stage||stages[0]):'รอตรวจยอด'
      const color=!i.verified?'red':status===stages[7]?'green':stages.indexOf(status)>=4?'teal':'blue'
-     title.textContent=[row.id,a?.name,'฿'+i.total.toLocaleString()].filter(Boolean).join(' · ')
+     title.dataset.tone=color
+     title.replaceChildren()
+     add(title,'strong',row.id)
+     for(const part of [a?.name,'฿'+i.total.toLocaleString()].filter(Boolean)){
+      add(title,'span','·').className='sep'
+      add(title,'span',part)
+     }
      const tags=add(title,'div','')
      tags.className='badges'
      tag(add(tags,'span',''),[status,color])
