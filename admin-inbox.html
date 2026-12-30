@@ -671,7 +671,7 @@ html body,body *:not(svg):not(path),body input::placeholder,body textarea::place
 #replyModal .oa-icon-btn:active{background:#f3f4f6!important}
 #replyModal .oa-reply-tools{padding:12px 14px 8px;background:#fff;flex:none;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #eceff3}
 #replyModal .modal-actions{padding:0!important;margin:0!important}
-#replyModal #replySearch{background:#fff!important;border:1px solid #d1d5db!important;border-radius:6px!important;padding:10px 12px!important;font-size:15px!important}
+#replyModal #replySearch{width:100%}
 #replyModal #sortReply{display:flex!important;gap:8px!important;padding:0!important;border:0!important;justify-content:flex-start!important}
 #replyModal #sortReply select{width:auto!important;min-width:130px;padding:7px 10px!important;border:1px solid #d1d5db!important;border-radius:6px!important;background:#fff!important;font-size:14px!important;color:#374151!important}
 #replyModal:has(#replyEditor:not([hidden])) .oa-reply-tools,
@@ -1036,8 +1036,7 @@ html.daleDock :is(#inbox,#sjSocial) .sjDock b{top:6px}
 #inbox .oaFilter #status{grid-area:filter;min-height:42px;width:auto;field-sizing:content;padding:4px 19px 4px 0}
 #inbox .oaFilter:after{right:3px}
 #inbox .oaFilter #status:has(option[value="all"]:checked){width:74px}
-#inbox #roomSearch::placeholder{font-size:13px;color:#88939e}
-#inbox #roomSearch{height:30px;min-height:30px;background:white;border-radius:2px;font-size:16px;padding:2px 8px;line-height:24px}
+
 #inbox #rooms .room{min-height:90px;padding:13px 20px;gap:12px;box-shadow:none;border:none}
 #inbox #rooms .room strong{font-size:15px;line-height:21px;font-weight:400;color:#424b54}
 #inbox #rooms .room.unread strong{font-weight:600}
@@ -1078,12 +1077,27 @@ body #inbox,body dialog,body #login{font-size:14px;line-height:1.45}
 #sjInsights article{padding:14px;border-radius:12px;margin-bottom:10px}
 #sjInsights h2{font-size:16px;margin-bottom:8px}
 #sjInsights p{margin:8px 0 3px}
+body input[type=search]::placeholder{font-size:13px;color:#88939e}
+body :is(#inbox,#directory,#finder,#replyModal,#webOrders) input[type=search]{
+ appearance:none;box-sizing:border-box;min-width:0;height:30px;min-height:30px;margin:0;
+ background:white;border:1px solid #d7dfe7;border-radius:2px;font-size:16px;padding:2px 8px;line-height:24px
+}
+body #webOrders>form{display:flex;align-items:center;gap:6px;clear:both}
+body #webOrders>form input{flex:1}
+body #webOrders>form button{height:30px;min-height:30px;margin:0;padding:0 10px;font-size:13px;border-radius:5px}
+body :is(#webOrders,#teamStudio,#finder) button.windowClose{
+ display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;
+ background:transparent;color:#343a40;border:0;box-shadow:none;cursor:pointer
+}
+body :is(#webOrders,#teamStudio) button.windowClose{float:right;margin:-4px -6px 4px 0}
+body #webOrders>h2,body #teamStudio>h2{line-height:32px;margin:0 42px 12px 0}
+:is(#sheetClose,#findClose,#closeReplyModal) svg{display:block;margin:auto;pointer-events:none}
 @media(min-width:821px){
  #rooms .room{min-height:72px;padding:10px 14px;gap:10px}
  #rooms .room .avatar{width:42px;height:42px;flex-basis:42px}
  #rooms .room strong,#sendForm #message{font-size:14px}
  #rooms .room small{font-size:13px;margin-top:1px}
- #inbox #roomSearch,#dirSearch{font-size:14px;padding:5px 8px}
+ body :is(#inbox,#directory,#finder,#replyModal,#webOrders) input[type=search]{font-size:14px}
 }
 @media(max-width:360px){
  #inbox #rooms .room{padding-inline:14px;gap:10px}
@@ -1121,7 +1135,7 @@ body #inbox,body dialog,body #login{font-size:14px;line-height:1.45}
 <div id="threadFind" role="search" hidden>
 <input id="threadQuery" type="search" placeholder="ค้นหาข้อความ" aria-label="ค้นหาใน 150 ข้อความล่าสุด" title="ค้นหาใน 150 ข้อความล่าสุด">
 <span id="findCount" aria-live="polite"></span>
-<button id="findPrev" type="button" aria-label="ข้อความก่อนหน้า" disabled>▴</button><button id="findNext" type="button" aria-label="ข้อความถัดไป" disabled>▾</button><button id="findClose" type="button" aria-label="ปิดการค้นหา">×</button></div>
+<button id="findPrev" type="button" aria-label="ข้อความก่อนหน้า" disabled>▴</button><button id="findNext" type="button" aria-label="ข้อความถัดไป" disabled>▾</button><button id="findClose" type="button" aria-label="ปิดการค้นหา"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div>
 <div id="dateRail" hidden><button id="datePill" aria-expanded="false" aria-controls="dayList"></button>
 <div id="dayList" hidden><button data-jump="latest">ล่าสุด</button><button data-jump="1">เมื่อวาน</button><button data-jump="7">สัปดาห์ที่แล้ว</button><button data-jump="month">เดือนที่แล้ว</button><label>ไปยังวันที่ระบุ<input id="dayPick" type="date"></label><small id="dayNote" role="status"></small></div></div>
 <div id="messages" class="messages"><p class="muted">เลือกห้องเพื่ออ่านและตอบ</p></div>
@@ -1135,7 +1149,7 @@ body #inbox,body dialog,body #login{font-size:14px;line-height:1.45}
 <div id="replyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="replyModalTitle">
   <div class="modal-card oa-reply-card">
     <div class="modal-head oa-reply-head">
-      <button type="button" id="closeReplyModal" class="oa-icon-btn" aria-label="ย้อนกลับ">‹</button>
+      <button type="button" id="closeReplyModal" class="oa-icon-btn" aria-label="ปิดข้อความตอบกลับ"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
       <h2 id="replyModalTitle">ข้อความตอบกลับ</h2>
       <button type="button" id="newReply" class="oa-icon-btn" aria-label="สร้างข้อความตอบกลับ">＋</button>
     </div>
@@ -1173,10 +1187,10 @@ body #inbox,body dialog,body #login{font-size:14px;line-height:1.45}
     </form>
   </div>
 </div>
- <dialog id="finder" aria-label="ค้นหา"><div class="findbar"><input type="search" id="findQ" maxlength="100" placeholder="ค้นหา" aria-label="ค้นหา"><button id="stopFind">ยกเลิก</button></div><div id="findTabs"></div><div id="results"></div></dialog>
+ <dialog id="finder" aria-label="ค้นหา"><div class="findbar"><input type="search" id="findQ" maxlength="100" placeholder="ค้นหา" aria-label="ค้นหา"><button type="button" class="windowClose" id="stopFind" aria-label="ปิดหน้าต่าง"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div><div id="findTabs"></div><div id="results"></div></dialog>
 <dialog id="photoView" aria-label="ดูภาพ"></dialog>
 <dialog id="roomSheet" aria-label="เมนูห้องแชท">
-<button id="sheetClose" aria-label="ปิด">×</button>
+<button id="sheetClose" aria-label="ปิด"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
 <section id="book" hidden>
 <div class="bar"><button id="bookBack" aria-label="ย้อนกลับ">‹</button><strong id="bookTitle"></strong><button id="bookAdd" aria-label="เพิ่มโน้ต">＋</button></div>
 <div class="page" id="bookPage"></div>
@@ -2307,7 +2321,7 @@ function openWebOrders(){
  #webOrders summary{cursor:pointer;font-weight:700}
  #webOrders label{display:block}
  #webOrders h2{font-size:18px;margin:6px 0 12px}
- </style><button style="float:right" data-close>ปิด</button><h2>ออเดอร์เว็บ</h2><form><input placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form><p role="status"></p><section></section><footer></footer>`
+ </style><button type="button" class="windowClose" data-close aria-label="ปิดหน้าต่าง"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><h2>ออเดอร์เว็บ</h2><form><input type="search" aria-label="ค้นหาออเดอร์" placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form><p role="status"></p><section></section><footer></footer>`
  document.body.append(dialog)
  dialog.showModal()
  dialog.onclose=()=>dialog.remove()
@@ -2645,7 +2659,7 @@ $('socialLaunch').onclick=async()=>{
   const view=document.createElement('dialog')
   view.id='teamStudio'
   view.style.cssText='width:min(640px,94vw);max-height:88dvh;overflow:auto;margin:auto;border:none;border-radius:14px;padding:14px;background:#f3f5fa;color:#122748;font:inherit;font-size:14px'
-  view.innerHTML='<button style="float:right;padding:9px 16px;border:0;border-radius:9px;background:#122748;color:white">ปิด</button><h2>Social Studio</h2><p>ดูคิวและผลการเผยแพร่</p><button style="padding:8px 14px">รีเฟรช</button><section>กำลังโหลด…</section>'
+  view.innerHTML='<button type="button" class="windowClose"  aria-label="ปิดหน้าต่าง"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><h2>Social Studio</h2><p>ดูคิวและผลการเผยแพร่</p><button style="padding:8px 14px">รีเฟรช</button><section>กำลังโหลด…</section>'
   document.body.append(view);view.showModal();view.onclose=()=>view.remove()
   view.querySelector('button').onclick=()=>view.close()
   const out=view.querySelector('section')
