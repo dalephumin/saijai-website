@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="th">
 <head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
+<script defer src="/design/parcel-language.js?v=1"></script>
 <link rel="preconnect" href="https://saijai-t-shirt-bot-production.up.railway.app" crossorigin>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -2334,21 +2336,69 @@ function openWebOrders(){
  const dialog=document.createElement('dialog')
  dialog.id='webOrders'
  dialog.innerHTML=`<style>
- #webOrders{width:min(720px,94vw);height:88dvh;padding:clamp(12px,3vw,16px);border:0;border-radius:14px;color:#122748;background:#f3f5fa;margin:auto;overflow:auto}
+ #webOrders{--admin-font:Inter,"Noto Sans Thai",sans-serif;--ink:#162c49;--border:#dce3ed;width:min(660px,96vw);max-width:96vw;height:91dvh;max-height:95dvh;padding:0;border:0;border-radius:20px;color:var(--ink);background:#f4f6fa;margin:auto;overflow:auto;overscroll-behavior:contain;font:13px/1.55 var(--admin-font)}
  #webOrders::backdrop{background:#08193da8}
- #webOrders article{background:white;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
- #webOrders :is(input,select,button){font:inherit;padding:9px;border:1px solid #ccd4df;border-radius:9px;margin:3px;max-width:95%;background:white;color:#142847}
- #webOrders button{background:#132848;color:white;cursor:pointer}
- #webOrders .filters{display:flex;flex-wrap:wrap;margin-top:10px}
- #webOrders .filters button{background:white;color:#132848;font-size:13px;padding:7px 9px}
- #webOrders .filters [aria-pressed=true]{background:#132848;color:white}
- #webOrders .pending{margin:12px 0;padding:12px;border-radius:10px;background:#fff1f3;color:#a32035}
- #webOrders .pending button{background:#cb1231;border:0;display:block;margin:8px 0 0}
- #webOrders .pending button:disabled{opacity:.55;cursor:default}
- #webOrders summary{cursor:pointer;font-weight:700}
- #webOrders label{display:block}
- #webOrders h2{font-size:18px;margin:6px 0 12px}
- </style><button type="button" class="windowClose" data-close aria-label="ปิดหน้าต่าง"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><h2>ออเดอร์เว็บ</h2><form><input type="search" aria-label="ค้นหาออเดอร์" placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form><p role="status"></p><section></section><footer></footer>`
+ #webOrders *{box-sizing:border-box;min-width:0}
+ #webOrders .woTop{position:sticky;top:0;z-index:2;background:white;padding:16px;border-bottom:1px solid #e7ebf2}
+ #webOrders .woRow,#webOrders form{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #webOrders form{margin:12px 0}
+ #webOrders h2,#webOrders h3{margin:0;font-size:18px;color:var(--ink)}
+ #webOrders h3{font-size:14px}
+ #webOrders small,#webOrders>p{color:#76869c;font-size:12px}
+ #webOrders>p,#webOrders>footer{margin:12px 14px}
+ #webOrders article{background:white;border:1px solid #edf0f5;border-radius:16px;margin:12px;overflow-wrap:anywhere;box-shadow:0 2px 4px #162c4908}
+ #webOrders :is(input,select,button){margin:0;padding:9px 10px;border:1px solid #cdd6e2;border-radius:12px;background:white;color:var(--ink);line-height:1.4;font-size:14px;min-height:40px}
+ #webOrders :is(select,input){width:100%;font-size:16px;font-weight:400;min-height:42px}
+ body #webOrders .woTop input[type=search]{background:#f7f9fb;border-radius:12px;padding:10px;font-size:16px;flex:1;min-height:44px}
+ #webOrders button{cursor:pointer;font-size:13px;font-weight:600}
+ #webOrders button:disabled{opacity:.48;cursor:default}
+ #webOrders .woTop button,#webOrders .primary{background:var(--ink);color:white;border-color:transparent}
+ #webOrders .woTop button{padding-inline:16px}
+ #webOrders .filters{display:flex;gap:6px;overflow:auto;scrollbar-width:thin}
+ #webOrders .filters button{background:white;color:#42526a;border:1px solid var(--border);white-space:nowrap;flex:none;padding:6px 12px;border-radius:32px;font-size:12px;min-height:34px}
+ #webOrders .filters [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+ #webOrders summary{cursor:pointer;font-weight:600;padding:14px 16px;border-radius:16px}
+ #webOrders details[open]>summary{background:#fafbfd;border-radius:16px 16px 0 0;border-bottom:1px solid #edf0f5}
+ #webOrders .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+ #webOrders .tag{font-size:11px;line-height:1.4;font-weight:600;padding:3px 8px;border-radius:20px;border:1px solid transparent}
+ #webOrders .red{color:#b91c3b;background:#fff1f3;border-color:#fecdd3}
+ #webOrders .blue{color:#2055a4;background:#eff6ff;border-color:#bfdbfe}
+ #webOrders .teal{color:#0f766e;background:#e6f8f6;border-color:#a8ede4}
+ #webOrders .green{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
+ #webOrders .amber{color:#92400e;background:#fffbeb;border-color:#fef3c7}
+ #webOrders .content{padding:14px}
+ #webOrders .content p{font-size:13px;margin:4px 0;color:#516278;white-space:pre-line}
+ #webOrders .content p:empty{display:none}
+ #webOrders .three,#webOrders .two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+ #webOrders .two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+ #webOrders :is(.three,.two) button{padding:7px 3px;font-size:12px;white-space:normal}
+ #webOrders .pending,#webOrders .dispatch{margin-top:12px;padding:12px;border-radius:13px;background:#f7f9fc;border:1px solid var(--border)}
+ #webOrders .pending{color:#a32035;border-color:#fecdd3;background:#fff1f3;font-size:13px}
+ #webOrders .pending button,#webOrders .dispatch>.primary{display:block;width:100%;margin-top:12px;font-size:14px}
+ #webOrders .pending button{background:#087f69;color:white;border:0}
+ #webOrders label{display:block;color:#617186;font-size:11.5px;font-weight:500}
+ #webOrders label :is(input,select){margin-top:4px}
+ #webOrders .dates label{position:relative;display:grid;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:8px 1px;text-align:center;cursor:pointer}
+ #webOrders .dates label:focus-within{outline:2px solid #0f9f8e}
+ #webOrders .dates b{font-size:12px;color:var(--ink);font-weight:600}
+ #webOrders .dates input{position:absolute;inset:0;opacity:0;height:100%;margin:0;cursor:pointer}
+ #webOrders .dispatch select{font-size:13px;font-weight:500}
+ #webOrders .route small{font-size:11.5px}
+ #webOrders .dispatch>label{margin-top:10px}
+ #webOrders .dispatch .routeToggle{display:block;color:#0f766e;background:none;border:0;width:100%;margin-top:6px}
+ #webOrders .route{margin:0;list-style:none;border-top:1px solid var(--border);padding:0}
+ #webOrders .route li{position:relative;padding-left:20px;margin-top:12px;font-size:13px;color:#556579}
+ #webOrders .route li:before{content:"";position:absolute;left:1px;top:5px;background:#cbd5e1;width:9px;height:9px;border-radius:50%}
+ #webOrders .route li:first-child{color:#0f766e;font-weight:600}
+ #webOrders .route li:first-child:before{background:#0f9f8e}
+ #webOrders .route small{display:block;font-weight:400}
+ @media(max-width:380px){
+  #webOrders article{margin:8px}
+  #webOrders .content,#webOrders .dispatch,#webOrders .woTop{padding:10px}
+  #webOrders :is(.three,.two) button,#webOrders .dates b{font-size:11px}
+  #webOrders select{padding-inline:3px}
+ }
+ </style><div class="woTop"><div class="woRow"><div><h2>ออเดอร์เว็บ</h2><small>SAIJAI T-Shirt · จัดการคำสั่งซื้อ</small></div><button type="button" data-close>ปิด</button></div><form><input type="search" aria-label="ค้นหาออเดอร์" placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form></div><p role="status"></p><section></section><footer></footer>`
  document.body.append(dialog)
  dialog.showModal()
  dialog.onclose=()=>dialog.remove()
@@ -2358,7 +2408,47 @@ function openWebOrders(){
  let q='',seq=0,filter='all'
  const filters=document.createElement('div')
  filters.className='filters'
- note.before(filters)
+ dialog.querySelector('.woTop').append(filters)
+ const waiting='รอยืนยันยอดโอนก่อน จึงจะจัดการวันนัด สถานะ และเลขพัสดุได้'
+ const stages=['รอออกแบบ','กำลังออกแบบ','ส่งแบบแล้ว','กำลังผลิต','จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย','จัดส่งสำเร็จ']
+ const thaiDate=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short',year:'numeric'})
+ const eventDate=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})
+ function trackingBadge(row,enabled){
+  const i=row.info, sync=i.parcelSync
+  if(!i.verified)return ['รอยืนยันยอดโอน','red']
+  if(row.stage==='จัดส่งสำเร็จ')return ['สิ้นสุดการติดตาม','green']
+  if(!row.tracking)return ['รอเลขพัสดุ','amber']
+  if(!enabled||!i.carrier||i.carrier==='อื่น ๆ')return ['ติดตามด้วยตนเอง','amber']
+  if(stages.indexOf(row.stage)<4)return ['รอจัดส่ง','amber']
+  if(['Error','Exception'].includes(sync?.status))return ['17TRACK • ต้องตรวจสอบ','red']
+  if(!sync?.registered)return ['17TRACK • รอตรวจครั้งแรก','amber']
+  return ['17TRACK กำลังติดตาม','teal']
+ }
+ function tag(el,[label,color]){
+  el.textContent=label
+  el.className='tag '+color
+ }
+ function timeline(parent,events){
+  const translate=window.SJParcelLanguage?.localize||(text=>text)
+  const toggle=add(parent,'button','ดูเส้นทางพัสดุ (17TRACK) ▾')
+  toggle.className='routeToggle'
+  toggle.setAttribute('aria-expanded','false')
+  const route=add(parent,'ol','')
+  route.className='route'
+  route.hidden=true
+  toggle.onclick=()=>{
+   route.hidden=!route.hidden
+   toggle.setAttribute('aria-expanded',String(!route.hidden))
+   toggle.textContent=route.hidden?'ดูเส้นทางพัสดุ (17TRACK) ▾':'ซ่อนเส้นทางพัสดุ ▴'
+   if(route.childElementCount)return
+   for(const event of events){
+    const item=add(route,'li',translate(event.desc||event.location))
+    const date=new Date(/[zZ]$|[+-]\d{2}:?\d{2}$/.test(event.time)?event.time:event.time+'+07:00')
+    add(item,'small',[isNaN(date)?'':eventDate.format(date)+' น.',event.desc&&translate(event.location)].filter(Boolean).join(' · '))
+   }
+   if(!events.length)add(route,'li','ยังไม่มีประวัติจากขนส่ง')
+  }
+ }
  for(const [key,label] of Object.entries({all:'ทั้งหมด',pending:'รอตรวจยอด',production:'กำลังผลิต',shipped:'จัดส่งแล้ว',delivered:'จัดส่งสำเร็จ'})){
   const button=add(filters,'button',label)
   button.setAttribute('aria-pressed',key===filter)
@@ -2379,35 +2469,55 @@ function openWebOrders(){
    if(notice)note.textContent=notice+' · '+note.textContent
    for(const row of rows){
     const i=row.info,d=i.detail,a=i.address
-    const box=add(add(list,'article',''),'details','')
-    const title=add(box,'summary',[row.id,a?.name,'฿'+i.total.toLocaleString(),i.verified?'ยืนยันยอดแล้ว':'รอตรวจยอด',row.stage].filter(Boolean).join(' · '))
-    title.style.color=i.verified?'#087053':'#a32035'
+    const card=add(add(list,'article',''),'details','')
+    const title=add(card,'summary','')
+    const box=add(card,'div','')
+    box.className='content'
+    function headline(){
+     const status=i.verified?(row.stage||stages[0]):'รอตรวจยอด'
+     const color=!i.verified?'red':status===stages[7]?'green':stages.indexOf(status)>=4?'teal':'blue'
+     title.textContent=[row.id,a?.name,'฿'+i.total.toLocaleString()].filter(Boolean).join(' · ')
+     const tags=add(title,'div','')
+     tags.className='badges'
+     tag(add(tags,'span',''),[status,color])
+     if(!readOnly)tag(add(tags,'span',''),trackingBadge(row,autoTracking))
+    }
+    headline()
     add(box,'p',i.created.slice(0,16).replace('T',' ')+' · '+d.package)
     add(box,'p',i.lines.join(' / '))
-    if(readOnly){
+    if(readOnly||me.role!=='admin'){
      add(box,'p',row.stage||'ยังไม่เริ่มงาน')
-     if(!i.verified)add(box,'div','รอยืนยันยอดโอนก่อน จึงจะเปลี่ยนสถานะและใส่เลขพัสดุได้').className='pending'
+     if(!i.verified)add(box,'div',waiting).className='pending'
      continue
     }
-    add(box,'p','ด้านบน '+(d.top||'–')+' · ด้านล่าง '+(d.bottom||'–'))
+    if(d.top||d.bottom)add(box,'p','ด้านบน '+(d.top||'–')+' · ด้านล่าง '+(d.bottom||'–'))
     add(box,'p',a?[a.name,a.phone,a.address].join(' · '):'รอที่อยู่')
     const result=add(box,'p','')
-    for(const name of row.files){
-     add(box,'button',name==='slip'?'โหลดสลิป':Number(name)===d.photos?'โหลดแบบ':'โหลดรูป '+(Number(name)+1)).onclick=async()=>{
+    const files=add(box,'div','')
+    files.className='three'
+    const hasPhotos=row.files.some(n=>/^[0-4]$/.test(n)&&Number(n)<d.photos)
+    for(const [name,label] of [['photos.zip','โหลดรูปทั้งหมด'],[String(d.photos),'โหลดแบบ'],['slip','โหลดสลิป']]){
+     const btn=add(files,'button',label)
+     const zip=name==='photos.zip'
+     if(zip)btn.className='primary'
+     btn.disabled=zip?!hasPhotos:!row.files.includes(name)
+     btn.onclick=async()=>{
+      btn.disabled=true
+      result.textContent=''
       try{
        const res=await fetch(API+'/web-orders/'+row.id+'/'+name,{headers:{Authorization:'Bearer '+token},cache:'no-store'})
        if(!res.ok)throw Error()
        const blob=await res.blob()
        if(!dialog.open)return
        const link=document.createElement('a')
-       link.href=URL.createObjectURL(blob);link.download=row.id+'-'+name+'.'+blob.type.split('/')[1];link.click()
+       link.href=URL.createObjectURL(blob);link.download=row.id+'-'+(zip?name:name+'.'+blob.type.split('/')[1]);link.click()
        setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-      }catch{result.textContent='ดาวน์โหลดไม่ได้ กรุณาลองอีกครั้ง'}
+      }catch{result.textContent='ดาวน์โหลดไม่ได้ กรุณาลองอีกครั้ง'}finally{btn.disabled=false}
      }
     }
-    if(row.id===focusId){box.open=true;box.scrollIntoView({block:'nearest'})}
+    if(row.id===focusId){card.open=true;requestAnimationFrame(()=>card.scrollIntoView({block:'center'}))}
     if(!i.verified){
-     const warning=add(box,'div','รอยืนยันยอดโอนก่อน จึงจะเปลี่ยนสถานะและใส่เลขพัสดุได้')
+     const warning=add(box,'div',waiting)
      warning.className='pending'
      if(me.role==='admin'){
       const verify=add(warning,'button','ยืนยันยอดโอน')
@@ -2428,29 +2538,58 @@ function openWebOrders(){
      continue
     }
     if(!a)continue
-    const dates=(row.schedule||i.dates).map((x,j)=>{const input=add(add(box,'label',['เริ่มคิว','ส่งแบบ','จัดส่ง'][j]),'input','');input.type='date';input.value=x;return input})
-    add(box,'h3','จัดส่งสินค้า')
-    const stage=add(box,'select','')
-    for(const s of ['รอออกแบบ','กำลังออกแบบ','ส่งแบบแล้ว','กำลังผลิต','จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย','จัดส่งสำเร็จ'])add(stage,'option',s)
+    const dateRow=add(box,'div','')
+    dateRow.className='three dates'
+    const dates=(row.schedule||i.dates).map((x,j)=>{
+     const field=add(dateRow,'label',['เริ่มคิว','ส่งแบบ','จัดส่ง'][j])
+     const text=add(field,'b','')
+     const input=add(field,'input','')
+     input.type='date';input.value=x
+     input.onchange=()=>text.textContent=input.value?thaiDate.format(new Date(input.value+'T00:00:00')):'เลือกวันที่'
+     input.onchange()
+     input.onclick=()=>{try{input.showPicker?.()}catch{input.focus()}}
+     return input
+    })
+    const panel=add(box,'div','')
+    panel.className='dispatch'
+    const heading=add(panel,'div','')
+    heading.className='woRow'
+    add(heading,'h3','จัดส่งสินค้า')
+    const state=add(heading,'span','')
+    const choices=add(panel,'div','')
+    choices.className='two'
+    const stage=add(add(choices,'label','สถานะ'),'select','')
+    for(const s of stages)add(stage,'option',s)
     if(row.stage)stage.value=row.stage
-    const carrier=add(box,'select','')
+    const carrier=add(add(choices,'label','ขนส่ง'),'select','')
     for(const value of ['','SPX Express','Flash Express','ไปรษณีย์ไทย','J&T Express','KEX','อื่น ๆ'])add(carrier,'option',value||'เลือกขนส่ง').value=value
     carrier.value=i.carrier||''
-    const hint=add(box,'p','')
-    function showTracking(){
-     const meta=i.parcelSync
-     hint.textContent=!autoTracking?'ติดตามด้วยตนเอง • ยังไม่ได้เชื่อม 17TRACK':carrier.value==='อื่น ๆ'?'ขนส่งนี้ต้องอัปเดตเอง':stage.value==='จัดส่งสำเร็จ'?'สิ้นสุดการติดตาม':!['จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย'].includes(stage.value)?'17TRACK • เลือกจัดส่งแล้วและกรอกเลขเพื่อเริ่มติดตาม':'17TRACK • '+(meta?.checked?({Error:'ตรวจไม่ได้ กรุณาเช็กเลขและบัญชี',Exception:'พบปัญหา กรุณาตรวจสอบกับขนส่ง',Pending:'รอข้อมูลขนส่ง'}[meta.status]||'ตรวจแล้ว')+' · '+new Date(meta.checked).toLocaleString('th-TH'):'รอตรวจครั้งแรก')
-    }
-    stage.onchange=carrier.onchange=showTracking;showTracking()
-    const tracking=add(box,'input','');tracking.placeholder='เลขพัสดุ';tracking.value=row.tracking||''
-    const actions=add(box,'div','')
-    const save=add(actions,'button','บันทึก')
+    const tracking=add(add(panel,'label','เลขพัสดุ (tracking)'),'input','')
+    tracking.placeholder='กรอกเลขพัสดุ';tracking.value=row.tracking||''
+    const hint=add(panel,'p','')
+    const save=add(panel,'button','บันทึกและแจ้งจัดส่ง')
+    save.className='primary'
+    const actions=add(panel,'div','')
+    actions.className='two'
     const shipping=()=>stage.selectedIndex>=4
-    function label(){save.textContent=shipping()?'บันทึกและแจ้งจัดส่ง':'บันทึก'}
-    stage.addEventListener('change',label);label()
     const copy=add(actions,'button','คัดลอกข้อความพร้อมลิงก์')
-    copy.hidden=!row.tracking||!shipping()
-    const feedback=add(box,'p','')
+    const feedback=add(panel,'p','')
+    const scans=add(panel,'div','')
+    function showTracking(){
+     tag(state,trackingBadge(row,autoTracking))
+     const dirty=(row.stage||stages[0])!==stage.value||(i.carrier||'')!==carrier.value||(row.tracking||'')!==tracking.value.trim()
+     copy.disabled=dirty||!row.tracking||!shipping()
+     const meta=i.parcelSync
+     hint.textContent=dirty?'บันทึกเพื่ออัปเดตสถานะ':meta?.checked?'ตรวจล่าสุด '+new Date(meta.checked).toLocaleString('th-TH'):''
+    }
+    function refreshPanel(){
+     headline()
+     showTracking()
+     scans.replaceChildren()
+     timeline(scans,i.parcelEvents||[])
+    }
+    stage.onchange=carrier.onchange=tracking.oninput=showTracking
+    refreshPanel()
     feedback.setAttribute('role','status')
     copy.onclick=async()=>{
      try{
@@ -2479,14 +2618,15 @@ function openWebOrders(){
      try{
       if(dates.some(x=>!x.value))throw Error('กรุณาระบุวันที่ให้ครบ')
       if(autoTracking&&carrier.value!=='อื่น ๆ'&&['จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย'].includes(stage.value)&&!/^[A-Za-z0-9-]{5,50}$/.test(tracking.value.trim()))throw Error('ตรวจเลขพัสดุและลบช่องว่าง')
+      for(const control of [stage,carrier,tracking,...dates])control.disabled=true
       const savedOrder=await api('/web-orders/'+row.id,{method:'POST',body:JSON.stringify({original:[row.stage,row.tracking,i.carrier],stage:stage.value,carrier:carrier.value,tracking:tracking.value,dates:dates.map(x=>x.value)})})
-      if(row.tracking!==tracking.value.trim()||i.carrier!==carrier.value){i.parcelSync=null;showTracking()}
+      if(row.tracking!==tracking.value.trim()||i.carrier!==carrier.value){i.parcelSync=null;i.parcelEvents=[]}
       row.stage=stage.value;row.tracking=tracking.value;i.carrier=carrier.value
-      copy.hidden=!shipping()
+      refreshPanel()
       feedback.textContent=({accepted:'บันทึกแล้ว • LINE รับข้อความแล้ว',unlinked:'บันทึกแล้ว • ยังไม่มี LINE ที่เชื่อมกับรายการนี้ กรุณาคัดลอกข้อความส่งให้ลูกค้า',failed:'บันทึกแล้ว • ส่ง LINE ไม่สำเร็จ กรุณาคัดลอกข้อความส่งให้ลูกค้า'})[savedOrder.line]||'บันทึกแล้ว'
       if(filter!=='all'&&!(filter==='production'&&stage.value==='กำลังผลิต'||filter==='shipped'&&shipping()&&stage.value!=='จัดส่งสำเร็จ'||filter==='delivered'&&stage.value==='จัดส่งสำเร็จ')&&id===seq)await load(offset,'',row.id+' '+feedback.textContent)
-      result.textContent=savedOrder.pushFailed?'บันทึกแล้ว แต่ส่งแจ้งเตือนไม่สำเร็จ':'บันทึกแล้ว';title.textContent=[row.id,a.name,'฿'+i.total.toLocaleString(),'ยืนยันยอดแล้ว',stage.value].join(' · ')
-     }catch(e){feedback.textContent=e.message}finally{save.disabled=false}
+      result.textContent=savedOrder.pushFailed?'บันทึกแล้ว แต่ส่งแจ้งเตือนไม่สำเร็จ':'บันทึกแล้ว'
+     }catch(e){feedback.textContent=e.message}finally{save.disabled=false;for(const control of [stage,carrier,tracking,...dates])control.disabled=false}
     }
    }
    if(offset)add(foot,'button','ก่อนหน้า').onclick=()=>load(offset-50)
