@@ -17,34 +17,45 @@ button,.cta{border:0;padding:10px 16px;background:#102544;color:white;border-rad
 button:disabled{opacity:.55;cursor:wait}
 button:hover,a:hover{opacity:.8}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-nav,.line,#toast,.shipment{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav,.line,#toast{display:flex;align-items:center;justify-content:space-between;gap:10px}
 nav{height:82px;font-size:14px}
 nav a,#refresh,#link,#copy{display:inline-flex;align-items:center;gap:6px}
 nav a:last-child{color:#bc1935}
 nav img{width:104px}
-article{border:1px solid #e6ebf2;border-radius:20px;background:white;padding:24px;margin-bottom:16px;box-shadow:0 4px 16px #10254405}
+#translate{margin-bottom:12px;background:#f1f5f9;color:#475569;font-size:13px;font-weight:500;border-radius:40px;padding:6px 12px;white-space:nowrap}
+article{border:1px solid #edf0f5;border-radius:18px;background:white;padding:22px;margin-bottom:14px;box-shadow:0 2px 5px #10254406}
 h1,h2,p{margin:0}
-h1{font-size:28px;line-height:1.4;margin-top:6px}
-h2{font-size:19px}
+h1{font-size:25px;line-height:1.4;margin:2px 0;color:#0f766e}
+h2{font-size:17px}
 small,#estimate,#notice,#receiptNote{color:#64748b;font-size:14px}
-#toast{padding:6px 8px 6px 16px;border-radius:12px;background:#def6ee;color:#0f766e;font-size:14px;font-weight:500;margin-bottom:14px}
-#toast.error{color:#a41c36;background:#ffe8ee}
+#orderNo,#sortNote{font-size:13px;color:#8391a6}
+header{position:relative}
+#delivered{position:absolute;right:0;top:0;width:44px;height:44px;padding:11px;border-radius:50%;background:#ecfdf5;color:#0f766e;stroke-width:2.6}
+header:has(#delivered:not([hidden])) #orderNo{display:block;padding-right:46px;overflow-wrap:anywhere}
+#toast{padding:3px 6px 3px 14px;border:1px solid #ccf5e4;border-radius:13px;background:#ecfdf5;color:#0f6659;font-size:14px;font-weight:500;margin-bottom:14px}
+#toast>svg{width:22px;height:22px;padding:4px;border-radius:50%;background:#d1fae5;stroke-width:3}
+#message{flex:1}
+#toast.error{color:#a41c36;background:#ffe8ee;border-color:#ffced6}
+#toast.error>svg{display:none}
 #dismiss{display:grid;place-items:center;background:none;color:inherit;padding:10px}
-#steps{display:grid;grid-template-columns:repeat(4,1fr);margin:24px -12px;font-size:14px;font-weight:500;text-align:center;color:#64748b}
+#steps{display:grid;grid-template-columns:repeat(4,1fr);margin:25px 0 20px;font-size:14px;font-weight:500;text-align:center;color:#64748b}
 #steps div{position:relative;white-space:nowrap}
-#steps div:before{content:"";display:block;position:relative;z-index:1;width:20px;height:20px;border-radius:50%;margin:0 auto 9px;background:#e2e8f0;outline:4px solid white}
-#steps div:not(:first-child):after{content:"";position:absolute;top:9px;right:50%;height:2px;width:100%;background:#e2e8f0}
-#steps .done{color:#0f766e;font-weight:600}
-#steps .done:before{background:#0f9f8e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3.2 3.2L15 6.5' stroke='white' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
-#steps .done:not(:first-child):after{background:#0f9f8e}
-.shipment{background:#f4f7fb;padding:14px;border-radius:13px;flex-wrap:wrap}
+#steps div:before{content:"";display:block;position:relative;z-index:1;width:16px;height:16px;border-radius:50%;margin:0 auto 11px;background:#e2e8f0;outline:4px solid white}
+#steps div:not(:first-child):after{content:"";position:absolute;top:7px;right:50%;height:3px;width:100%;background:#e2e8f0}
+#steps .done{color:#475569}
+#steps .done:before,#steps .done:not(:first-child):after{background:#0f9f8e}
+#steps [aria-current]{color:#0f766e;font-weight:600}
+#steps [aria-current]:before{transform:scale(1.32);outline-color:#e6faf6;background:#0f9f8e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3.2 3.2L15 6.5' stroke='white' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.shipment{background:#f8fafc;border:1px solid #edf0f5;padding:13px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px}
+.shipment>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #shipping{font-size:14px;font-weight:600}
-#shipping.badge{background:white;border:1px solid #e2e8f0;padding:4px 9px;border-radius:7px}
-#shipping[data-carrier="KEX"]{color:#c84c0c;font-weight:700}
-#parcel{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-#number{overflow-wrap:anywhere;font-size:16px}
-#copy,#link{background:none;color:#405777;font-size:13px;padding:6px 2px}
-#link{margin-left:auto;color:#b71c38;white-space:nowrap}
+#shipping.badge{background:#102544;color:white;padding:2px 9px;border-radius:6px;font-size:12px}
+#shipping[data-carrier="KEX"]{background:#f57413;font-weight:700}
+#parcel{display:contents}
+#number{grid-column:1;overflow-wrap:anywhere;font:700 17px/1.35 ui-monospace,monospace}
+#copy{grid-area:1/2/3/3;background:white;border:1px solid #d7dee8;border-radius:14px;color:#334155;font-size:14px;padding:9px 15px}
+#link{color:#52647d;font-size:13px;font-weight:500;gap:2px}
+#link svg{width:14px;height:14px}
 #receiptNote{margin-top:6px}
 #receipt :is(button,a){display:inline-block;margin-top:12px;background:#0f766e}
 #notify,#refresh{color:#102544;background:#eef3f9;font-size:14px}
@@ -57,32 +68,35 @@ small,#estimate,#notice,#receiptNote{color:#64748b;font-size:14px}
 #history li:first-child::before{margin-top:11px}
 #history li:last-child::before{height:11px}
 #history li:only-child::before{display:none}
-#history li::after{content:"";grid-column:2;grid-row:1;justify-self:center;margin-top:6px;width:10px;height:10px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 4px white}
+#history li::after{content:"";grid-column:2;grid-row:1;justify-self:center;margin-top:6px;width:10px;height:10px;border-radius:50%;background:#cbd5e1;box-shadow:0 0 0 4px white}
 #history li:first-child::after{background:#0f9f8e;box-shadow:0 0 0 4px #def6ee}
-#history li div{grid-column:3;grid-row:1;overflow-wrap:anywhere;font-size:15px;font-weight:500}
-#history li:not(:last-child) div{padding-bottom:22px}
+#history li div{grid-column:3;grid-row:1;overflow-wrap:anywhere;font-size:15px;font-weight:500;color:#64748b}
+#history li:not(:last-child) div{padding-bottom:17px}
 #history li:first-child{color:#0f766e;font-weight:600}
-#history li:first-child div{font-weight:600}
-#history li small{margin-top:3px;font-weight:400}
+#history li:first-child div{font-weight:600;color:#0f766e}
+#history li small{margin-top:2px;font-weight:400;color:#8492a7}
 footer{border-top:1px solid #e6ebf2;padding-top:16px}
 #refresh{flex:none}
 #checked,#notice{font-size:13px}
-#notice{text-align:center}
+#notice{text-align:center;flex:1}
 @media(max-width:540px){
  body{padding-inline:12px}
  nav{height:70px;font-size:13px}
  nav img{width:88px}
- article{padding:17px;border-radius:16px}
- h1{font-size:24px}
- h2{font-size:17px}
- #steps{font-size:clamp(11px,3.2vw,14px);margin:20px -12px}
- .shipment{padding:11px;gap:8px}
- #parcel{display:contents}
- #number{flex:1 1 max-content;min-width:0;font-size:14px}
- #link{justify-content:flex-end}
- #history li{grid-template-columns:5.8em 26px minmax(0,1fr);font-size:13px}
+ article{padding:17px}
+ h1{font-size:22px}
+ h2{font-size:16px}
+ #steps{font-size:clamp(11px,3.1vw,14px)}
+ #history li{grid-template-columns:6.1em 32px minmax(0,1fr);font-size:13px}
  #notify,#refresh{padding:9px 10px;font-size:13px}
- #orderNo{font-size:12px}
+ #orderNo,#sortNote{font-size:12px}
+}
+@media(max-width:365px){
+ #steps{margin-inline:-10px}
+ #number{font-size:14px}
+ #copy{font-size:13px;padding:8px}
+ .shipment{padding:10px;gap:6px}
+ #history li{grid-template-columns:5.7em 24px minmax(0,1fr)}
 }
 </style>
 </head>
@@ -93,19 +107,21 @@ footer{border-top:1px solid #e6ebf2;padding-top:16px}
  <a href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้าน</a>
 </nav>
 <div id="toast" hidden>
- <span id="message" role="status"></span>
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span id="message" role="status"></span>
  <button id="dismiss" aria-label="ปิดการแจ้งเตือน"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <main hidden>
  <article>
-  <header><small id="orderNo"></small><h1 id="stage"></h1><div id="estimate"></div></header>
+  <header><svg id="delivered" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><small id="orderNo"></small><h1 id="stage"></h1><div id="estimate"></div></header>
   <div id="steps" aria-label="ขั้นตอนการจัดส่ง"></div>
   <div class="shipment">
-   <span id="shipping"></span>
+   <div>
+    <span id="shipping"></span>
+    <a id="link" target="_blank" rel="noopener">เปิดเว็บขนส่ง<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+   </div>
    <div id="parcel" hidden>
     <b id="number"></b>
-    <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg><span id="copyText">คัดลอก</span></button>
-    <a id="link" target="_blank" rel="noopener">เปิดเว็บขนส่ง<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    <button id="copy"><span id="copyText">คัดลอก</span></button>
    </div>
   </div>
  </article>
@@ -115,15 +131,16 @@ footer{border-top:1px solid #e6ebf2;padding-top:16px}
   <a id="chat" class="cta" hidden>เปิดแชทร้านอีกครั้ง ↗</a>
  </article>
  <article>
-  <div class="line"><h2 id="historyTitle">ประวัติออเดอร์</h2><button id="notify">เปิดแจ้งเตือน</button></div>
+  <div class="line"><h2 id="historyTitle">ประวัติออเดอร์</h2><small id="sortNote" hidden>เรียงจากล่าสุด</small></div>
   <div id="history"></div>
+  <button id="translate" aria-pressed="true" hidden>แปลไทย: เปิด</button>
   <footer class="line">
    <small id="checked"></small>
    <button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>อัปเดตตอนนี้</button>
   </footer>
  </article>
- <p id="notice" role="status"></p>
+ <div class="line"><p id="notice" role="status"></p><button id="notify" hidden>เปิดแจ้งเตือน</button></div>
 </main>
-<script src="track.js?v=timeline-th-1"></script>
+<script src="track.js?v=timeline-th-2"></script>
 </body>
 </html>
