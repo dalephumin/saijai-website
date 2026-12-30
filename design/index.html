@@ -1,4 +1,7 @@
 <!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no"><title>SAIJAI T-SHIRT • เสื้อสกรีนตามสั่ง</title><link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 <svg class="iconDefs" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
@@ -14,25 +17,47 @@
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
 <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
 </defs></svg>
-<div class="bar"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>　จัดส่งฟรีทั่วไทย　 ·　 สั่งได้ตั้งแต่ 1 ตัว　<svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></div>
+<div class="bar"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>จัดส่งฟรีทั่วไทย</span>·<span>สั่งได้ตั้งแต่ 1 ตัว</span><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></div>
 <header><nav><a href="/" class="logo"><img src="assets/saijai.svg" width="180" height="48" alt="SAIJAI T-SHIRT"></a><div class="links"><a href="#shop">สั่งทำเสื้อ</a><button onclick="chart()">ตารางไซส์</button><button onclick="guide.showModal()">วิธีสั่งซื้อ</button></div><button onclick="openBag()" class="bag"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg> ตะกร้า <b id="count">0</b></button></nav></header>
 <main id="shop">
-<div class="crumb"><a href="/">หน้าหลัก</a>　/　เสื้อสกรีนตามสั่ง</div>
+<div class="crumb"><a href="/">หน้าหลัก</a><span class="separator">/</span>เสื้อสกรีนตามสั่ง</div>
 <section>
 <div class="hero">
 <div id="modelFrame"><img id="hero" src="assets/1bf-0.webp" alt="นายแบบเสื้อยืดสีดำ"><canvas id="art" width="900" height="900"></canvas></div>
 </div>
+<article>
+<div class="tag"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>CUSTOM T-SHIRT</div>
+<h1 id="title">Bootleg Tee</h1>
+<div id="desc"></div>
+<div class="priceCards"><button onclick="ageGroup(false)"><span>เสื้อผู้ใหญ่</span><strong id="price"></strong></button><button onclick="ageGroup(true)"><span>เสื้อเด็ก</span><strong id="kidPrice"></strong></button></div><small>ราคาต่อตัว · จัดส่งฟรี</small>
+<hr>
+<div class="package"><span id="packageTitle">รูปแบบงาน</span><select id="pack" aria-labelledby="packageTitle"><option>ออกแบบใหม่ • สกรีน 1 ด้าน</option><option>ออกแบบใหม่ • สกรีนหน้า + หลัง</option><option>มีแบบมาเอง</option><option>สกรีน DTF</option></select><select id="kidsPack" aria-labelledby="packageTitle" disabled hidden><option>Bootleg • สกรีน 1 ด้าน</option></select></div>
+<div class="row">สีเสื้อ<span id="color">สีดำ</span></div>
+<div id="colors"><button aria-label="สีดำ" onclick="choose(0)"></button><button aria-label="สีขาว" onclick="choose(1)"></button></div>
+<div class="row">ไซส์เสื้อ <small><button class="link" onclick="chart()">ตารางไซส์</button></small></div>
+<button id="sizeTrigger" aria-haspopup="dialog" aria-controls="picker" aria-expanded="false" onclick="openPicker()"><span id="selection">เลือกไซส์และจำนวน</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7l6 6 6-6"/></svg></button>
+<button id="checkout" class="primary" onclick="quantities.some(Boolean)?add():openPicker()">เลือกไซส์เพื่อสั่งซื้อ</button>
+<dialog id="picker" aria-labelledby="pickerTitle">
+<div class="pickHead"><div><b id="pickerTitle">เลือกไซส์</b><small id="pickLabel"></small></div><button aria-label="ปิด" onclick="picker.close()"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="pickNote"><span>เลือกได้หลายไซส์</span><button class="link" onclick="chart()">ตารางไซส์</button></div>
+<div id="sizes"></div>
+<div class="basketline"><small>สูงสุด 10 ตัวต่อตะกร้า</small><b aria-live="polite">เลือกแล้ว <span id="qty">0</span> ตัว</b></div>
+<div class="actions"><button id="addAll" class="primary" onclick="picker.close();add()" disabled>เพิ่มลงตะกร้า<span class="separator">·</span><span id="total"></span></button></div>
+</dialog><p id="date"></p><button class="link" onclick="guide.showModal()">วิธีสั่งซื้อ</button>
+</article>
 <aside>
 <div class="looks">
-<div class="tag"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>　SAIJAI STUDIO</div>
+<div class="tag"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>SAIJAI STUDIO</div>
 <h2>ลองเสื้อกับโมเดล</h2>
 <div class="ageTabs"><button onclick="ageGroup(false)" aria-pressed="true">ผู้ใหญ่</button><button onclick="ageGroup(true)" aria-pressed="false">เด็ก</button></div>
-<div id="models"><button onclick="setModel(0)" aria-pressed="true"><img src="assets/1bf-0.webp" alt="">ผู้ชาย</button><button onclick="setModel(1)" aria-pressed="false"><img src="assets/1bf-1.webp" alt="">ผู้หญิง</button></div>
+<div id="models"><button onclick="setModel(0)" aria-pressed="true"><img src="assets/1bf-0.webp" alt="โมเดลผู้ชายสวมเสื้อสีดำ">ผู้ชาย</button><button onclick="setModel(1)" aria-pressed="false"><img src="assets/1bf-1.webp" alt="โมเดลผู้หญิงสวมเสื้อสีดำ">ผู้หญิง</button></div>
 <div class="viewModes"><button aria-pressed="true" onclick="focusChest(false)"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg>เต็มตัว</button><button aria-pressed="false" onclick="focusChest(true)"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg>ดูใกล้</button></div>
 <div id="thumbs"></div>
 </div>
 <div class="editor"><div class="studio"><button class="primary" onclick="$('files').click()"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> ลองออกแบบเอง</button></div>
 <div class="progress" role="status"></div>
+<div id="typing"><button class="textLock" onclick="toggleLock(captions[0])" aria-label="ล็อกข้อความด้านบน"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg></button><input id="above" placeholder="ข้อความด้านบน" maxlength="100"><button class="textLock" onclick="toggleLock(captions[1])" aria-label="ล็อกข้อความด้านล่าง"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg></button><input id="below" placeholder="ข้อความด้านล่าง" maxlength="100"></div>
+<small id="dragHint">ลากข้อความบนเสื้อเพื่อจัดตำแหน่งได้</small><br>
 <button type="button" id="fxToggle" aria-expanded="false" aria-controls="fxPanel"><span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></span> แตะเพื่อเพิ่มลายตกแต่ง<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>
 <div id="fxPanel" inert><div><div id="fx"></div></div></div>
 <div id="tools" hidden><div id="layers"></div>
@@ -43,32 +68,19 @@
 <label id="power" hidden>ความเข้ม<input id="strength" type="range" oninput="adjust('strength',+this.value)"></label><small>ลากแต่ละชิ้นบนเสื้อ หรือเลือกจากแถบด้านบน</small>
 <label>ขนาด<input id="scale" type="range" min="8" max="58"></label>
 <label>หมุน<input id="angle" type="range" min="-180" max="180"></label>
-<button onclick="resetLayer()">จัดกลาง</button>　<button onclick="deletePart()" id="deletePart">ลบรูป</button></div>
-<div id="typing"><button class="textLock" onclick="toggleLock(captions[0])" aria-label="ล็อกข้อความด้านบน"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg></button><input id="above" placeholder="ข้อความด้านบน" maxlength="100"><button class="textLock" onclick="toggleLock(captions[1])" aria-label="ล็อกข้อความด้านล่าง"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg></button><input id="below" placeholder="ข้อความด้านล่าง" maxlength="100"></div>
-<small id="dragHint">ลากข้อความบนเสื้อเพื่อจัดตำแหน่งได้</small><br><small>ลายน้ำปรากฏเฉพาะภาพตัวอย่าง ไม่ติดบนเสื้อจริง</small></div></aside>
-<article>
-<div class="tag"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>　CUSTOM T-SHIRT</div>
-<h1 id="title">Bootleg Tee</h1>
-<div id="desc"></div>
-<div class="priceCards"><button onclick="ageGroup(false)"><span>เสื้อผู้ใหญ่</span><strong id="price"></strong></button><button onclick="ageGroup(true)"><span>เสื้อเด็ก</span><strong id="kidPrice"></strong></button></div><small>ราคาต่อตัว · จัดส่งฟรี</small>
-<hr>
-<label>รูปแบบงาน<select id="pack"><option>ออกแบบใหม่ • สกรีน 1 ด้าน</option><option>ออกแบบใหม่ • สกรีนหน้า + หลัง</option><option>มีแบบมาเอง</option><option>สกรีน DTF</option></select></label>
-<div class="row">สีเสื้อ　<span id="color">สีดำ</span></div>
-<div id="colors"><button aria-label="สีดำ" onclick="choose(0)"></button><button aria-label="สีขาว" onclick="choose(1)"></button></div>
-<div class="row">ไซส์เสื้อ <small><button class="link" onclick="chart()">ตารางไซส์</button></small></div>
-<button id="sizeTrigger" aria-haspopup="dialog" aria-controls="picker" aria-expanded="false" onclick="openPicker()"><span id="selection">เลือกไซส์และจำนวน</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7l6 6 6-6"/></svg></button>
-<button id="checkout" class="primary" onclick="quantities.some(Boolean)?add():openPicker()">เลือกไซส์เพื่อสั่งซื้อ</button>
-<dialog id="picker" aria-labelledby="pickerTitle">
-<div class="pickHead"><img id="pickPhoto" alt=""><div><b id="pickerTitle">เลือกไซส์</b><small id="pickLabel"></small></div><button aria-label="ปิด" onclick="picker.close()"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-<div class="pickNote"><span>เลือกได้หลายไซส์</span><button class="link" onclick="chart()">ตารางไซส์</button></div>
-<div id="sizes"></div>
-<div class="basketline"><small>สูงสุด 10 ตัวต่อแบบ</small><b aria-live="polite">เลือกแล้ว <span id="qty">0</span> ตัว</b></div>
-<div class="actions"><button id="addAll" class="primary" onclick="picker.close();add()" disabled>เพิ่มลงตะกร้า　·　<span id="total"></span></button></div>
-</dialog><p id="date"></p><button class="link" onclick="guide.showModal()">วิธีสั่งซื้อ</button>
-</article></section></main>
+<button onclick="resetLayer()">จัดกลาง</button><button onclick="deletePart()" id="deletePart">ลบรูป</button></div>
+<small>ลายน้ำปรากฏเฉพาะภาพตัวอย่าง ไม่ติดบนเสื้อจริง</small></div></aside>
+</section></main>
 
 <dialog id="gallery"><button class="x" aria-label="ปิด" onclick="gallery.close()"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><h2>ตารางไซส์</h2><div id="work"></div></dialog>
-<dialog id="guide"><button class="x" aria-label="ปิด" onclick="guide.close()"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><h2>วิธีสั่งซื้อ</h2>1. เลือกงาน สี ไซส์ และจำนวน ผู้ใหญ่สูงสุด 10 ตัว เด็กสูงสุด 15 ตัวต่อแบบ<p>2. แนบรูป 3–5 ภาพ หรือ 1–5 ไฟล์ถ้ามีแบบมาเอง</p>3. ตรวจยอด โอนเงิน และแนบสลิป<p>4. ระบุที่อยู่และเบอร์โทร รอร้านตรวจยอดและส่งแบบ</p>รอบเริ่มงานวันที่ 1, 10, 20 ส่งแบบวันที่ 8, 18, 28 ตามลำดับ แก้แบบได้ 1 ครั้ง<p><a href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้านทาง LINE <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></p></dialog>
+<dialog id="guide"><button class="x" aria-label="ปิด" onclick="guide.close()"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><h2>วิธีสั่งซื้อ</h2>
+<ol>
+<li>เลือกงาน สี ไซส์ และจำนวน รวมผู้ใหญ่และเด็กสูงสุด 10 ตัวต่อตะกร้า</li>
+<li>แนบรูป 3–5 ภาพ หรือ 1–5 ไฟล์ถ้ามีแบบมาเอง</li>
+<li>ตรวจยอด โอนเงิน และแนบสลิป</li>
+<li>ระบุที่อยู่และเบอร์โทร รอร้านตรวจยอดและส่งแบบ</li>
+</ol>
+รอบเริ่มงานวันที่ 1, 10, 20 ส่งแบบวันที่ 8, 18, 28 ตามลำดับ แก้แบบได้ 1 ครั้ง<p><a href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้านทาง LINE <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></p></dialog>
 <dialog id="bag"><button class="x" aria-label="ปิด" onclick="bag.close()"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="summary"></div>
 <form id="design"><label>ข้อความด้านบน<input name="top" maxlength="100" placeholder="เช่น SAIJAI (ไม่บังคับ)"></label><label>ข้อความด้านล่าง<input name="bottom" maxlength="100" placeholder="เช่น Original (ไม่บังคับ)"></label>
 <label><span id="hint">แนบรูปสำหรับออกแบบ 3–5 ภาพ</span><input type="file" multiple id="files" accept="image/jpeg,image/png,image/webp"></label><small>JPG, PNG หรือ WebP ไม่เกิน 8 MB และ 25 ล้านพิกเซลต่อภาพ</small><div class="progress" role="status"></div><div id="photos"></div><button type="button" class="link" onclick="$('bag').close()">ปรับรูปและเอฟเฟกต์บนเสื้อ <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></button><p>ใช้รูปที่คุณมีสิทธิ์ส่งให้ร้านเพื่อออกแบบและผลิตเสื้อเท่านั้น</p><button class="primary">ตรวจสอบคำสั่งซื้อ <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></form>
