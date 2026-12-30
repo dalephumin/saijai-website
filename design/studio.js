@@ -2,17 +2,46 @@ function icon(name){
  return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`
 }
 const measures=[[34.6,25.2],[37,26.4],[39.4,27.6],[41.7,28.7],[44,29.5],[46.4,30.3],[48.8,31.1],[51.8,32.6],[55.8,33.8]]
+// Fill in confirmed garment lengths in inches, keyed by size.
+const kidsLengthInches={S:null,M:null,L:null,XL:null}
 function chart(cm=false){
  if(!catalog)return
- const unit=cm?'ซม.':'นิ้ว'
- $('gallery').querySelector('h2').textContent='ตารางไซส์'+(p===4?'เสื้อเด็ก':'เสื้อผู้ใหญ่')
- $('work').classList.toggle('kids',p===4)
- if(p===4){
-  $('work').innerHTML='<p>วางเสื้อตัวที่ใส่พอดีให้เรียบ แล้ววัดจากรักแร้ถึงรักแร้<br>นำความกว้างที่ได้คูณ 2 เพื่อเทียบรอบอก</p><button class="link" onclick="chart('+!cm+')">เปลี่ยนเป็น'+(cm?'นิ้ว':'เซนติเมตร')+'</button><button disabled><b>ไซส์</b><b>รอบอก ('+unit+')</b><b>ความยาว ('+unit+')</b><b>ราคา</b></button>'+catalog[p].sizes.map(({size,chest,price},i)=>`<button class="${quantities[i]?'on':''}" onclick="change(${i},1);$('gallery').close()"><b>${size}</b><span>${cm?(chest*2.54).toFixed(1):chest}</span><span>—</span><span>${money(price)}</span></button>`).join('')+'<p>แตะแถวเพื่อเพิ่มไซส์นั้น 1 ตัว</p>'
-  $('gallery').showModal();return
- }
- $('work').innerHTML='<p>วัดเสื้อตัวที่ใส่พอดีจากรักแร้ถึงรักแร้ แล้วคูณ 2 เพื่อเทียบรอบอก<br>วัดความยาวจากไหล่ถึงชายเสื้อ</p><button class="link" onclick="chart('+!cm+')">เปลี่ยนเป็น'+(cm?'นิ้ว':'เซนติเมตร')+'</button><button disabled><b>ไซส์</b><b>รอบอก ('+unit+')</b><b>ยาว ('+unit+')</b></button>'+measures.map((pair,i)=>'<button class="'+(quantities[i]?'on':'')+'" onclick="change('+i+',1);$(\'gallery\').close()"><b>'+catalog[p].sizes[i].size+'</b>'+pair.map(v=>'<span>'+(cm?(v*2.54).toFixed(1):v)+'</span>').join('')+'</button>').join('')+'<p>แตะแถวเพื่อเพิ่มไซส์นั้น 1 ตัว</p>'
- $('gallery').showModal()
+ const kids=p===4,unit=cm?'ซม.':'นิ้ว'
+ const format=value=>value==null?'—':cm?(value*2.54).toFixed(1):value
+ const gallery=$('gallery'),work=$('work')
+ gallery.querySelector('h2').textContent='ตารางไซส์'+(kids?'เสื้อเด็ก':'เสื้อผู้ใหญ่')
+ work.classList.toggle('kids',kids)
+ const hint=kids
+  ?'วางเสื้อตัวที่ใส่พอดีให้เรียบ แล้ววัดจากรักแร้ถึงรักแร้<br>นำความกว้างที่ได้คูณ 2 เพื่อเทียบรอบอก'
+  :'วัดเสื้อตัวที่ใส่พอดีจากรักแร้ถึงรักแร้ แล้วคูณ 2 เพื่อเทียบรอบอก<br>วัดความยาวจากไหล่ถึงชายเสื้อ'
+ work.innerHTML=`<p>${hint}</p>
+  <button type="button" class="link">เปลี่ยนเป็น${cm?'นิ้ว':'เซนติเมตร'}</button>
+  <table aria-labelledby="chartTitle">
+   <thead><tr>
+    <th scope="col">ไซส์</th>
+    <th scope="col">รอบอก (${unit})</th>
+    <th scope="col">${kids?'ความยาว':'ยาว'} (${unit})</th>
+    ${kids?'<th scope="col">ราคา</th>':''}
+   </tr></thead>
+   <tbody></tbody>
+  </table>
+  <p>แตะแถวเพื่อเพิ่มไซส์นั้น 1 ตัว</p>`
+ work.querySelector('.link').onclick=()=>chart(!cm)
+ const body=work.querySelector('tbody')
+ catalog[p].sizes.forEach(({size,chest,price},i)=>{
+  const values=kids?[chest,kidsLengthInches[size]]:measures[i]
+  const row=body.insertRow()
+  row.classList.toggle('on',quantities[i]>0)
+  const button=document.createElement('button')
+  button.type='button'
+  button.textContent=size
+  button.setAttribute('aria-label','เพิ่มไซส์ '+size+' 1 ตัว')
+  row.insertCell().append(button)
+  for(const value of values)row.insertCell().textContent=format(value)
+  if(kids)row.insertCell().textContent=money(price)
+  row.onclick=()=>{change(i,1);gallery.close()}
+ })
+ if(!gallery.open)gallery.showModal()
 }
 let layers=[],stack=[],current=null
 const art=document.getElementById('art')
@@ -29,7 +58,7 @@ function paint(color=c,target=art,credit=true){
  ctx.save();ctx.beginPath();ctx.rect(205,165,490,590);ctx.clip()
  for(const piece of pieces())drawPiece(ctx,piece)
  if(p!==2){
- ctx.fillStyle=color?'black':'white';ctx.font='bold 58px Arial,K,"Noto Sans Thai",sans-serif';ctx.textAlign='center'
+ ctx.fillStyle=color?'black':'white';ctx.font='bold 58px "Noto Sans Thai",Arial,sans-serif';ctx.textAlign='center'
  for(const t of captions){
   const text=$(t.id).value
   const m=ctx.measureText(text)
@@ -45,7 +74,7 @@ function paint(color=c,target=art,credit=true){
  if(credit){
   ctx.save()
   ctx.translate(450,450);ctx.rotate(-.12)
-  ctx.font='italic 900 43px Arial';ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.font='italic 900 43px "Noto Sans Thai",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
   ctx.strokeStyle='rgba(0,0,0,.34)';ctx.lineWidth=3
   ctx.fillStyle='rgba(255,255,255,.57)'
   ctx.strokeText('SAIJAI T-SHIRT',0,0);ctx.fillText('SAIJAI T-SHIRT',0,0)
