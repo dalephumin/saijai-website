@@ -2238,6 +2238,12 @@ function openWebOrders(){
  #webOrders article{background:white;border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
  #webOrders :is(input,select,button){font:inherit;padding:9px;border:1px solid #ccd4df;border-radius:9px;margin:3px;max-width:95%;background:white;color:#142847}
  #webOrders button{background:#132848;color:white;cursor:pointer}
+ #webOrders .filters{display:flex;flex-wrap:wrap;margin-top:10px}
+ #webOrders .filters button{background:white;color:#132848;font-size:14px}
+ #webOrders .filters [aria-pressed=true]{background:#132848;color:white}
+ #webOrders .pending{margin:12px 0;padding:12px;border-radius:10px;background:#fff1f3;color:#a32035}
+ #webOrders .pending button{background:#cb1231;border:0;display:block;margin:8px 0 0}
+ #webOrders .pending button:disabled{opacity:.55;cursor:default}
  #webOrders summary{cursor:pointer;font-weight:700}
  #webOrders label{display:block}
  </style><button style="float:right" data-close>ปิด</button><h2>ออเดอร์เว็บ</h2><form><input placeholder="เลขออเดอร์ ชื่อ หรือเบอร์โทร"><button>ค้นหา</button></form><p role="status"></p><section></section><footer></footer>`
@@ -2247,14 +2253,28 @@ function openWebOrders(){
  dialog.querySelector('[data-close]').onclick=()=>dialog.close()
  const list=dialog.querySelector('section'),note=dialog.querySelector('p'),foot=dialog.querySelector('footer')
  function add(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
- let q='',seq=0
- async function load(offset){
+ let q='',seq=0,filter='all'
+ const filters=document.createElement('div')
+ filters.className='filters'
+ note.before(filters)
+ for(const [key,label] of Object.entries({all:'ทั้งหมด',pending:'รอตรวจยอด',production:'กำลังผลิต',shipped:'จัดส่งแล้ว',delivered:'จัดส่งสำเร็จ'})){
+  const button=add(filters,'button',label)
+  button.setAttribute('aria-pressed',key===filter)
+  button.onclick=()=>{
+   filter=key
+   for(const el of filters.children)el.setAttribute('aria-pressed',el===button)
+   load(0)
+  }
+ }
+ async function load(offset,focusId='',notice=''){
   const id=++seq
   note.textContent='กำลังโหลด…';list.replaceChildren();foot.replaceChildren()
   try{
-   const {rows,autoTracking,readOnly}=await api('/web-orders?q='+encodeURIComponent(q)+'&offset='+offset)
+   const {rows,autoTracking,readOnly}=await api('/web-orders?filter='+filter+'&q='+encodeURIComponent(q)+'&offset='+offset)
    if(id!==seq||!dialog.open)return
    note.textContent=rows.length?'รายการ '+(offset+1)+'–'+(offset+rows.length):'ไม่พบออเดอร์'
+   if(!rows.length&&offset)return load(offset-50,focusId,notice)
+   if(notice)note.textContent=notice+' · '+note.textContent
    for(const row of rows){
     const i=row.info,d=i.detail,a=i.address
     const box=add(add(list,'article',''),'details','')
@@ -2262,7 +2282,11 @@ function openWebOrders(){
     title.style.color=i.verified?'#087053':'#a32035'
     add(box,'p',i.created.slice(0,16).replace('T',' ')+' · '+d.package)
     add(box,'p',i.lines.join(' / '))
-    if(readOnly){add(box,'p',row.stage||'ยังไม่เริ่มงาน');continue}
+    if(readOnly){
+     add(box,'p',row.stage||'ยังไม่เริ่มงาน')
+     if(!i.verified)add(box,'div','รอยืนยันยอดโอนก่อน จึงจะเปลี่ยนสถานะและใส่เลขพัสดุได้').className='pending'
+     continue
+    }
     add(box,'p','ด้านบน '+(d.top||'–')+' · ด้านล่าง '+(d.bottom||'–'))
     add(box,'p',a?[a.name,a.phone,a.address].join(' · '):'รอที่อยู่')
     const result=add(box,'p','')
@@ -2279,7 +2303,29 @@ function openWebOrders(){
       }catch{result.textContent='ดาวน์โหลดไม่ได้ กรุณาลองอีกครั้ง'}
      }
     }
-    if(!i.verified||!a)continue
+    if(row.id===focusId){box.open=true;box.scrollIntoView({block:'nearest'})}
+    if(!i.verified){
+     const warning=add(box,'div','รอยืนยันยอดโอนก่อน จึงจะเปลี่ยนสถานะและใส่เลขพัสดุได้')
+     warning.className='pending'
+     if(me.role==='admin'){
+      const verify=add(warning,'button','ยืนยันยอดโอน')
+      verify.disabled=!a
+      if(!a)add(warning,'small','รอลูกค้ากรอกที่อยู่')
+      verify.onclick=async()=>{
+       if(!confirm('ตรวจสอบเงินเข้าบัญชีแล้ว ยืนยันยอดโอน ฿'+i.total.toLocaleString()+' สำหรับ '+row.id+' และส่งใบเสร็จให้ลูกค้า?'))return
+       verify.disabled=true
+       verify.textContent='กำลังยืนยัน…'
+       try{
+        const {line}=await api('/web-orders/'+row.id+'/verify',{method:'POST',body:'{}'})
+        if(id!==seq||!dialog.open)return
+        const msg={accepted:'LINE รับใบเสร็จแล้ว',failed:'ส่งใบเสร็จ LINE ไม่สำเร็จ',unlinked:'ยังไม่ได้เชื่อม LINE',already:'รายการนี้ยืนยันไว้แล้ว',sent_before:'เคยส่งใบเสร็จแล้ว'}[line]
+        await load(offset,row.id,row.id+' ยืนยันยอดแล้ว • '+msg)
+       }catch(e){result.textContent=e.message;verify.disabled=false;verify.textContent='ยืนยันยอดโอน'}
+      }
+     }
+     continue
+    }
+    if(!a)continue
     const dates=(row.schedule||i.dates).map((x,j)=>{const input=add(add(box,'label',['เริ่มคิว','ส่งแบบ','จัดส่ง'][j]),'input','');input.type='date';input.value=x;return input})
     add(box,'h3','จัดส่งสินค้า')
     const stage=add(box,'select','')
@@ -2291,7 +2337,7 @@ function openWebOrders(){
     const hint=add(box,'p','')
     function showTracking(){
      const meta=i.parcelSync
-     hint.textContent=!autoTracking?'ติดตามด้วยตนเอง • ยังไม่ได้เชื่อม 17TRACK':carrier.value==='อื่น ๆ'?'ขนส่งนี้ต้องอัปเดตเอง':stage.value==='จัดส่งสำเร็จ'?'สิ้นสุดการติดตาม':!['จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย'].includes(stage.value)?'เลือกจัดส่งแล้วและกรอกเลขเพื่อเริ่มติดตาม':'17TRACK • '+(meta?.checked?({Error:'ตรวจไม่ได้ กรุณาเช็กเลขและบัญชี',Exception:'พบปัญหา กรุณาตรวจสอบกับขนส่ง',Pending:'รอข้อมูลขนส่ง'}[meta.status]||'ตรวจแล้ว')+' · '+new Date(meta.checked).toLocaleString('th-TH'):'รอตรวจครั้งแรก')
+     hint.textContent=!autoTracking?'ติดตามด้วยตนเอง • ยังไม่ได้เชื่อม 17TRACK':carrier.value==='อื่น ๆ'?'ขนส่งนี้ต้องอัปเดตเอง':stage.value==='จัดส่งสำเร็จ'?'สิ้นสุดการติดตาม':!['จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย'].includes(stage.value)?'17TRACK • เลือกจัดส่งแล้วและกรอกเลขเพื่อเริ่มติดตาม':'17TRACK • '+(meta?.checked?({Error:'ตรวจไม่ได้ กรุณาเช็กเลขและบัญชี',Exception:'พบปัญหา กรุณาตรวจสอบกับขนส่ง',Pending:'รอข้อมูลขนส่ง'}[meta.status]||'ตรวจแล้ว')+' · '+new Date(meta.checked).toLocaleString('th-TH'):'รอตรวจครั้งแรก')
     }
     stage.onchange=carrier.onchange=showTracking;showTracking()
     const tracking=add(box,'input','');tracking.placeholder='เลขพัสดุ';tracking.value=row.tracking||''
@@ -2336,6 +2382,7 @@ function openWebOrders(){
       row.stage=stage.value;row.tracking=tracking.value;i.carrier=carrier.value
       copy.hidden=!shipping()
       feedback.textContent=({accepted:'บันทึกแล้ว • LINE รับข้อความแล้ว',unlinked:'บันทึกแล้ว • ยังไม่มี LINE ที่เชื่อมกับรายการนี้ กรุณาคัดลอกข้อความส่งให้ลูกค้า',failed:'บันทึกแล้ว • ส่ง LINE ไม่สำเร็จ กรุณาคัดลอกข้อความส่งให้ลูกค้า'})[savedOrder.line]||'บันทึกแล้ว'
+      if(filter!=='all'&&!(filter==='production'&&stage.value==='กำลังผลิต'||filter==='shipped'&&shipping()&&stage.value!=='จัดส่งสำเร็จ'||filter==='delivered'&&stage.value==='จัดส่งสำเร็จ')&&id===seq)await load(offset,'',row.id+' '+feedback.textContent)
       result.textContent=savedOrder.pushFailed?'บันทึกแล้ว แต่ส่งแจ้งเตือนไม่สำเร็จ':'บันทึกแล้ว';title.textContent=[row.id,a.name,'฿'+i.total.toLocaleString(),'ยืนยันยอดแล้ว',stage.value].join(' · ')
      }catch(e){feedback.textContent=e.message}finally{save.disabled=false}
     }
