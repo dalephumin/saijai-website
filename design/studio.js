@@ -6,11 +6,12 @@ function chart(cm=false){
  if(!catalog)return
  const unit=cm?'ซม.':'นิ้ว'
  $('gallery').querySelector('h2').textContent='ตารางไซส์'+(p===4?'เสื้อเด็ก':'เสื้อผู้ใหญ่')
+ $('work').classList.toggle('kids',p===4)
  if(p===4){
-  $('work').innerHTML='<p>วัดความกว้างเสื้อตัวที่ใส่พอดีจากรักแร้ถึงรักแร้แล้วคูณสองเพื่อเทียบรอบอก</p><button class="link" onclick="chart('+!cm+')">เปลี่ยนเป็น'+(cm?'นิ้ว':'เซนติเมตร')+'</button><button disabled><b>ไซส์เสื้อ</b><b>รอบอก ('+unit+')</b><b>ราคา</b></button>'+catalog[p].sizes.map(({size,chest,price},i)=>`<button class="${quantities[i]?'on':''}" onclick="change(${i},1);$('gallery').close()"><b>${size}</b><span>${cm?(chest*2.54).toFixed(1):chest}</span><span>${money(price)}</span></button>`).join('')+'<p>แตะแถวเพื่อเพิ่มไซส์นั้น 1 ตัว</p>'
+  $('work').innerHTML='<p>วางเสื้อตัวที่ใส่พอดีให้เรียบ แล้ววัดจากรักแร้ถึงรักแร้<br>นำความกว้างที่ได้คูณ 2 เพื่อเทียบรอบอก</p><button class="link" onclick="chart('+!cm+')">เปลี่ยนเป็น'+(cm?'นิ้ว':'เซนติเมตร')+'</button><button disabled><b>ไซส์</b><b>รอบอก ('+unit+')</b><b>ความยาว ('+unit+')</b><b>ราคา</b></button>'+catalog[p].sizes.map(({size,chest,price},i)=>`<button class="${quantities[i]?'on':''}" onclick="change(${i},1);$('gallery').close()"><b>${size}</b><span>${cm?(chest*2.54).toFixed(1):chest}</span><span>—</span><span>${money(price)}</span></button>`).join('')+'<p>แตะแถวเพื่อเพิ่มไซส์นั้น 1 ตัว</p>'
   $('gallery').showModal();return
  }
- $('work').innerHTML='<p>วัดเสื้อตัวที่ใส่พอดีจากรักแร้ถึงรักแร้แล้วคูณสองเพื่อเทียบรอบอก วัดความยาวจากไหล่ถึงชายเสื้อ</p><button class="link" onclick="chart('+!cm+')">เปลี่ยนเป็น'+(cm?'นิ้ว':'เซนติเมตร')+'</button><button disabled><b>ไซส์</b><b>รอบอก ('+unit+')</b><b>ยาว ('+unit+')</b></button>'+measures.map((pair,i)=>'<button class="'+(quantities[i]?'on':'')+'" onclick="change('+i+',1);$(\'gallery\').close()"><b>'+catalog[p].sizes[i].size+'</b>'+pair.map(v=>'<span>'+(cm?(v*2.54).toFixed(1):v)+'</span>').join('')+'</button>').join('')+'<p>แตะแถวเพื่อเพิ่มไซส์นั้น 1 ตัว</p>'
+ $('work').innerHTML='<p>วัดเสื้อตัวที่ใส่พอดีจากรักแร้ถึงรักแร้ แล้วคูณ 2 เพื่อเทียบรอบอก<br>วัดความยาวจากไหล่ถึงชายเสื้อ</p><button class="link" onclick="chart('+!cm+')">เปลี่ยนเป็น'+(cm?'นิ้ว':'เซนติเมตร')+'</button><button disabled><b>ไซส์</b><b>รอบอก ('+unit+')</b><b>ยาว ('+unit+')</b></button>'+measures.map((pair,i)=>'<button class="'+(quantities[i]?'on':'')+'" onclick="change('+i+',1);$(\'gallery\').close()"><b>'+catalog[p].sizes[i].size+'</b>'+pair.map(v=>'<span>'+(cm?(v*2.54).toFixed(1):v)+'</span>').join('')+'</button>').join('')+'<p>แตะแถวเพื่อเพิ่มไซส์นั้น 1 ตัว</p>'
  $('gallery').showModal()
 }
 let layers=[],stack=[],current=null
@@ -28,7 +29,7 @@ function paint(color=c,target=art,credit=true){
  ctx.save();ctx.beginPath();ctx.rect(205,165,490,590);ctx.clip()
  for(const piece of pieces())drawPiece(ctx,piece)
  if(p!==2){
- ctx.fillStyle=color?'black':'white';ctx.font='bold 58px Arial,K';ctx.textAlign='center'
+ ctx.fillStyle=color?'black':'white';ctx.font='bold 58px Arial,K,"Noto Sans Thai",sans-serif';ctx.textAlign='center'
  for(const t of captions){
   const text=$(t.id).value
   const m=ctx.measureText(text)
@@ -58,11 +59,12 @@ function mockup(color,credit=true){
 const ornaments=[
  ['circle','วงกลม',450,430,45],['Fire-L','ไฟซ้าย',350,570,31],['Fire-R','ไฟขวา',550,570,31],
  ['Thunder-L','สายฟ้าซ้าย',330,435,49],['Thunder-R','สายฟ้าขวา',570,435,49],
- ['wing-l','ดาวซ้าย',345,465,32],['wing-r','ดาวขวา',555,465,32]
+ ['wing-l','ปีกซ้าย',345,465,32],['wing-r','ปีกขวา',555,465,32]
 ]
 for(const [key,name,x,y,size] of ornaments){
  const b=document.createElement('button'),img=new Image()
- img.src='assets/mack/'+key+'.png';img.alt=''
+ img.src='assets/mack/'+key+'.png';img.alt='ลาย'+name
+ b.setAttribute('aria-label','เพิ่มลาย'+name)
  b.append(img,name);document.getElementById('fx').append(b)
  b.onclick=async()=>{
   try{await img.decode()}catch{return statusText('โหลดลายไม่ได้ กรุณาลองอีกครั้ง')}

@@ -4,8 +4,8 @@ const colors=['สีดำ','สีขาว'],assets=['tee0','tee1'],url=i=>'a
 
 let model=0,closeView=false
 const drafts=[quantities,Array(4).fill(0)]
-const groupCount=()=>items.reduce((n,r)=>n+(r[3]===p?r[2]:0),0)
-const limit=()=>catalog[p].limit||10
+const cartCount=()=>items.reduce((n,r)=>n+r[2],0)
+const limit=()=>Math.min(10,catalog[p].limit||10)
 const cartPackage=()=>items.some(r=>r[3]===0)?0:(items[0]?.[3]??p)
 function ageGroup(kids){
  if(!catalog||kids===(p===4))return
@@ -65,11 +65,18 @@ function displayModel(){
  const src='assets/'+prefix+'-'+model+'.webp'
  $('modelFrame').classList.toggle('kids',kids)
  document.querySelectorAll('.ageTabs,.priceCards').forEach(group=>Array.from(group.children).forEach((button,i)=>button.setAttribute('aria-pressed',kids===!!i)))
- $('hero').src=src
+ const hero=$('hero')
+ if(hero.getAttribute('src')!==src){
+  hero.setAttribute('aria-busy','true')
+  hero.onload=hero.onerror=()=>hero.removeAttribute('aria-busy')
+  hero.src=src
+ }
  $('hero').alt=names[model]+' เสื้อคอกลม'+colors[c]
  $('modelFrame').classList.toggle('female',!!model)
  document.querySelectorAll('#models button').forEach((b,i)=>{
   b.setAttribute('aria-pressed',model===i)
+  b.firstChild.alt='โมเดล'+names[i]+'สวมเสื้อ'+colors[c]
+  b.setAttribute('aria-label',names[i])
   b.firstChild.src='assets/'+prefix+'-'+i+'.webp';b.lastChild.textContent=names[i]
  })
 }
@@ -88,7 +95,8 @@ function render(){
  const product=catalog[p]
  $('title').textContent=['Bootleg Tee','Bootleg Duo','Custom Tee','DTF Tee','Kids Bootleg'][p]
  $('desc').textContent=['ออกแบบจากรูปของคุณ • Gildan Premium Cotton 100%','ออกแบบจากรูปของคุณ • สกรีนทั้งหน้าและหลัง','ส่งไฟล์ลายของคุณให้ร้านสกรีน','พิมพ์ภาพถ่ายและงานไล่เฉดสี • Gildan Premium Cotton 100%','เสื้อเด็กพร้อมออกแบบ Vintage / Bootleg • รอบอก 24–30 นิ้ว'][p]
- $('pack').parentElement.hidden=p===4
+ $('pack').hidden=p===4
+ $('kidsPack').hidden=p!==4
  const range=prod=>money(prod.sizes[0].price)+'–'+money(prod.sizes.at(-1).price)
  $('price').textContent=range(catalog[$('pack').selectedIndex])
  $('kidPrice').textContent=range(catalog[4])
@@ -100,15 +108,16 @@ function render(){
  updateCounts()
 }
 function updateCounts(){
- const count=groupCount()
+ const count=cartCount()
  const selectedCount=quantities.reduce((a,q)=>a+q,0)
  $('count').textContent=items.reduce((a,r)=>a+r[2],0)
  $('qty').textContent=selectedCount
  $('total').textContent=money(quantities.reduce((a,q,i)=>a+q*catalog[p].sizes[i].price,0))
- $('addAll').disabled=!selectedCount
+ const remaining=limit()-count-selectedCount
+ $('addAll').disabled=!selectedCount||remaining<0
  $('selection').textContent=quantities.map((q,i)=>q?catalog[p].sizes[i].size+' × '+q:'').filter(Boolean).join('  ·  ')||'เลือกไซส์และจำนวน'
  $('checkout').textContent=selectedCount?'เพิ่มลงตะกร้า · '+selectedCount+' ตัว · '+$('total').textContent:'เลือกไซส์เพื่อสั่งซื้อ'
- $('picker').querySelector('.basketline small').textContent=count?'เพิ่มได้อีก '+(limit()-count-selectedCount)+' ตัว':'สูงสุด '+limit()+' ตัวต่อแบบ'
+ $('picker').querySelector('.basketline small').textContent=remaining<0?'กรุณาลด '+(-remaining)+' ตัว':count?'เพิ่มได้อีก '+remaining+' ตัว':'สูงสุด '+limit()+' ตัวต่อตะกร้า'
  Array.from($('sizes').children).forEach((box,i)=>{
   box.classList.toggle('chosen',quantities[i]>0)
   box.querySelector('.counter b').textContent=quantities[i]
@@ -118,7 +127,7 @@ function updateCounts(){
  })
 }
 function change(i,delta){
- if(delta>0&&groupCount()+Number($('qty').textContent)>=limit())return alert('รวมได้สูงสุด '+limit()+' ตัวต่อแบบ')
+ if(delta>0&&cartCount()+Number($('qty').textContent)>=limit())return alert('รวมได้สูงสุด '+limit()+' ตัวต่อตะกร้า')
  quantities[i]=Math.max(0,quantities[i]+delta)
  updateCounts()
 }
@@ -129,6 +138,7 @@ $('pack').onchange=e=>{
 function add(){
  if(order){openBag();return}
  if(!quantities.some(Boolean))return
+ if(cartCount()+quantities.reduce((n,q)=>n+q,0)>limit())return openPicker()
  quantities.forEach((q,i)=>{
   if(!q)return
   const row=items.find(r=>r[0]===c&&r[1]===i&&r[3]===p)
@@ -149,13 +159,14 @@ function openBag(){
    if(pkg!==group)return
    const item=product.sizes[size],amount=q*item.price
    subtotal+=amount
-   rows+='<div class="item">'+colors[color]+' / '+item.size+'　'+money(item.price)+' × '+q+'<b>'+money(amount)+'</b>'+(!order&&!review?'<button aria-label="ลบ" onclick="items.splice('+i+',1);render();openBag()">' + icon('close') + '</button>':'')+'</div>'
+   rows+='<div class="item">'+colors[color]+' / '+item.size+'<span>'+money(item.price)+' × '+q+'</span><b>'+money(amount)+'</b>'+(!order&&!review?'<button aria-label="ลบ" onclick="items.splice('+i+',1);render();openBag()">' + icon('close') + '</button>':'')+'</div>'
   })
   sum+=subtotal
-  htmlRows+='<div class="groupTotal">'+(group===4?'เสื้อเด็ก':'เสื้อผู้ใหญ่')+'<b>'+money(subtotal)+'</b></div><small>'+product.name+'</small>'+rows
+  const name=group===4&&!order?product.name.replace(/ *\(1-15 ตัว\)$/,''):product.name
+  htmlRows+='<div class="groupTotal">'+(group===4?'เสื้อเด็ก':'เสื้อผู้ใหญ่')+'<b>'+money(subtotal)+'</b></div><small>'+name+'</small>'+rows
  }
- $('summary').innerHTML='<h2>'+(order?'คำสั่งซื้อ '+order.id:review?'ตรวจสอบคำสั่งซื้อ':'ตะกร้าของคุณ')+'</h2>'+(htmlRows||'ยังไม่มีสินค้า')+(detail.items.length?'<h3>รวม '+detail.items.reduce((a,row)=>a+row[2],0)+' ตัว · '+money(order?.total??sum)+'　<small>จัดส่งฟรี</small></h3>':'')
- if(!review&&!order&&items.length&&[0,4].includes(p)&&[0,4].includes($('pack').selectedIndex)){
+ $('summary').innerHTML='<h2>'+(order?'คำสั่งซื้อ '+order.id:review?'ตรวจสอบคำสั่งซื้อ':'ตะกร้าของคุณ')+'</h2>'+(htmlRows||'ยังไม่มีสินค้า')+(detail.items.length?'<h3>รวม '+detail.items.reduce((a,row)=>a+row[2],0)+' ตัว · '+money(order?.total??sum)+'<small>จัดส่งฟรี</small></h3>':'')
+ if(!review&&!order&&items.length&&cartCount()<limit()&&[0,4].includes(p)&&[0,4].includes($('pack').selectedIndex)){
   const more=document.createElement('button')
   more.className='link';more.innerHTML=icon('plus')+(p===4?' เพิ่มเสื้อผู้ใหญ่แบบเดียวกัน':' เพิ่มเสื้อเด็กแบบเดียวกัน')
   more.onclick=()=>{$('bag').close();ageGroup(p!==4);openPicker()}
@@ -245,6 +256,7 @@ async function sendData(action,data=new FormData()){
 }
 fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/design/data').then(r=>r.json()).then(d=>{
  catalog=d.catalog;choose(0);render()
+ document.fonts.ready.then(()=>paint())
  $('date').textContent='รอบส่งแบบถัดไป '+thai(d.dates[1])+' • แก้แบบได้ 1 ครั้ง'
  if(localStorage.sj)sendData('restore')
 })
@@ -268,14 +280,23 @@ function alignPicker(){
 function openPicker(){
  if(order)return openBag()
  if(!catalog)return
- if(groupCount()>=limit())return openBag()
- $('pickPhoto').src=mockup(c).toDataURL()
+ if(cartCount()>=limit())return openBag()
+ if(images.length){
+  const photo=new Image()
+  photo.id='pickPhoto'
+  photo.alt='ตัวอย่างลายบนเสื้อ'+colors[c]
+  photo.src=mockup(c).toDataURL()
+  picker.querySelector('.pickHead').prepend(photo)
+ }
  $('pickLabel').textContent=$('title').textContent+' · '+colors[c]
  $('sizeTrigger').setAttribute('aria-expanded','true')
  picker.showModal()
  alignPicker()
 }
-picker.onclose=()=>$('sizeTrigger').setAttribute('aria-expanded','false')
+picker.onclose=()=>{
+ $('pickPhoto')?.remove()
+ $('sizeTrigger').setAttribute('aria-expanded','false')
+}
 picker.onclick=e=>{
  if(e.target!==picker)return
  const r=picker.getBoundingClientRect()
