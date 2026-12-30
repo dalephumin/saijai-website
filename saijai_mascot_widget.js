@@ -166,7 +166,7 @@ function mount({root,d,btn,captureSeen}){
  toast.onclick=()=>btn.click();root.append(toast);
  function showToast(){
   if(opened||document.hidden||!count)return;
-  toast.textContent='🔴 ร้านใส่ใจส่งข้อความใหม่ ('+count+') · แตะเพื่ออ่าน';
+  toast.textContent='ร้านใส่ใจส่งข้อความใหม่ ('+count+') · แตะเพื่ออ่าน';toast.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="12" height="12"><circle cx="6" cy="6" r="5" fill="#c81020"/></svg> ');
   toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,6500);
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){ack();showToast()}});
@@ -176,7 +176,7 @@ function mount({root,d,btn,captureSeen}){
  function sprinkle(hum=false){
   if(reduce.matches||!box.animate)return;
   for(let i=0;i<6;i++){
-   const star=document.createElement('i');star.setAttribute('aria-hidden','true');star.textContent=hum?(i%2?'♪':'♫'):'✦';
+   const star=document.createElement('i');star.setAttribute('aria-hidden','true');star.innerHTML='<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor"><path d="'+(hum?(i%2?'M11 3v12a4 3 0 1 0 2 3V8l7 2V6z':'M6 5v11a3 3 0 1 0 2 3V9l11-2v7a3 3 0 1 0 2 3V2z'):'M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0')+'"/></svg>';
    box.append(star);
    const x=(i%2?1:-1)*(22+i*4);
    star.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.3},{opacity:0,transform:'translate('+x+'px,-'+(hum?65:35)+'px) rotate('+x+'deg)'}],{duration:hum?1200:550,delay:i*(hum?350:60),fill:'both'}).onfinish=()=>star.remove();
