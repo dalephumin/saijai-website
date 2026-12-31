@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>ชำระเงิน • SAIJAI T-Shirt</title>
+<style>
+@font-face{font-family:Noto;src:url(assets/NotoSansThai.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#162c49;font:15px/1.55 Noto,Arial,sans-serif}
+main{width:min(100% - 26px,460px);margin:22px auto}
+header,li,footer,.sum{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin:0 4px 18px}
+header img{width:124px}
+article{background:white;padding:20px;border:1px solid #e4e9f0;border-radius:20px;box-shadow:0 5px 22px #162c4906}
+small,footer{color:#607287;font-size:13px}
+h1{font-size:21px;margin:3px 0}
+ul{list-style:none;margin:10px 0;padding:0}
+li{padding:3px 0}
+.sum{font-weight:600;border-top:1px solid #e3e9f2;padding-top:12px}
+.sum b{font-size:24px;color:#087966}
+#qr{display:block;width:min(100%,260px);margin:auto}
+a{color:#126e66;font-weight:600;text-decoration:none}
+#receiver{text-align:center;margin:0 0 16px}
+button,.primary{font:inherit;border:none;background:none;padding:10px 0;color:#162c49;cursor:pointer}
+.primary{display:block;text-align:center;margin:10px 0 0;background:#162c49;color:white;border-radius:12px;width:100%;padding:12px;font-weight:600}
+#status{color:#087966}
+#notice{color:#ae1934;white-space:pre-line}
+input{display:block;width:100%;border:1px solid #c9d5e5;border-radius:10px;padding:10px;margin-top:6px}
+footer{padding:10px 2px}
+:disabled{opacity:.55}
+[hidden],p:empty{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><img src="assets/saijai.svg" alt="SAIJAI T-Shirt"><a href="https://line.me/R/oaMessage/%40saijaitshirt/">ติดต่อร้านทาง LINE</a></header>
+<article>
+<small id="orderNo">คำสั่งซื้อจากร้าน</small>
+<h1 id="status">กำลังตรวจสอบออเดอร์…</h1>
+<div id="details" hidden>
+<ul id="lines"></ul>
+<small id="breakdown"></small>
+<div class="sum">ยอดสุทธิ <b id="total"></b></div>
+</div>
+<p id="notice" role="status"></p>
+<form hidden>
+<img id="qr" alt="พร้อมเพย์ QR สำหรับชำระออเดอร์นี้">
+<p id="receiver"></p>
+<label>แนบสลิปหลังโอนเงิน<input type="file" required accept="image/jpeg,image/png,image/webp"></label>
+<small>JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB</small>
+<button class="primary">ส่งสลิปเพื่อตรวจสอบ</button>
+</form>
+<a class="primary" id="track" hidden>ติดตามคำสั่งซื้อและพัสดุ</a>
+</article>
+<footer>หากโอนแล้ว กรุณาอย่าโอนซ้ำ<button id="refresh">อัปเดตสถานะ</button></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),form=document.querySelector('form')
+const money=n=>'฿'+n.toLocaleString('th-TH')
+const key=location.hash.slice(1)
+let busy=false
+async function update(file){
+ if(busy)return
+ if(!key){el('status').textContent='กรุณาเปิดลิงก์ที่ได้รับจากร้าน';return}
+ if(file&&file.size>8388608){el('notice').textContent='ขนาดไฟล์เกิน 8 MB';return}
+ busy=true;el('refresh').disabled=form.querySelector('button').disabled=true
+ el('notice').textContent=file?'กำลังตรวจสลิป…':''
+ const data=new FormData()
+ data.set('key',key)
+ if(file)data.set('slip',file)
+ try{
+  const res=await fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/design/manual-payment',{
+   method:'POST',headers:{'X-Shop':'saijai'},body:data,cache:'no-store'
+  })
+  const info=await res.json().catch(()=>({}))
+  if(!res.ok||!info.id)throw Error(info.error||'ตรวจสอบไม่ได้ กรุณาติดต่อร้าน')
+  el('notice').textContent=''
+  el('orderNo').textContent='คำสั่งซื้อ '+info.id
+  if(info.cancelled){
+   el('status').textContent='ออเดอร์นี้ถูกยกเลิกแล้ว'
+   el('notice').textContent='กรุณาอย่าโอนเงิน หากโอนแล้วให้ติดต่อร้าน'
+   el('details').hidden=form.hidden=el('track').hidden=true
+   return
+  }
+  const retry=['rejected','duplicate','invalid'].includes(info.slipStatus)
+  if(retry)el('notice').textContent=(info.slipRejectReason||'สลิปไม่ผ่านการตรวจสอบ')+' กรุณาแนบสลิปใหม่โดยไม่ต้องโอนซ้ำ'
+  if(info.slipStatus==='flagged')el('notice').textContent='รอร้านตรวจยอด กรุณาอย่าโอนซ้ำ'
+  el('status').textContent=retry?'กรุณาส่งสลิปใหม่':info.verified?'ชำระเงินสำเร็จ':info.slip?'รับสลิปแล้ว รอร้านตรวจยอด':'ชำระเงินผ่านพร้อมเพย์'
+  el('details').hidden=false
+  el('lines').replaceChildren(...info.lines.map(line=>{
+   const li=document.createElement('li');li.textContent=line;return li
+  }))
+  el('breakdown').textContent='สินค้า '+money(info.subtotal)+' · ส่วนลด '+money(info.discount)+' · จัดส่ง '+money(info.shipping)
+  el('total').textContent=money(info.total)
+  form.hidden=!!(info.verified||(info.slip&&!retry))
+  el('qr').hidden=el('receiver').hidden=!!info.slip
+  el('track').hidden=!info.verified
+  if(info.verified)el('track').href=info.tracking
+  if(!form.hidden&&!info.slip){
+   el('qr').src=info.qr
+   el('receiver').textContent='ผู้รับเงิน '+info.bank[1]
+  }
+ }catch(error){
+  if(el('details').hidden)el('status').textContent='เปิดข้อมูลออเดอร์ไม่ได้'
+  el('notice').textContent=error.message
+ }finally{busy=false;el('refresh').disabled=form.querySelector('button').disabled=false}
+}
+form.onsubmit=e=>{e.preventDefault();update(form.querySelector('input').files[0])}
+el('refresh').onclick=()=>update()
+window.addEventListener('hashchange',()=>location.reload())
+window.addEventListener('pageshow',e=>{if(e.persisted)update()})
+update()
+</script>
+</body></html>

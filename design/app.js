@@ -193,7 +193,8 @@ function openBag(){
  if(!order&&p!==1)$('summary').append(mockup(items[0][0]))
  if(!order){$('next').innerHTML='<button class="link" onclick="review=false;openBag()">แก้ไขรายละเอียด</button><p>ร้านจะเก็บข้อมูลและรูปภาพเพื่อผลิตและจัดส่งสินค้า</p><button class="primary" onclick="submitOrder()">ยืนยันและดูข้อมูลโอนเงิน</button>';return}
  let html=''
- if(!order.slip)html=`<div class="pay"><b>พร้อมเพย์ · ${money(order.total)}</b><img src="${order.qr}" alt="QR พร้อมเพย์ตามยอดคำสั่งซื้อ"><a download="${order.id}.png" href="${order.qr}">บันทึก QR</a><p>ตรวจชื่อผู้รับและยอดก่อนโอน</p><strong id="receiver"></strong></div><details><summary>โอนผ่านเลขบัญชี</summary><p id="bankDetails"></p></details><p>${order.auto?'ร้านส่งสลิปให้ SlipOK ตรวจสอบ หากตรวจไม่ได้ ร้านจะตรวจยอดให้':'ร้านจะตรวจยอดหลังได้รับสลิป'}</p>`+'<form onsubmit="event.preventDefault();sendData(\'slip\',new FormData(this))"><label>แนบสลิปหลังโอนเงิน<input type="file" required name="slip" accept="image/png,image/jpeg,image/webp"></label><button class="primary">ส่งสลิปและกรอกที่อยู่</button></form>'
+ if(order.cancelled)html='<h3>ออเดอร์นี้ถูกยกเลิกแล้ว</h3><p>กรุณาอย่าโอนเงิน หากโอนแล้วกรุณาติดต่อร้าน</p>'
+ else if(!order.slip)html=`<div class="pay"><b>พร้อมเพย์ · ${money(order.total)}</b><img src="${order.qr}" alt="QR พร้อมเพย์ตามยอดคำสั่งซื้อ"><a download="${order.id}.png" href="${order.qr}">บันทึก QR</a><p>ตรวจชื่อผู้รับและยอดก่อนโอน</p><strong id="receiver"></strong></div><details><summary>โอนผ่านเลขบัญชี</summary><p id="bankDetails"></p></details><p>${order.auto?'ร้านส่งสลิปให้ SlipOK ตรวจสอบ หากตรวจไม่ได้ ร้านจะตรวจยอดให้':'ร้านจะตรวจยอดหลังได้รับสลิป'}</p>`+'<form onsubmit="event.preventDefault();sendData(\'slip\',new FormData(this))"><label>แนบสลิปหลังโอนเงิน<input type="file" required name="slip" accept="image/png,image/jpeg,image/webp"></label><button class="primary">ส่งสลิปและกรอกที่อยู่</button></form>'
  else if(!order.complete)html='<h3>'+(order.verified?'ยืนยันยอดแล้ว':'รับสลิปแล้ว รอร้านตรวจยอด')+' • ที่อยู่จัดส่ง</h3><p>เมื่อยืนยันยอดและบันทึกที่อยู่แล้ว ร้านจะส่งใบยืนยันพร้อมลิงก์ติดตามไปยังบัญชี LINE ที่เชื่อมไว้</p><form onsubmit="event.preventDefault();sendData(\'address\',new FormData(this))"><label>ชื่อผู้รับ<input name="name" autocomplete="name" maxlength="100" required></label><label>เบอร์โทร<input name="phone" type="tel" required pattern="0[0-9]{8,9}" placeholder="08xxxxxxxx"></label><label>ที่อยู่พร้อมรหัสไปรษณีย์<textarea name="address" minlength="10" maxlength="600" required></textarea></label><button class="primary">บันทึกที่อยู่</button></form>'
  else if(order.verified)html='<h3 style="color:#137348">ยืนยันการชำระเงินแล้ว • '+money(order.total)+'</h3>บันทึกที่อยู่แล้ว<p>เริ่มคิว '+thai(order.dates[0])+'</p><h3>ส่งแบบ '+thai(order.dates[1])+'</h3>เริ่มจัดส่ง '+thai(order.dates[2])+'<p><button class="link" onclick="sendData(\'restore\')">ดูสถานะล่าสุด</button></p>'
  else html=`<h3>ยังไม่ยืนยันการชำระเงิน</h3><p>บันทึกที่อยู่แล้ว กรุณาอย่าโอนซ้ำ</p><p id="result" role="status"></p><button class="primary" onclick="sendData('status')">อัปเดตสถานะ</button>`
@@ -201,7 +202,20 @@ function openBag(){
  if(order.verified&&order.complete){const link=document.createElement('a');link.href='track.html#'+order.id;link.textContent='ติดตามพัสดุและเปิดแจ้งเตือน ›';$('next').prepend(link)}
  if(order.verified&&order.stage){const note=document.createElement('h3');note.textContent=order.stage.filter(Boolean).join(' • ');$('next').prepend(note)}
  if($('result'))$('result').textContent=order.statusMessage|| (order.auto?'กดอัปเดตเพื่อตรวจสลิปเดิมอีกครั้ง':'รอร้านตรวจยอด')
- if(!order.slip){
+ if(!order.verified&&!order.cancelled&&order.slip){
+  const retry=['invalid','duplicate','rejected'].includes(order.slipStatus)
+  if(retry){
+   const section=document.createElement('div')
+   const message=document.createElement('p')
+   message.textContent=(order.slipRejectReason||'สลิปไม่ผ่านการตรวจสอบ')+' กรุณาแนบสลิปใหม่โดยไม่ต้องโอนซ้ำ'
+   const form=document.createElement('form')
+   form.innerHTML='<input type="file" required name="slip" accept="image/png,image/jpeg,image/webp"><button class="primary">ส่งสลิปใหม่</button>'
+   form.onsubmit=e=>{e.preventDefault();sendData('slip',new FormData(form))}
+   section.append(message,form);$('next').prepend(section)
+  }
+  if($('result')&&(retry||order.slipStatus==='flagged'))$('result').textContent='กรุณาอย่าโอนซ้ำ หากมีข้อสงสัยให้ติดต่อร้าน'
+ }
+ if(!order.slip&&!order.cancelled){
   $('receiver').textContent=order.bank[1]
   $('bankDetails').textContent=order.bank.join(' · ')
  }
@@ -258,7 +272,7 @@ async function sendData(action,data=new FormData()){
  const msg=document.createElement('p');msg.textContent=action==='status'?'กำลังตรวจสอบสลิป…':'กำลังบันทึก…';if(!feedback)$('next').prepend(msg)
  try{
  data.set('action',action)
- if(['address','status'].includes(action)){
+ if(['address','status','slip'].includes(action)){
   try{
    const user=JSON.parse(localStorage.getItem('sj-line-session-v2'))
    if(user?.profile?.userId&&user.expiresAt>Date.now()/1000){
