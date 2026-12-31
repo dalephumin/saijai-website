@@ -272,7 +272,7 @@ async function sendData(action,data=new FormData()){
  const msg=document.createElement('p');msg.textContent=action==='status'?'กำลังตรวจสอบสลิป…':'กำลังบันทึก…';if(!feedback)$('next').prepend(msg)
  try{
  data.set('action',action)
- if(['address','status','slip'].includes(action)){
+ if(['create','address','status','slip'].includes(action)){
   try{
    const user=JSON.parse(localStorage.getItem('sj-line-session-v2'))
    if(user?.profile?.userId&&user.expiresAt>Date.now()/1000){
