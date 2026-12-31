@@ -157,8 +157,7 @@ function manualLinks(box,row,add,result){
  const i=row.info
  if(!i.manualKey)return
  add(box,'p','สินค้า ฿'+i.subtotal+' · ส่วนลด ฿'+i.discount+' · ส่ง ฿'+i.shipping+(i.linkedLine?' · ผูก LINE แล้ว':''))
- if(i.slipError&&!i.verified)add(box,'p','ตรวจสลิปไม่ผ่าน · '+i.slipError).className='pending'
- else if(!i.verified)add(box,'p',i.slip?'รับสลิปแล้ว · รอตรวจยอด':'รอชำระเงิน')
+ if(!i.verified&&!i.slipStatus)add(box,'p',i.slip?'รับสลิปแล้ว · รอตรวจยอด':'รอชำระเงิน')
  const panel=add(box,'div','')
  panel.className='two'
  const view=add(panel,'button',i.verified?'เปิดหน้าติดตาม':i.slip?'ตรวจสถานะ':'เปิด QR ชำระเงิน')

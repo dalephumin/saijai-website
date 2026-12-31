@@ -77,18 +77,29 @@ async function update(file){
   })
   const info=await res.json().catch(()=>({}))
   if(!res.ok||!info.id)throw Error(info.error||'ตรวจสอบไม่ได้ กรุณาติดต่อร้าน')
+  el('notice').textContent=''
   el('orderNo').textContent='คำสั่งซื้อ '+info.id
-  el('status').textContent=info.verified?'ชำระเงินสำเร็จ':info.slip?'รับสลิปแล้ว รอร้านตรวจยอด':'ชำระเงินผ่านพร้อมเพย์'
+  if(info.cancelled){
+   el('status').textContent='ออเดอร์นี้ถูกยกเลิกแล้ว'
+   el('notice').textContent='กรุณาอย่าโอนเงิน หากโอนแล้วให้ติดต่อร้าน'
+   el('details').hidden=form.hidden=el('track').hidden=true
+   return
+  }
+  const retry=['rejected','duplicate','invalid'].includes(info.slipStatus)
+  if(retry)el('notice').textContent=(info.slipRejectReason||'สลิปไม่ผ่านการตรวจสอบ')+' กรุณาแนบสลิปใหม่โดยไม่ต้องโอนซ้ำ'
+  if(info.slipStatus==='flagged')el('notice').textContent='รอร้านตรวจยอด กรุณาอย่าโอนซ้ำ'
+  el('status').textContent=retry?'กรุณาส่งสลิปใหม่':info.verified?'ชำระเงินสำเร็จ':info.slip?'รับสลิปแล้ว รอร้านตรวจยอด':'ชำระเงินผ่านพร้อมเพย์'
   el('details').hidden=false
   el('lines').replaceChildren(...info.lines.map(line=>{
    const li=document.createElement('li');li.textContent=line;return li
   }))
   el('breakdown').textContent='สินค้า '+money(info.subtotal)+' · ส่วนลด '+money(info.discount)+' · จัดส่ง '+money(info.shipping)
   el('total').textContent=money(info.total)
-  form.hidden=!!(info.verified||info.slip)
+  form.hidden=!!(info.verified||(info.slip&&!retry))
+  el('qr').hidden=el('receiver').hidden=!!info.slip
   el('track').hidden=!info.verified
   if(info.verified)el('track').href=info.tracking
-  if(!form.hidden){
+  if(!form.hidden&&!info.slip){
    el('qr').src=info.qr
    el('receiver').textContent='ผู้รับเงิน '+info.bank[1]
   }
