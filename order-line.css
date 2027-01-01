@@ -27,3 +27,33 @@
 #webOrders .addressLine .bindLine{border-radius:18px;max-width:100%;overflow-wrap:anywhere;flex:0 1 auto;min-height:32px}
 #webOrders .addressLine .bindLine.unlinked{color:#92400e;background:#fff5da}
 #webOrders .addressLine .bindLine.linked{color:#0f766e;background:#dff8f2}
+#orderLine{padding:0;width:min(540px,94vw);max-height:88dvh;overflow:hidden}
+#orderLine[open]{display:flex;flex-direction:column}
+#orderLine>.olHeader{padding:15px 15px 0;gap:4px}
+#orderLine h2{font-size:clamp(14px,4vw,17px)}
+#orderLine>.olHeader .olClose{min-height:28px;width:28px;flex:none;font-size:21px}
+#orderLine>p{margin:0;padding:0 16px 12px;color:#65738a}
+#orderLine .olTabs{border-block:1px solid #dfe5eb;background:#f8f9fb;gap:0;margin:0;flex:none}
+#orderLine .olTabs button{background:transparent;color:#65738a;border:0;border-bottom:2px solid transparent;border-radius:0;min-height:43px;padding:5px 1px}
+#orderLine .olTabs [aria-pressed=true]{color:#162c49;background:white;border-color:#0f9f8e}
+#orderLine .olContent{padding:15px;overflow:auto;overscroll-behavior:contain}
+#orderLine .olList{max-height:none;overflow:visible}
+#orderLine .olCurrent,#orderLine .olResult:has(.olAvatar){display:flex;align-items:center;gap:9px;padding:10px;border-radius:13px}
+#orderLine .olCurrent{justify-content:space-between;background:#e6f7f4;color:#0f766e;border:1px solid #b6e4dd}
+#orderLine .olCurrent small{display:block;margin:0;color:inherit;font-size:12px}
+#orderLine .olCurrent button,#orderLine .olPick{flex:none;width:auto;background:#0f9f8e;color:white;font-size:12px;min-height:0;border:0;border-radius:9px;padding:8px 10px;margin:0}
+#orderLine .olRemove{margin:10px 0 14px}
+#orderLine .olAvatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;flex:none;background:#e2e8f0;font-size:14px}
+#orderLine .olInfo{flex:1}
+#orderLine .olInfo>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#orderLine .olInfo code{font-size:11px;color:#78879b}
+#orderLine .olResult{margin-top:10px}
+#orderLine .olResult:disabled{opacity:1;background:#f8fafc}
+#orderLine .olResult:disabled .olAvatar{background:#e6f7f4;color:#0f766e}
+#orderLine textarea{background:#f6f8fa;overflow-wrap:anywhere}
+#webOrders .addressLine .bindLine.unlinked{border:1px solid #fed7aa;background:#fff7ed;color:#a45108}
+#webOrders .addressLine .bindLine.linked{border:1px solid #b6e4dd}
+@media(max-width:650px){
+ #orderLine{width:calc(96vw - 20px);max-height:88dvh;margin:auto auto 4.5dvh;border-radius:20px 20px 0 0}
+ #orderLine .olContent{padding:14px 14px max(18px,env(safe-area-inset-bottom))}
+}

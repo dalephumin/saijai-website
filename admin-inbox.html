@@ -1089,7 +1089,7 @@ body #inbox,body dialog,body #login{font-size:14px;line-height:1.45}
 #sjInsights h2{font-size:16px;margin-bottom:8px}
 #sjInsights p{margin:8px 0 3px}
 body input[type=search]::placeholder{font-size:13px;color:#88939e}
-body :is(#inbox,#directory,#finder,#replyModal,#webOrders) input[type=search]{
+body :is(#inbox,#directory,#finder,#replyModal,#webOrders,#orderLine) input[type=search]{
  appearance:none;box-sizing:border-box;min-width:0;height:30px;min-height:30px;margin:0;
  background:white;border:1px solid #d7dfe7;border-radius:2px;font-size:16px;padding:2px 8px;line-height:24px
 }
@@ -1107,7 +1107,7 @@ body #webOrders>h2,body #teamStudio>h2{line-height:32px;margin:0 42px 12px 0}
  #rooms .room .avatar{width:42px;height:42px;flex-basis:42px}
  #rooms .room strong,#sendForm #message{font-size:14px}
  #rooms .room small{font-size:13px;margin-top:1px}
- body :is(#inbox,#directory,#finder,#replyModal,#webOrders) input[type=search]{font-size:14px}
+ body :is(#inbox,#directory,#finder,#replyModal,#webOrders,#orderLine) input[type=search]{font-size:14px}
 }
 @media(max-width:360px){
  #inbox #rooms .room{padding-inline:14px;gap:10px}
@@ -2390,7 +2390,7 @@ function openWebOrders(created=null){
  #webOrders article{background:white;border:1px solid #edf0f5;border-radius:16px;margin:12px;overflow-wrap:anywhere;box-shadow:0 2px 4px #162c4908}
  #webOrders :is(input,select,button){margin:0;padding:9px 10px;border:1px solid #cdd6e2;border-radius:12px;background:white;color:var(--ink);line-height:1.4;font-size:14px;min-height:40px}
  #webOrders :is(select,input){width:100%;font-size:16px;font-weight:400;min-height:42px}
- body #webOrders .woTop input[type=search]{height:30px;min-height:30px;padding:2px 8px;margin:0;border-radius:5px;font-size:16px}
+ body #webOrders .woTop input[type=search]{border-radius:2px}
  body #webOrders .woTop form button{height:30px;min-height:30px;flex:none;padding:0 10px;border-radius:5px}
  body #webOrders .woTop button.windowClose{display:grid;place-items:center;width:44px;height:44px;padding:0;margin:0 -6px 0 0;background:transparent;color:var(--ink);border:0}
  #webOrders .dispatch select{font-size:16px}
@@ -2403,7 +2403,7 @@ function openWebOrders(created=null){
  #webOrders .filters [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
  #webOrders summary{cursor:pointer;font-weight:600;padding:14px 16px;border-radius:16px;color:#1e293b;--order-color:var(--ink)}
  #webOrders summary[data-tone="red"]{--order-color:#be123c}
- #webOrders summary[data-tone="green"]{--order-color:#047857;background:#f9fafc}
+ #webOrders summary[data-tone="green"]{--order-color:#0f9f8e}
  #webOrders summary[data-tone="teal"]{--order-color:#0f766e}
  #webOrders summary::-webkit-details-marker{color:var(--order-color)}
  #webOrders summary::marker{color:var(--order-color);font-size:11px}
@@ -2476,6 +2476,11 @@ function openWebOrders(created=null){
  #webOrders .reasonPanel button.reject{background:#bd6304}
  #webOrders .reasonPanel button.send{background:#087f69}
  #webOrders .reasonPanel [role=status]{color:#be123c}
+ #webOrders .filters [data-filter=unlinked][aria-pressed=false]{color:#a45108;background:#fff7ed;border-color:#fed7aa}
+ #webOrders .woTop button.exportCsv{border:1px solid #dce3eb;border-radius:24px;background:#f8fafc}
+ #webOrders .woTop .moBar :is(select,button){min-height:40px;padding-block:7px}
+ #webOrders details[open]>summary{background:white}
+ #webOrders details[open] summary .badges .linkState{display:none}
  #webOrders article{scroll-margin-top:var(--wo-head,230px)}
  @media(max-width:360px){
   #webOrders .woTop small{display:none}
@@ -2678,7 +2683,7 @@ function openWebOrders(created=null){
   if(!a)text.className='missing'
   const cancelled=i.cancelled||row.stage==='ยกเลิก'
   if(!cancelled||row.chat_linked){
-   const badge=add(line,'button',row.chat_linked?'ผูก LINE แล้ว'+(row.chat_display_name?' · '+row.chat_display_name.slice(0,22):''):'ยังไม่ผูกแชต')
+   const badge=add(line,'button',row.chat_linked?'✓ ผูก LINE แล้ว'+(row.chat_display_name?' · '+row.chat_display_name.slice(0,22):''):'ยังไม่ผูกแชต')
    badge.className='bindLine '+(row.chat_linked?'linked':'unlinked')
    badge.onclick=()=>orderLineDialog({row,done})
   }
@@ -2747,9 +2752,9 @@ function openWebOrders(created=null){
   dialog.querySelector('.reasonPanel')?.close()
   dialog.remove()
  }
- for(const [key,label] of Object.entries({all:'ทั้งหมด',pending:'รอตรวจยอด',unlinked:'ยังไม่ผูกแชต',production:'กำลังผลิต',shipped:'จัดส่งแล้ว',delivered:'จัดส่งสำเร็จ',cancelled:'ยกเลิก'})){
+ for(const [key,label] of Object.entries({all:'ทั้งหมด',unlinked:'ยังไม่ผูกแชต',pending:'รอตรวจยอด',production:'กำลังผลิต',shipped:'จัดส่งแล้ว',delivered:'จัดส่งสำเร็จ',cancelled:'ยกเลิก'})){
   const button=add(filters,'button',label)
-  button.dataset.key=key;button.dataset.label=label
+  button.dataset.key=key;button.dataset.filter=key;button.dataset.label=label
   button.setAttribute('aria-pressed',key===filter)
   button.onclick=()=>{
    filter=key
@@ -2790,7 +2795,7 @@ function openWebOrders(created=null){
      const tags=add(title,'div','')
      tags.className='badges'
      tag(add(tags,'span',''),[status,color])
-     if(!cancelled)tag(add(tags,'span',''),row.chat_linked?['ผูก LINE แล้ว','teal']:['ยังไม่ผูกแชต','amber'])
+     if(!cancelled){const badge=add(tags,'span','');tag(badge,row.chat_linked?['ผูก LINE แล้ว','teal']:['ยังไม่ผูกแชต','amber']);if(!readOnly)badge.classList.add('linkState')}
      if(i.channel&&i.channel!=='เว็บไซต์')tag(add(tags,'span',''),[i.channel,'blue'])
      if(!readOnly&&!cancelled){
       if(alertText){
