@@ -12,15 +12,17 @@ function orderLineDialog({row,room,done}){
   return el
  }
  const header=node(popup,'div','','olHeader')
- const title=node(header,'h2',room?'ผูกออเดอร์เว็บ':'ผูกแชต LINE')
+ const title=node(header,'h2',room?'ผูกออเดอร์เว็บ':(row.chat_linked?'จัดการแชตที่ผูก':'ผูกแชต LINE')+' · '+row.id)
  title.id='orderLineTitle'
  const close=node(header,'button','×','olClose')
  close.setAttribute('aria-label','ปิด')
  close.onclick=()=>popup.close()
- const sub=node(popup,'p',room?room.customer_name:row.id+' · '+(row.info.address?.name||'รอที่อยู่'))
+ const sub=node(popup,'p',room?room.customer_name:(row.info.address?.name||'รอที่อยู่')+' · ฿'+Number(row.info.total).toLocaleString('th-TH'))
  const tabs=node(popup,'div','','olTabs')
- const body=node(popup,'div')
- const notice=node(popup,'div','','olNotice')
+ const content=node(popup,'div','','olContent')
+ const current=node(content,'div')
+ const body=node(content,'div')
+ const notice=node(content,'div','','olNotice')
  notice.setAttribute('role','status')
  let serial=0,timer,busy=false
  const reset=()=>{
@@ -38,7 +40,7 @@ function orderLineDialog({row,room,done}){
  const path=oid=>'/web-orders/'+encodeURIComponent(oid)
  function accept(oid,data,label){
   const replacing=!!row?.chat_linked,unlink=!data
-  reset();tabs.hidden=true
+  reset();tabs.hidden=true;current.hidden=true
   node(body,'p',unlink?'หยุดส่งการแจ้งเตือนของออเดอร์นี้ไปยังแชตเดิม':replacing?'เปลี่ยนผู้รับการแจ้งเตือนจาก '+(row.chat_display_name||row.parcel_line_uid):'ตรวจสอบออเดอร์และผู้รับก่อนผูก')
   node(body,'strong',oid+' · '+label,'olPreview')
   const actions=node(body,'div','','olActions')
@@ -82,8 +84,16 @@ function orderLineDialog({row,room,done}){
       node(button,'small','฿'+Number(item.info.total).toLocaleString()+' · '+(item.info.created||'').slice(0,10))
       button.onclick=()=>accept(item.id,{conversation_id:room.id},customer+' → '+room.customer_name)
      }else{
-      node(button,'b',(item.chat_display_name||'LINE')+' · …'+item.line_uid.slice(-6))
-      node(button,'small',item.last_message||'ยังไม่มีข้อความ')
+      const name=item.chat_display_name||'LINE'
+      const initials=name.match(/\b[A-Z]/g)?.slice(0,2).join('')||name.slice(0,2)
+      const active=item.line_uid===row.parcel_line_uid
+      button.disabled=active
+      node(button,'span',initials,'olAvatar')
+      const info=node(button,'span','','olInfo')
+      node(info,'b',name)
+      node(info,'small',item.last_message||'ยังไม่มีข้อความ')
+      node(info,'code',item.line_uid.slice(0,12)+'…')
+      node(button,'span',active?'ผูกอยู่แล้ว':'เลือกผูก','olPick')
       button.onclick=()=>accept(row.id,{conversation_id:item.conversation_id},(item.chat_display_name||'LINE')+' · '+item.line_uid)
      }
     }
@@ -104,7 +114,7 @@ function orderLineDialog({row,room,done}){
   input.setAttribute('aria-label','LINE UID')
   input.autocomplete='off';input.spellcheck=false;input.autocapitalize='none'
   node(body,'p','ใช้ UID ของบัญชีลูกค้าใน LINE OA ของร้านเท่านั้น')
-  node(body,'button','ตรวจสอบ UID','olMain').onclick=()=>{
+  node(body,'button','บันทึกและผูกแชต','olMain').onclick=()=>{
    const uid=input.value.trim()
    if(!/^U[0-9a-fA-F]{32}$/.test(uid)){notice.textContent='รูปแบบ LINE UID ไม่ถูกต้อง';return}
    accept(row.id,{line_uid:uid},uid)
@@ -112,10 +122,14 @@ function orderLineDialog({row,room,done}){
  }
  function invite(){
   reset()
+  if(row.chat_linked){
+   node(body,'p','ออเดอร์นี้ผูก LINE แล้ว หากต้องการให้ลูกค้าผูกบัญชีใหม่ กรุณายกเลิกการผูกเดิมก่อน')
+   return
+  }
   node(body,'p','ส่งให้เจ้าของออเดอร์ทางแชตส่วนตัวเท่านั้น ลิงก์มีอายุ 24 ชั่วโมง')
   const text=node(body,'textarea')
   text.readOnly=true;text.rows=5;text.hidden=true;text.setAttribute('aria-label','ข้อความเชิญผูก LINE')
-  const copy=node(body,'button','คัดลอกข้อความพร้อมลิงก์','olMain')
+  const copy=node(body,'button','คัดลอกข้อความส่งลูกค้า','olMain')
   copy.onclick=()=>run(async()=>{
    const data=await api(path(row.id)+'/link-invite',{method:'POST',body:'{}'})
    text.value='SAIJAI T-Shirt • '+row.id+'\nเปิดลิงก์แล้วกด “ผูกแจ้งเตือน LINE” และส่งข้อความที่เตรียมไว้ภายใน 10 นาทีค่ะ\n'+data.url+'\nลิงก์ส่วนตัวมีอายุ 24 ชั่วโมง กรุณาอย่าส่งต่อ'
@@ -126,10 +140,11 @@ function orderLineDialog({row,room,done}){
  }
  function choose(){
   reset();tabs.hidden=false;tabs.replaceChildren()
-  for(const [label,show] of [['เลือกจากแชต LINE',search],['กรอก LINE UID',direct],['ให้ลูกค้าผูกเอง',invite]]){
-   if(row.chat_linked&&show===invite)continue
+  for(const [label,show] of [['1. เลือกแชต',search],['2. กรอก UID',direct],['3. ลูกค้าผูกเอง',invite]]){
+
    const button=node(tabs,'button',label)
    button.onclick=()=>{
+    content.scrollTop=0
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b===button))
     show()
    }
@@ -140,19 +155,22 @@ function orderLineDialog({row,room,done}){
   reset();tabs.hidden=true
   if(room)return search()
   if(!row.chat_linked)return choose()
-  title.textContent='ผูก LINE แล้ว'
-  node(body,'strong',(row.chat_display_name||'LINE')+' · '+row.parcel_line_uid,'olPreview')
-  const open=node(body,'button','เปิดห้องแชต','olMain')
-  if(!row.conversation_id){open.disabled=true;node(body,'small','ยังไม่พบห้องสนทนาในกล่องข้อความ')}
+  current.hidden=false;current.replaceChildren()
+  const card=node(current,'div','','olCurrent')
+  const info=node(card,'div')
+  node(info,'b','ผูกอยู่กับ: '+(row.chat_display_name||row.parcel_line_uid))
+  const sources={manual_admin:'แอดมินเลือกแชต',chat_panel:'จากห้องแชต',tracking_claim:'ลูกค้าผูกผ่านลิงก์',line_keyword:'เลขออเดอร์ใน LINE',line_login:'เข้าสู่ระบบ LINE'}
+  node(info,'small','วิธีผูก: '+(sources[row.info.chatLinkSource]||'ไม่ระบุ'))
+  const open=node(card,'button','เปิดแชต')
+  if(!row.conversation_id){open.disabled=true;node(info,'small','ยังไม่พบห้องสนทนา')}
   open.onclick=()=>run(async()=>{
    const chat=await api(path(row.id)+'/chat')
    if(chat.id!==row.conversation_id||sending)throw Error('กรุณาโหลดรายการใหม่')
    popup.close();document.getElementById('webOrders')?.close()
    await openRoom(chat)
   })
-  if(!row.info.cancelled&&row.stage!=='ยกเลิก')node(body,'button','เปลี่ยนแชต').onclick=()=>{title.textContent='เปลี่ยนแชต LINE';choose()}
-  node(body,'button','ยกเลิกการผูก','olRemove').onclick=()=>accept(row.id,null,row.chat_display_name||row.parcel_line_uid)
-  notice.textContent=''
+  node(current,'button','ยกเลิกการผูกแชตนี้','olRemove').onclick=()=>accept(row.id,null,row.chat_display_name||row.parcel_line_uid)
+  if(!row.info.cancelled&&row.stage!=='ยกเลิก')choose()
  }
  popup.showModal()
  start()
