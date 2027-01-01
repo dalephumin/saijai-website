@@ -190,9 +190,9 @@ async function orderBuilder(done){
  const toggle=(name,choices)=>'<div class="moChoices">'+choices.map(([value,title],j)=>`<label><input type="radio" name="${name}" value="${value}" ${j?'':'checked'}>${title}</label>`).join('')+'</div>'
  const price=(name,title)=>`<label>${title} (฿)<input name="${name}" type="number" inputmode="numeric" required min="0" max="999999" value="0"></label>`
  dialog.innerHTML=`<form>
- <div class="moHead"><h2>สร้างออเดอร์</h2><button id="moClose" type="button" aria-label="ปิด">×</button></div>
+ <div class="moHead"><div><h2>สร้างออเดอร์ใหม่</h2><small>เปิดออเดอร์แทนลูกค้า (LINE / เพจ / หน้าร้าน)</small></div><button id="moClose" type="button" aria-label="ปิด">×</button></div>
  <div class="moBody">
- <fieldset><legend>1 · ช่องทางขายและผูกแชต</legend>
+ <fieldset class="form-card"><legend><span>1</span> ช่องทางขายและผูกแชต</legend>
  ${toggle('channel',['LINE OA','Facebook','Instagram','TikTok','เว็บไซต์','หน้าร้าน'].map(v=>[v,v]))}
  <div id="moLinePicker">
  <div class="moRow"><strong>ผูกแชต LINE</strong><button type="button" id="moRefresh">รีเฟรช</button></div>
@@ -202,7 +202,7 @@ async function orderBuilder(done){
  <small id="moHint" role="status"></small><button type="button" id="moRetry" hidden>ลองใหม่</button>
  <div id="moMatches"></div></div>
  </fieldset>
- <fieldset><legend>2 · รายละเอียดสินค้าและไซส์</legend>
+ <fieldset class="form-card"><legend><span>2</span> รายละเอียดสินค้าและไซส์</legend>
  <label>รุ่นเสื้อ<select id="moModel"></select></label>
  <input name="product" required maxlength="160" placeholder="ระบุชื่อรุ่น" aria-label="ชื่อรุ่น">
  <div id="moItems"></div><button id="moAdd" type="button">＋ เพิ่มรายการไซส์</button>
@@ -211,26 +211,26 @@ async function orderBuilder(done){
  <label>รูปอ้างอิง · สูงสุด 5 รูป<input type="file" name="photo" multiple accept="image/jpeg,image/png,image/webp"></label>
  <label>สลิปโอนเงิน (ถ้ามี)<input type="file" name="slip" accept="image/jpeg,image/png,image/webp"></label>
  <small>รูปละไม่เกิน 8 MB · แนบสลิปเพื่อให้แอดมินตรวจยอด</small></fieldset>
- <fieldset><legend>3 · ลูกค้าและที่อยู่จัดส่ง</legend>
+ <fieldset class="form-card"><legend><span>3</span> ลูกค้าและที่อยู่จัดส่ง</legend>
  ${toggle('has_address',[['true','กรอกที่อยู่เลย'],['false','รอลูกค้ากรอกทีหลัง']])}
  <div id="moAddress"><textarea id="moPaste" rows="2" placeholder="วางชื่อ เบอร์โทร และที่อยู่จากแชต"></textarea>
  <button type="button" id="moSplit">แยกชื่อ / เบอร์ / ที่อยู่อัตโนมัติ</button>
  <div class="moPair"><label>ชื่อผู้รับ<input required name="customer_name" maxlength="100"></label><label>เบอร์โทร<input required name="customer_phone" type="tel" pattern="0[0-9]{8,9}" maxlength="10"></label></div>
  <label>ที่อยู่จัดส่ง<textarea required name="customer_address" minlength="10" maxlength="600"></textarea></label></div>
  <p id="moWait" hidden>รอที่อยู่จากลูกค้า · ส่งลิงก์ส่วนตัวให้ลูกค้ากรอกก่อน จึงจะกดยืนยันยอดในรายการได้</p></fieldset>
- <fieldset><legend>4 · ราคาและสถานะชำระเงิน</legend>
+ <fieldset class="form-card"><legend><span>4</span> ราคาและสถานะชำระเงิน</legend>
  ${price('unit_price','ราคาต่อตัว')}<div class="moPair">${price('shipping_fee','ค่าส่ง')}${price('discount','ส่วนลด')}</div>
  ${toggle('payment_status',[['pending','รอตรวจยอด'],['paid','ชำระแล้ว (เข้าคิว)']])}
  <div id="moSchedule" hidden><label>เริ่มคิว<input name="q_start" type="date"></label><label>ส่งแบบ<input name="q_design" type="date"></label><label>จัดส่ง<input name="q_ship" type="date"></label>
  <label><input type="checkbox" name="confirmed"> ตรวจสอบเงินเข้าบัญชีร้านแล้ว</label></div></fieldset>
- </div><div class="moFoot"><div role="status" id="moError"></div><small id="moSum"></small><button id="moSave" disabled>กำลังโหลด…</button></div></form>`
+ </div><div class="moFoot"><div role="status" id="moError"></div><small id="moSum"></small><button id="moCancel" type="button">ยกเลิก</button><button id="moSave" disabled>กำลังโหลด…</button></div></form>`
  document.body.append(dialog)
  const form=dialog.querySelector('form'), f=form.elements, requestId=crypto.randomUUID()
  const money=n=>'฿'+n.toLocaleString('th-TH')
  let busy=false,ready=false,timer,seq=0
  dialog.oncancel=e=>{if(busy)e.preventDefault()}
  dialog.onclose=()=>{clearTimeout(timer);dialog.remove()}
- $('moClose').onclick=()=>{if(!busy)dialog.close()}
+ $('moCancel').onclick=$('moClose').onclick=()=>{if(!busy)dialog.close()}
  dialog.showModal()
  const matches=$('moMatches'),hint=$('moHint'),query=$('moQuery'),retry=$('moRetry')
  function pick(uid='',name=''){
@@ -312,7 +312,7 @@ async function orderBuilder(done){
  function add(){
   const row=document.createElement('div')
   row.className='moItem'
-  row.innerHTML='<div class="moPair"><label>ประเภท<select><option>ผู้ใหญ่</option><option>เด็ก</option></select></label><label>สี<select><option>ดำ</option><option>ขาว</option></select></label><label>ไซส์<select>'+['S','M','L','XL','2XL','3XL','4XL','XS'].map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>จำนวน<input type="number" min="1" max="10" required value="1"></label></div><button type="button">ลบรายการ</button>'
+  row.innerHTML='<div class="moPair"><label>ประเภท<select><option>ผู้ใหญ่</option><option>เด็ก</option></select></label><label>สี<select><option>ดำ</option><option>ขาว</option></select></label><label>ไซส์<select>'+['S','M','L','XL','2XL','3XL','4XL','XS'].map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>จำนวน<input type="number" min="1" max="10" required value="1"></label></div><button type="button" aria-label="ลบรายการ">×</button>'
   row.querySelector('button').onclick=()=>{row.remove();f.confirmed.checked=false;update()}
   $('moItems').append(row);f.confirmed.checked=false;update()
  }
@@ -326,7 +326,13 @@ async function orderBuilder(done){
   const models=catalog.map(p=>[p.name,p.sizes[0].price])
   models.push(['เสื้อคู่ลาย Custom'],['แก้ข้อความ / ไซส์ จากแบบเดิม'],['กำหนดเอง'])
   const model=$('moModel')
-  models.forEach(([name,n],i)=>model.add(new Option(name+(n?' — '+money(n):''),i)))
+  // Shorten only the visible label. Keep the catalog name and price for submission.
+  models.forEach(([name],i)=>{
+   const label=name.replace(/ *\((?:1-|ไม่มีขั้นต่ำ).*$/, '').replace('เสื้อ Bootleg ออกแบบใหม่ (สกรีน 1 ด้าน)','Bootleg · สกรีน 1 ด้าน')
+    .replace('เสื้อ Vintage/Bootleg สกรีน หน้า + หลัง','Vintage / Bootleg · หน้า + หลัง')
+    .replace('เสื้อเด็ก รวมออกแบบ Vintage/Bootleg','เสื้อเด็ก · Vintage / Bootleg')
+   model.add(new Option(label,i))
+  })
   model.oninput=()=>{
    const [name,n]=models[model.value]
    f.product.hidden=name!=='กำหนดเอง'

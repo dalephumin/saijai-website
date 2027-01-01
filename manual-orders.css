@@ -54,3 +54,41 @@
 #moMatches :is(small,b){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
 #manualOrder #moMatches b{font-size:14px;font-weight:700}
 #moMatches em{background:#0f9f8e;color:white;font-style:normal;border-radius:9px;padding:8px}
+
+/* Order dialogs use the native top layer; leave the existing dock in place. */
+#manualOrder::backdrop{background:rgba(15,23,42,.56)}
+#manualOrder:has(.form-card){background:#f4f7fb}
+#manualOrder .moBody{min-height:0;-webkit-overflow-scrolling:touch}
+#manualOrder .moHead h2{font-size:17px;font-weight:700;color:#162c49}
+#manualOrder .moHead small{font-size:11.5px;color:#64748b}
+#manualOrder .form-card{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:12px}
+#manualOrder .form-card legend{display:flex;align-items:center;gap:7px;padding:0;font-size:14px}
+#manualOrder legend span{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:999px;background:#162c49;color:white;font-size:11px}
+#manualOrder .form-card:first-child .moChoices label{display:flex;align-items:center;flex:none;height:30px;padding:0 11px;border-radius:999px;font-size:12px}
+#manualOrder .form-card:first-child .moChoices input{height:100%;min-height:0}
+#manualOrder .form-card .moItem{display:grid;grid-template-columns:1.05fr .9fr .8fr .7fr 28px;align-items:end;gap:5px;border:0;padding:0}
+#manualOrder .form-card .moItem .moPair{display:contents}
+#manualOrder .form-card .moItem label{font-size:11.5px;margin:0;color:#64748b}
+#manualOrder .form-card .moItem :is(input,select){height:32px;min-height:0;font-size:11.5px;padding:0 5px;border-radius:8px;margin:3px 0 0;color:#162c49}
+#manualOrder .form-card .moItem button{width:26px;height:26px;min-height:0;border-radius:8px;padding:0;margin:3px 0;font-size:18px;background:#fff1f2}
+#manualOrder .form-card #moAdd{border:1px dashed #94a3b8;height:32px;min-height:0;border-radius:9px;padding:0;font-size:13px}
+#manualOrder .moFoot:has(#moCancel){display:grid;grid-template-columns:.9fr 1.6fr;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#manualOrder .moFoot :is(#moError,#moSum){grid-column:1/-1;overflow-wrap:anywhere}
+#manualOrder #moError:empty{display:none}
+#manualOrder .moFoot :is(#moCancel,#moSave){margin:0;height:42px;border-radius:12px;font-weight:700;padding:0 4px}
+#manualOrder #moCancel{background:white;border:1px solid #cbd5e1;color:#162c49}
+@media(max-width:820px){
+ #manualOrder[open]{
+  --mo-top:max(env(safe-area-inset-top,0px),16px);
+  --mo-bottom:0px;
+  position:fixed;inset:calc(var(--mo-top) + 12px) env(safe-area-inset-right,0px) var(--mo-bottom) env(safe-area-inset-left,0px);
+  width:auto;max-width:540px;margin:auto auto 0;overflow:hidden;border-radius:20px 20px 0 0;
+  max-height:min(90dvh,calc(100dvh - var(--mo-top) - 16px - var(--mo-bottom)))
+ }
+ body:has(#webOrders[open]):has(#inbox:not([hidden]):not(.room-open) #sjNav:not([hidden])) #manualOrder[open]{
+  --mo-bottom:calc(var(--sj-dock-height,56px) + max(0px,var(--sj-dock-inset,0px)))
+ }
+ #manualOrder[open] form{max-height:inherit}
+ #manualOrder .moHead{padding:12px 16px}
+ #manualOrder .moHead #moClose{flex:none;margin:0}
+}
