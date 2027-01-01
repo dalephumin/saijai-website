@@ -1,8 +1,8 @@
 const el=id=>document.getElementById(id)
 const api='https://saijai-t-shirt-bot-production.up.railway.app/api/design/order'
-const [id,expiry,signature]=location.hash.slice(1).split('.')
-const shared=!!expiry
-const saved=shared?{id,token:expiry+'.'+signature}:JSON.parse(localStorage.getItem('sj:'+id)||'null')
+const [id,...parts]=location.hash.slice(1).split('.')
+const shared=parts.length>0
+const saved=shared?{id,token:parts.join('.')}:JSON.parse(localStorage.getItem('sj:'+id)||'null')
 const carriers={'SPX Express':'https://spx.co.th/','Flash Express':'https://www.flashexpress.co.th/','ไปรษณีย์ไทย':'https://track.thailandpost.co.th/','J&T Express':'https://www.jtexpress.co.th/','KEX':'https://th.kex-express.com/th/track-parcel'}
 let previous='',busy=false
 const stamp=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})
@@ -88,12 +88,18 @@ async function update(){
  busy=true;el('refresh').disabled=true
  try{
  const o=await read(shared?'track':'restore')
- if(!shared){
-  el('receipt').hidden=false
-  el('claim').hidden=!!o.receiptSent
-  if(o.receiptSent){el('receiptNote').textContent='ส่งใบยืนยันไปที่ LINE แล้ว';el('chat').hidden=true}
-  else if(!el('receiptNote').textContent)el('receiptNote').textContent='แตะปุ่มแล้วกดส่งข้อความที่เตรียมไว้ในแชท SAIJAI T-Shirt เพื่อรับลิงก์ติดตาม'
+ const main=document.querySelector('main')
+ main.classList.toggle('linkOnly',!!o.link_only)
+ el('receipt').hidden=false
+ el('claim').hidden=o.chat_linked||o.can_claim===false
+ el('lineLinked').hidden=!o.chat_linked
+ if(o.chat_linked||o.can_claim===false){
+  el('chat').hidden=true;el('chat').removeAttribute('href')
+  el('receiptNote').textContent=o.chat_linked?'คำสั่งซื้อ '+id:'กรุณาขอลิงก์ผูก LINE ใหม่จากแอดมิน'
+ }else if(el('chat').hidden){
+  el('receiptNote').textContent='คำสั่งซื้อ '+id+' · กดปุ่มแล้วส่งข้อความที่เตรียมไว้ในแชต LINE ร้าน เพื่อยืนยันการรับแจ้งเตือน'
  }
+ if(o.link_only){main.hidden=false;return}
  if(!o.verified||!o.complete){location.replace('./');return}
  document.querySelector('main').hidden=false
  const [stage,number]=o.stage||['รอออกแบบ','']
@@ -130,7 +136,7 @@ async function update(){
  el('notice').textContent=o.subscribed?'ปิดแจ้งเตือนแล้ว':'เปิดแจ้งเตือนแล้ว';update()
  }catch{el('notice').textContent='ตั้งค่าไม่ได้ กรุณาตรวจสิทธิ์แจ้งเตือนของเบราว์เซอร์'}
  }}
- }catch(e){if(shared&&['403','404'].includes(e.message)){showToast('ลิงก์หมดอายุหรือไม่ถูกต้อง กรุณาติดต่อร้าน',true);return}showToast('โหลดสถานะไม่ได้ กำลังลองใหม่ใน 30 วินาที',true)}finally{busy=false;el('refresh').disabled=false}
+ }catch(e){if(shared&&['403','404'].includes(e.message)){document.querySelector('main').hidden=true;showToast('ลิงก์หมดอายุหรือไม่ถูกต้อง กรุณาติดต่อร้าน',true);return}showToast('โหลดสถานะไม่ได้ กำลังลองใหม่ใน 30 วินาที',true)}finally{busy=false;el('refresh').disabled=false}
 }
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('number').textContent);el('copyText').textContent='คัดลอกแล้ว'}catch{el('copyText').textContent='กดค้างที่เลขเพื่อคัดลอก'}}
 el('refresh').onclick=update
@@ -141,12 +147,21 @@ update()
 el('claim').onclick=async()=>{
  el('claim').disabled=true
  try{
-  const r=await read('claim')
+  const identity={}
+  try{
+   const user=JSON.parse(localStorage.getItem('sj-line-session-v2'))
+   if(user?.profile?.userId&&user.session&&user.expiresAt>Date.now()/1000){
+    identity.lineSession=user.session;identity.lineUser=user.profile.userId
+   }
+  }catch{}
+  const r=await read('claim',identity)
   if(!r.code){await update();return}
-  el('chat').href='https://line.me/R/oaMessage/%40saijaitshirt/?'+encodeURIComponent('รับใบยืนยัน '+id+' '+r.code)
+  el('chat').href='https://line.me/R/oaMessage/%40saijaitshirt/?'+encodeURIComponent(r.keyword?id:'รับใบยืนยัน '+id+' '+r.code)
   el('chat').hidden=false
-  el('receiptNote').textContent='กดส่งข้อความใน LINE ภายใน 10 นาที รหัสใช้ได้ครั้งเดียว กรุณาอย่าส่งต่อ'
+  el('receiptNote').textContent=r.keyword?'พิมพ์ '+id+' ในแชต LINE ร้านจากบัญชีที่เข้าสู่ระบบ ภายใน 10 นาที':'กดส่งข้อความใน LINE ภายใน 10 นาที รหัสใช้ได้ครั้งเดียว กรุณาอย่าส่งต่อ'
   location.href=el('chat').href
  }catch{el('receiptNote').textContent='ขอรหัสไม่ได้ กรุณาลองใหม่'}
  finally{el('claim').disabled=false}
 }
+
+window.addEventListener('pageshow',e=>{if(e.persisted)update()})

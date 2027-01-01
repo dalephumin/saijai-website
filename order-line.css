@@ -1,0 +1,29 @@
+#orderLine{width:min(420px,94vw);max-width:94vw;max-height:86dvh;margin:auto;padding:18px;border:0;border-radius:19px;background:white;color:#162c49;box-shadow:0 12px 40px #0f244233;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;font:13px/1.55 Inter,"Noto Sans Thai",sans-serif}
+#orderLine::backdrop{background:#071a335e}
+#orderLine *{min-width:0;box-sizing:border-box}
+#orderLine .olHeader,#orderLine .olTabs,#orderLine .olActions{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#orderLine h2{font:700 17px/1.5 Inter,"Noto Sans Thai",sans-serif;margin:0}
+#orderLine p,#orderLine small{color:#607189;margin:6px 0 12px}
+#orderLine :is(button,input,textarea){display:block;width:100%;margin:8px 0 0;padding:9px 11px;border:1px solid #dae2ea;border-radius:11px;background:white;color:#162c49;font:inherit}
+#orderLine input{font-size:16px}
+#orderLine button{cursor:pointer;min-height:40px;font-weight:600}
+#orderLine button:disabled{cursor:default;opacity:.5}
+#orderLine button.olClose{width:38px;border:0;padding:0;font-size:24px;margin:0}
+#orderLine .olTabs{gap:4px;overflow-x:auto;margin-bottom:12px}
+#orderLine .olTabs button{padding:5px 8px;font-size:12px;line-height:1.35;margin:0;min-width:82px}
+#orderLine .olMain,#orderLine [aria-pressed=true]{color:white;background:#162c49;border-color:#162c49}
+#orderLine .olList{max-height:44dvh;overflow:auto;overscroll-behavior:contain}
+#orderLine .olResult{text-align:left}
+#orderLine .olResult:hover,#orderLine .olResult:focus-visible{border-color:#0f9f8e;background:#f1fffc}
+#orderLine .olResult small{display:block;margin:2px 0 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:400;font-size:12px}
+#orderLine .olPreview{display:block;border-radius:10px;padding:11px;color:#0f766e;background:#e7faf5}
+#orderLine .olRemove{border-color:#fecdd3;color:#be123c}
+#orderLine .olDanger{color:white;background:#be123c;border-color:#be123c}
+#orderLine .olNotice:not(:empty){margin-top:10px;color:#516278}
+#sheetMain #bindWebOrder{background:#e7faf5;color:#0f766e}
+#sheetMain #bindWebOrder[hidden]{display:none!important}
+#webOrders .addressLine{flex-wrap:wrap}
+#webOrders .addressLine p{flex:1 1 125px}
+#webOrders .addressLine .bindLine{border-radius:18px;max-width:100%;overflow-wrap:anywhere;flex:0 1 auto;min-height:32px}
+#webOrders .addressLine .bindLine.unlinked{color:#92400e;background:#fff5da}
+#webOrders .addressLine .bindLine.linked{color:#0f766e;background:#dff8f2}
