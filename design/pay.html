@@ -32,7 +32,7 @@ input{display:block;width:100%;border:1px solid #c9d5e5;border-radius:10px;paddi
 footer{padding:10px 2px}
 :disabled{opacity:.55}
 [hidden],p:empty{display:none!important}
-</style>
+#delivery :is(input,textarea){display:block;width:100%;font:inherit;border:1px solid #ccd6e2;border-radius:10px;padding:10px;margin:5px 0 12px}</style>
 </head>
 <body>
 <main>
@@ -53,6 +53,12 @@ footer{padding:10px 2px}
 <small>JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB</small>
 <button class="primary">ส่งสลิปเพื่อตรวจสอบ</button>
 </form>
+<form id="delivery" hidden>
+<h3>ที่อยู่จัดส่ง</h3>
+<label>ชื่อผู้รับ<input name="customer_name" required maxlength="100"></label>
+<label>เบอร์โทร<input name="customer_phone" type="tel" required pattern="0[0-9]{8,9}" maxlength="10"></label>
+<label>ที่อยู่พร้อมรหัสไปรษณีย์<textarea name="customer_address" required minlength="10" maxlength="600"></textarea></label>
+<button>บันทึกที่อยู่</button></form>
 <a class="primary" id="track" hidden>ติดตามคำสั่งซื้อและพัสดุ</a>
 </article>
 <footer>หากโอนแล้ว กรุณาอย่าโอนซ้ำ<button id="refresh">อัปเดตสถานะ</button></footer>
@@ -62,13 +68,13 @@ const el=id=>document.getElementById(id),form=document.querySelector('form')
 const money=n=>'฿'+n.toLocaleString('th-TH')
 const key=location.hash.slice(1)
 let busy=false
-async function update(file){
+async function update(file,address=false){
  if(busy)return
  if(!key){el('status').textContent='กรุณาเปิดลิงก์ที่ได้รับจากร้าน';return}
  if(file&&file.size>8388608){el('notice').textContent='ขนาดไฟล์เกิน 8 MB';return}
  busy=true;el('refresh').disabled=form.querySelector('button').disabled=true
  el('notice').textContent=file?'กำลังตรวจสลิป…':''
- const data=new FormData()
+ const data=address?new FormData(el('delivery')):new FormData()
  data.set('key',key)
  if(file)data.set('slip',file)
  try{
@@ -79,6 +85,7 @@ async function update(file){
   if(!res.ok||!info.id)throw Error(info.error||'ตรวจสอบไม่ได้ กรุณาติดต่อร้าน')
   el('notice').textContent=''
   el('orderNo').textContent='คำสั่งซื้อ '+info.id
+  el('delivery').hidden=!info.needsAddress
   if(info.cancelled){
    el('status').textContent='ออเดอร์นี้ถูกยกเลิกแล้ว'
    el('notice').textContent='กรุณาอย่าโอนเงิน หากโอนแล้วให้ติดต่อร้าน'
@@ -95,9 +102,9 @@ async function update(file){
   }))
   el('breakdown').textContent='สินค้า '+money(info.subtotal)+' · ส่วนลด '+money(info.discount)+' · จัดส่ง '+money(info.shipping)
   el('total').textContent=money(info.total)
-  form.hidden=!!(info.verified||(info.slip&&!retry))
-  el('qr').hidden=el('receiver').hidden=!!info.slip
-  el('track').hidden=!info.verified
+  form.hidden=!!(info.needsAddress||!info.total||info.verified||(info.slip&&!retry))
+  el('qr').hidden=el('receiver').hidden=!info.qr||info.needsAddress
+  el('track').hidden=!info.verified||info.needsAddress
   if(info.verified)el('track').href=info.tracking
   if(!form.hidden&&!info.slip){
    el('qr').src=info.qr
@@ -108,6 +115,7 @@ async function update(file){
   el('notice').textContent=error.message
  }finally{busy=false;el('refresh').disabled=form.querySelector('button').disabled=false}
 }
+el('delivery').onsubmit=e=>{e.preventDefault();update(null,true)}
 form.onsubmit=e=>{e.preventDefault();update(form.querySelector('input').files[0])}
 el('refresh').onclick=()=>update()
 window.addEventListener('hashchange',()=>location.reload())
