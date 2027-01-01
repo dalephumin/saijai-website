@@ -104,6 +104,10 @@ footer{border-top:1px solid #e6ebf2;padding-top:16px}
  .shipment{padding:10px;gap:6px}
  #history li{grid-template-columns:5.7em 24px minmax(0,1fr)}
 }
+#lineLinked{display:inline-block;border-radius:20px;background:#e0f8f2;color:#0f766e;padding:6px 11px;margin-top:9px;font-size:13px}
+#receipt #claim{background:#0f766e;color:#fff}
+#receipt #chat{background:#eff5fa;color:#162c49}
+main.linkOnly>:not(#receipt){display:none}
 </style>
 </head>
 <body>
@@ -132,8 +136,10 @@ footer{border-top:1px solid #e6ebf2;padding-top:16px}
   </div>
  </article>
  <article id="receipt" hidden>
-  <h2>ใบยืนยันทาง LINE</h2><p id="receiptNote"></p>
-  <button id="claim">รับใบยืนยันใน LINE</button>
+  <h2>แจ้งเตือนทาง LINE</h2>
+  <strong id="lineLinked" role="status" hidden>✓ ผูกแจ้งเตือน LINE แล้ว</strong>
+  <p id="receiptNote" role="status"></p>
+  <button id="claim">ผูกแจ้งเตือน LINE</button>
   <a target="_blank" rel="noopener noreferrer" id="chat" class="cta" hidden>เปิดแชทร้านอีกครั้ง ↗</a>
  </article>
  <article>
@@ -148,6 +154,6 @@ footer{border-top:1px solid #e6ebf2;padding-top:16px}
  <div class="line"><p id="notice" role="status"></p><button id="notify" hidden>เปิดแจ้งเตือน</button></div>
 </main>
 <script src="parcel-language.js?v=1"></script>
-<script src="track.js?v=timeline-th-3"></script>
+<script src="track.js?v=line-link-1"></script>
 </body>
 </html>

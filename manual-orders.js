@@ -156,7 +156,7 @@ function manualForm(room,done){
 function manualLinks(box,row,add,result){
  const i=row.info
  if(!i.manualKey)return
- add(box,'p','สินค้า ฿'+i.subtotal+' · ส่วนลด ฿'+i.discount+' · ส่ง ฿'+i.shipping+(i.linkedLine?' · ผูก LINE แล้ว':''))
+ add(box,'p','สินค้า ฿'+i.subtotal+' · ส่วนลด ฿'+i.discount+' · ส่ง ฿'+i.shipping)
  if(!i.verified&&!i.slipStatus)add(box,'p',i.slip?'รับสลิปแล้ว · รอตรวจยอด':'รอชำระเงิน')
  const panel=add(box,'div','')
  panel.className='two'
