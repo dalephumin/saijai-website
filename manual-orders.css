@@ -29,3 +29,14 @@
 #webOrders .moBar select{flex:1;font-size:14px}
 #webOrders .moBar button{flex:none}
 #webOrders .content textarea{max-width:100%;width:100%;height:100px}
+#manualOrder{font-family:Inter,"Noto Sans Thai",sans-serif}
+#manualOrder .moChoices{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;clear:both}
+#manualOrder .moChoices label{position:relative;flex:auto;text-align:center;padding:9px 6px;border-radius:18px;border:1px solid #dbe2ea;margin:0;font-weight:600}
+#manualOrder .moChoices input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+#manualOrder .moChoices label:has(:checked){color:#fff;background:#162c49}
+#manualOrder .moChoices label:focus-within{outline:2px solid #0f9f8e}
+#manualOrder #moWait{color:#964f09;background:#fff7ed;padding:10px;border-radius:10px}
+#manualOrder #moSum{color:#08796c;font-weight:700}
+#manualOrder .moFoot>#moSave{width:100%;font-weight:700}
+#manualOrder .moFoot{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:600px){#manualOrder{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0}}

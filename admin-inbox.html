@@ -2373,6 +2373,8 @@ function openWebOrders(created=null){
  }
  dialog.innerHTML=`<style>
  #webOrders{--ink:#162c49;width:min(660px,96vw);max-width:96vw;height:91dvh;max-height:95dvh;box-sizing:border-box;padding:0;border:clamp(6px,2.5vw,10px) solid var(--ink);border-radius:24px;color:var(--ink);background:#f4f6fa;margin:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;font:13px/1.55 var(--admin-font)}
+ #webOrders .moToast{background:#e4f8f5;color:#08796c;padding:10px 16px}
+ @media(max-width:700px){dialog#webOrders{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0;padding-bottom:env(safe-area-inset-bottom)}}
  #webOrders,#webOrders :is(input,select,button,textarea){font-family:Inter,"Noto Sans Thai",var(--admin-font)}
  #webOrders .badges .slipAlert{white-space:normal;overflow-wrap:anywhere;border-radius:9px;max-width:100%;font-weight:600}
  #webOrders .pending .paymentActions button{margin:0;font-size:13px;color:#a32035;background:white;border:1px solid #fecdd3;padding:8px 3px}
@@ -2503,14 +2505,14 @@ function openWebOrders(created=null){
  const channel=add(bar,'select','')
  channel.setAttribute('aria-label','กรองช่องทาง')
  channel.add(new Option('ทุกช่องทาง',''))
- for(const name of ['เว็บไซต์',...orderChannels])channel.add(new Option(name,name))
+ for(const name of ['เว็บไซต์','LINE OA','หน้าร้าน',...orderChannels])channel.add(new Option(name,name))
  channel.onchange=()=>load(0)
- if(me.role==='admin')add(bar,'button','＋ สร้างออเดอร์').onclick=()=>manualForm(null,showCreated)
+ if(me.role==='admin')add(bar,'button','＋ สร้างออเดอร์').onclick=()=>orderBuilder(showCreated)
  function showCreated(result){
-  channel.value='';filter='all';q=result.id
+  channel.value='';filter='all';q=''
   dialog.querySelector('input').value=q
   Array.from(filters.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===0))
-  load(0,q,orderNotice(result))
+  load(0,result.id,orderNotice(result))
  }
  dialog.querySelector('.woTop').append(filters)
  const waiting='รอยืนยันยอดโอนก่อน จึงจะจัดการวันนัด สถานะ และเลขพัสดุได้'
@@ -2773,7 +2775,7 @@ function openWebOrders(created=null){
    dialog.style.setProperty('--wo-head',dialog.querySelector('.woTop').offsetHeight+'px')
    note.textContent=rows.length?'รายการ '+(offset+1)+'–'+(offset+rows.length):'ไม่พบออเดอร์'
    if(!rows.length&&offset)return load(offset-50,focusId,notice)
-   if(notice)note.textContent=notice+' · '+note.textContent
+   if(notice){note.textContent=notice+' · '+note.textContent;note.classList.add('moToast');setTimeout(()=>note.classList.remove('moToast'),4500)}
    for(const row of rows){
     const i=row.info,d=i.detail||{},a=i.address
     const card=add(add(list,'article',''),'details','')
@@ -2813,7 +2815,7 @@ function openWebOrders(created=null){
     card.ontoggle=expand
     if(row.id===focusId){
      card.open=true;expand()
-     if(q===focusId)dialog.scrollTop=0
+     if(q===focusId||row===rows[0])dialog.scrollTop=0
      else requestAnimationFrame(()=>card.scrollIntoView({block:'center'}))
     }
     function renderContent(){
@@ -2858,6 +2860,7 @@ function openWebOrders(created=null){
       orderFooter(box,row)
       return
      }
+     if(i.verified&&!a){add(box,'p','ชำระแล้ว · รอที่อยู่ก่อนจัดส่ง');orderFooter(box,row);return}
      if(!i.verified){
       const warning=add(box,'div',waiting)
       if(alertText){
