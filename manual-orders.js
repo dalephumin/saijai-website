@@ -194,8 +194,13 @@ async function orderBuilder(done){
  <div class="moBody">
  <fieldset><legend>1 · ช่องทางขายและผูกแชต</legend>
  ${toggle('channel',['LINE OA','Facebook','Instagram','TikTok','เว็บไซต์','หน้าร้าน'].map(v=>[v,v]))}
- <label>ค้นหาแชต LINE<input type="search" id="moQuery" placeholder="ชื่อแชต ข้อความ หรือ LINE UID"></label>
- <select name="parcel_line_uid" aria-label="ผูกแชต LINE"><option value="">ยังไม่ผูกแชต</option></select><small id="moHint"></small>
+ <div id="moLinePicker">
+ <div class="moRow"><strong>ผูกแชต LINE</strong><button type="button" id="moRefresh">รีเฟรช</button></div>
+ <input type="search" id="moQuery" aria-label="ค้นหาแชต LINE" placeholder="ค้นหาชื่อแชต ข้อความ หรือ LINE UID">
+ <input type="hidden" name="parcel_line_uid">
+ <div class="moRow"><small id="moCurrent">ยังไม่ผูกแชต</small><button type="button" hidden id="moClear">ยกเลิกการเลือก</button></div>
+ <small id="moHint" role="status"></small><button type="button" id="moRetry" hidden>ลองใหม่</button>
+ <div id="moMatches"></div></div>
  </fieldset>
  <fieldset><legend>2 · รายละเอียดสินค้าและไซส์</legend>
  <label>รุ่นเสื้อ<select id="moModel"></select></label>
@@ -227,17 +232,54 @@ async function orderBuilder(done){
  dialog.onclose=()=>{clearTimeout(timer);dialog.remove()}
  $('moClose').onclick=()=>{if(!busy)dialog.close()}
  dialog.showModal()
- async function search(){
-  const ticket=++seq,select=f.parcel_line_uid
-  try{
-   const data=await api('/web-orders/chat-candidates?limit=20&q='+encodeURIComponent($('moQuery').value.trim()))
-   if(ticket!==seq||!dialog.open)return
-   select.length=1
-   for(const r of data.rows)select.add(new Option((r.chat_display_name||'LINE')+' · …'+r.line_uid.slice(-6),r.line_uid))
-   $('moHint').textContent=data.rows.length?'':'ไม่พบแชต LINE'
-  }catch{if(dialog.open&&ticket===seq)$('moHint').textContent='ค้นหาไม่ได้ ผูกภายหลังได้'}
+ const matches=$('moMatches'),hint=$('moHint'),query=$('moQuery'),retry=$('moRetry')
+ function pick(uid='',name=''){
+  f.parcel_line_uid.value=uid
+  f.confirmed.checked=false
+  $('moClear').hidden=!uid
+  $('moCurrent').textContent=uid?'✓ เลือกแล้ว · '+name+' · …'+uid.slice(-6):'ยังไม่ผูกแชต'
+  for(const button of matches.children){
+   const active=button.value===uid
+   button.setAttribute('aria-pressed',String(active))
+   button.lastChild.textContent=active?'เลือกแล้ว':'เลือกผูก'
+  }
  }
- $('moQuery').oninput=()=>{seq++;f.parcel_line_uid.length=1;clearTimeout(timer);timer=setTimeout(search,300)}
+ $('moClear').onclick=()=>pick()
+ async function search(){
+  clearTimeout(timer)
+  const ticket=++seq,q=query.value.trim()
+  matches.replaceChildren();retry.hidden=true
+  hint.textContent='กำลังโหลดรายชื่อแชต LINE...'
+  try{
+   const data=await api('/web-orders/chat-candidates?limit=20&q='+encodeURIComponent(q))
+   if(ticket!==seq||!dialog.open)return
+   if(!Array.isArray(data.rows))throw Error('รูปแบบข้อมูลแชตไม่ถูกต้อง')
+   hint.textContent=data.rows.length?'':q?'ไม่พบแชตที่ตรงกับคำค้น ลองค้นหาด้วยชื่อหรือ UID':'ยังไม่พบแชตที่ไหลเข้า Webhook ให้ลูกค้าทัก LINE ร้าน หรือพิมพ์เลขออเดอร์ SJ... แล้วกดรีเฟรช'
+   for(const r of data.rows){
+    const name=(r.chat_display_name||'LINE').replace(/^LINE OA · /,'')
+    const button=document.createElement('button')
+    button.type='button';button.value=r.line_uid
+    button.innerHTML='<span></span><div><b></b><small></small><small></small></div><em></em>'
+    button.firstChild.textContent=name.slice(0,2)
+    const [title,msg,uid]=button.children[1].children
+    title.textContent=name;msg.textContent=r.last_message||'ยังไม่มีข้อความ';uid.textContent=r.line_uid.slice(0,12)+'…'+r.line_uid.slice(-4)
+    const active=r.line_uid===f.parcel_line_uid.value
+    button.setAttribute('aria-pressed',String(active))
+    button.lastChild.textContent=active?'เลือกแล้ว':'เลือกผูก'
+    button.onclick=()=>pick(r.line_uid,name)
+    matches.append(button)
+   }
+  }catch(e){
+   if(dialog.open&&ticket===seq){matches.replaceChildren();hint.textContent='โหลดแชตไม่ได้ · '+e.message;retry.hidden=false}
+  }
+ }
+ retry.onclick=$('moRefresh').onclick=search
+ query.oninput=()=>{pick();seq++;matches.replaceChildren();retry.hidden=true;hint.textContent='กำลังโหลดรายชื่อแชต LINE...';clearTimeout(timer);timer=setTimeout(search,280)}
+ for(const chip of f.channel)chip.onchange=()=>{
+  clearTimeout(timer);seq++;pick();query.value=''
+  $('moLinePicker').hidden=chip.value!=='LINE OA'
+  if(!$('moLinePicker').hidden)search()
+ }
  search()
  $('moSplit').onclick=()=>{
   const raw=$('moPaste').value.trim(), phone=raw.match(/0(?:[ -]?\d){8,9}/)

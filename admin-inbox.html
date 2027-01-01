@@ -1311,6 +1311,7 @@ async function api(path,options={}){
  const r=await fetch(API+path,{...options,headers,cache:'no-store'});let data={};try{data=await r.json()}catch{}
  if(sentToken!==token&&path!=='/logout')throw Error('เซสชันเปลี่ยนแล้ว');
  if(r.status===401&&path!=='/login')logout();
+ if(!r.ok&&path.startsWith('/web-orders/chat-candidates?'))throw Error('HTTP '+r.status+' · '+(errText[data.error]||data.error||'ติดต่อเซิร์ฟเวอร์ไม่ได้'))
  if(!r.ok)throw Error(errText[data.error]||data.error||'ติดต่อเซิร์ฟเวอร์ไม่สำเร็จ');
  return data
 }
