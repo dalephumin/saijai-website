@@ -173,7 +173,7 @@ function openBag(){
    rows+='<div class="item">'+colors[color]+' / '+item.size+'<span>'+money(item.price)+' × '+q+'</span><b>'+money(amount)+'</b>'+(!order&&!review?'<button aria-label="ลบ" onclick="items.splice('+i+',1);render();openBag()">' + icon('close') + '</button>':'')+'</div>'
   })
   sum+=subtotal
-  const name=group===4&&!order?product.name.replace(/ *\(1-15 ตัว\)$/,''):product.name
+  const name=group===4&&!order?product.name.replace(/ *\(1-10 ตัว\)$/,''):product.name
   htmlRows+='<div class="groupTotal">'+(group===4?'เสื้อเด็ก':'เสื้อผู้ใหญ่')+'<b>'+money(subtotal)+'</b></div><small>'+name+'</small>'+rows
  }
  $('summary').innerHTML='<h2>'+(order?'คำสั่งซื้อ '+order.id:review?'ตรวจสอบคำสั่งซื้อ':'ตะกร้าของคุณ')+'</h2>'+(htmlRows||'ยังไม่มีสินค้า')+(detail.items.length?'<h3>รวม '+detail.items.reduce((a,row)=>a+row[2],0)+' ตัว · '+money(order?.total??sum)+'<small>จัดส่งฟรี</small></h3>':'')
