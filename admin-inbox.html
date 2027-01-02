@@ -1279,6 +1279,8 @@ body #webOrders>h2,body #teamStudio>h2{line-height:32px;margin:0 42px 12px 0}
 </dialog>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="manual-orders.css">
+<link rel="stylesheet" href="order-ops.css">
+<script src="order-ops.js"></script>
 <script src="manual-orders.js"></script>
 <link rel="stylesheet" href="order-line.css">
 <script src="order-line.js"></script>
@@ -1321,7 +1323,7 @@ function presenceUI(){ $('presence').setAttribute('aria-pressed',String(active))
 window.addEventListener('storage',e=>{
  if(e.key===tokenKey&&token&&e.oldValue===token&&e.newValue!==token)logout(false);
 });
-function logout(clear=true){home.close();document.getElementById('orderLine')?.close();delete $('inbox').dataset.roomCount;document.getElementById('teamStudio')?.close();document.getElementById('manualOrder')?.close();document.getElementById('webOrders')?.close();delete $('inbox').dataset.unread;updateDock();$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
+function logout(clear=true){document.querySelectorAll('.soSheet').forEach(d=>d.close());home.close();document.getElementById('orderLine')?.close();delete $('inbox').dataset.roomCount;document.getElementById('teamStudio')?.close();document.getElementById('manualOrder')?.close();document.getElementById('webOrders')?.close();delete $('inbox').dataset.unread;updateDock();$('sjNav').hidden=true;const studio=$('sjSocial');if(studio){studio.close();studio.dispatchEvent(new Event('dispose'));studio.remove()}closeDirectory();stopFinder();photoView.close();hideManage();closeHeaderMenu();if(clear)clearToken();token='';me=null;selected=null;$('inbox').classList.remove('room-open');$('exitRoom').hidden=true;$('chatMore').hidden=true;shutSheet();forgetPhotos();chatRoom=null;renderOaPanel(null);replies=[];active=false;roomRequest++;messageRequest++;messageSig='';roomSig='';$('customer').textContent='ห้องสนทนา';$('roomMeta').textContent='';$('rooms').replaceChildren();$('messages').replaceChildren();const empty=document.createElement('p');empty.className='muted';empty.textContent='เลือกห้องเพื่ออ่านและตอบ';$('messages').append(empty);$('message').value='';$('message').style.height='44px';clearFile();$('sendError').textContent='';$('replyTools').hidden=true;$('sendForm').hidden=true;$('replyModal').hidden=true;$('inbox').hidden=true;$('login').hidden=false;presenceUI()}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';const button=e.currentTarget.querySelector('button');button.disabled=true;const stop=loginProgress('กำลังเข้าสู่ระบบ…');try{const remember=$('rememberMe').checked;const r=await api('/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value,remember})});saveToken(r.token,remember);token=r.token;$('password').value='';await init(r.admin)}catch(err){$('loginError').textContent=err.name==='TimeoutError'?'เซิร์ฟเวอร์ตอบช้า กรุณาลองอีกครั้ง':err.message}finally{stop();button.disabled=false}};
 $('logout').onclick=async()=>{closeHeaderMenu();const request=api('/logout',{method:'POST',body:'{}',keepalive:true});logout();await request.catch(()=>{if(!token)$('loginError').textContent='ออกจากเครื่องแล้ว แต่ยืนยันการออกจากระบบกับเซิร์ฟเวอร์ไม่ได้'})};
 function loginProgress(label){
@@ -2526,7 +2528,20 @@ function openWebOrders(created=null){
  for(const name of ['เว็บไซต์','LINE OA','หน้าร้าน',...orderChannels])channel.add(new Option(name,name))
  channel.onchange=()=>load(0)
  if(me.role==='admin')add(bar,'button','＋ สร้างออเดอร์').onclick=()=>orderBuilder(showCreated)
+ let extra={},advanced
+ if(me.role==='admin'){
+  const toolbar=add(dialog.querySelector('.woTop'),'div','')
+  toolbar.className='soBar'
+  advanced=add(toolbar,'button','ช่วงวันที่และตัวกรอง')
+  advanced.onclick=()=>ShopOps.filter(extra,v=>{
+   extra=v;advanced.textContent=Object.values(v).some(Boolean)?'แก้ตัวกรองที่ใช้':'ช่วงวันที่และตัวกรอง'
+   load(0)
+  })
+  add(toolbar,'button','ภาพรวมร้าน').onclick=ShopOps.overview
+ }
  function showCreated(result){
+  extra={}
+  if(advanced)advanced.textContent='ช่วงวันที่และตัวกรอง'
   channel.value='';filter='all';q=''
   dialog.querySelector('input').value=q
   Array.from(filters.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===0))
@@ -2749,7 +2764,7 @@ function openWebOrders(created=null){
   }catch(e){note.textContent=e.message}
   finally{exportButton.disabled=false}
  }
- const scope=()=>'/web-orders?channel='+encodeURIComponent(channel.value)+'&filter='+(filter==='unlinked'?'all&chat_linked=false':filter)+'&q='+encodeURIComponent(q)
+ const scope=()=>'/web-orders?channel='+encodeURIComponent(channel.value)+'&filter='+(filter==='unlinked'?'all&chat_linked=false':filter)+'&q='+encodeURIComponent(q)+'&'+new URLSearchParams(extra)
  let countSeq=0,countPending=false
  function showCounts(counts){
   for(const b of filters.children)b.textContent=b.dataset.label+' ('+(counts?.[b.dataset.key]??'–')+')'
@@ -2772,7 +2787,7 @@ function openWebOrders(created=null){
   dialog.querySelector('.reasonPanel')?.close()
   dialog.remove()
  }
- for(const [key,label] of Object.entries({all:'ทั้งหมด',unlinked:'ยังไม่ผูกแชต',pending:'รอตรวจยอด',production:'กำลังผลิต',shipped:'จัดส่งแล้ว',delivered:'จัดส่งสำเร็จ',cancelled:'ยกเลิก'})){
+ for(const [key,label] of Object.entries({all:'ทั้งหมด',unlinked:'ยังไม่ผูกแชต',unpaid:'รอชำระเงิน',review:'รอตรวจยอด',waitingAddress:'รอที่อยู่',production:'คิวผลิต',shipped:'จัดส่งแล้ว',delivered:'จัดส่งสำเร็จ',cancelled:'ยกเลิก'})){
   const button=add(filters,'button',label)
   button.dataset.key=key;button.dataset.filter=key;button.dataset.label=label
   button.setAttribute('aria-pressed',key===filter)
@@ -2803,7 +2818,7 @@ function openWebOrders(created=null){
     const cancelled=i.cancelled||row.stage==='ยกเลิก'
     const alertText=slipMessage(i)
     function headline(){
-     const status=cancelled?'ยกเลิก':i.verified?(row.stage||stages[0]):'รอตรวจยอด'
+     const status=readOnly?(cancelled?'ยกเลิก':i.verified?(row.stage||stages[0]):'รอตรวจยอด'):ShopOps.status(row)
      const color=!i.verified?'red':status===stages[7]?'green':stages.indexOf(status)>=4?'teal':'blue'
      title.dataset.tone=color
      title.replaceChildren()
@@ -2818,6 +2833,8 @@ function openWebOrders(created=null){
      if(!cancelled){const badge=add(tags,'span','');tag(badge,row.chat_linked?['ผูก LINE แล้ว','teal']:['ยังไม่ผูกแชต','amber']);if(!readOnly)badge.classList.add('linkState')}
      if(i.channel&&i.channel!=='เว็บไซต์')tag(add(tags,'span',''),[i.channel,'blue'])
      if(!readOnly&&!cancelled){
+      if(i.urgent)tag(add(tags,'span',''),['งานเร่ง','red'])
+      if(i.owner)tag(add(tags,'span',''),[i.owner,'blue'])
       if(alertText){
        const short={flagged:'สงสัยสลิปผิดปกติ',unverified_error:'ตรวจสลิปไม่สำเร็จ',rejected:'ปฏิเสธสลิปแล้ว',invalid:'ข้อมูลสลิปไม่ตรง'}
        add(tags,'span',short[i.slipStatus]||alertText).className='tag slipAlert'
@@ -2850,7 +2867,13 @@ function openWebOrders(created=null){
      contact(box,row,result,message=>{
       if(dialog.open&&id===seq)load(offset,row.id,row.id+' · '+message)
      })
-     if(!cancelled)manualLinks(box,row,add,result)
+     if(!cancelled){
+      const manage=add(box,'button','จัดการงาน · ส่งแบบ · พิมพ์')
+      manage.className='soManage'
+      manage.onclick=()=>ShopOps.tools(row,message=>load(offset,row.id,message),showCreated)
+      if(i.verified&&a)add(box,'small',ShopOps.receipt(row))
+      manualLinks(box,row,add,result)
+     }
      const files=add(box,'div','')
      files.className='three'
      const hasPhotos=row.files.some(n=>/^[0-4]$/.test(n)&&Number(n)<d.photos)
@@ -2998,8 +3021,10 @@ function openWebOrders(created=null){
        if(dates.some(x=>!x.value))throw Error('กรุณาระบุวันที่ให้ครบ')
        if(autoTracking&&carrier.value!=='อื่น ๆ'&&['จัดส่งแล้ว','อยู่ระหว่างจัดส่ง','นำจ่าย'].includes(stage.value)&&!/^[A-Za-z0-9-]{5,50}$/.test(tracking.value.trim()))throw Error('ตรวจเลขพัสดุและลบช่องว่าง')
        for(const control of [stage,carrier,tracking,...dates])control.disabled=true
-       const savedOrder=await api('/web-orders/'+row.id,{method:'POST',body:JSON.stringify({original:[row.stage,row.tracking,i.carrier],originalDates:row.schedule||i.dates,stage:stage.value,carrier:carrier.value,tracking:tracking.value,dates:dates.map(x=>x.value)})})
+       const savedOrder=await api('/web-orders/'+row.id,{method:'POST',body:JSON.stringify({original:[row.stage,row.tracking,i.carrier],workVersion:i.workVersion||0,originalDates:row.schedule||i.dates,stage:stage.value,carrier:carrier.value,tracking:tracking.value,dates:dates.map(x=>x.value)})})
        if(row.tracking!==tracking.value.trim()||i.carrier!==carrier.value){i.parcelSync=null;i.parcelEvents=[]}
+       if(row.stage!==stage.value)delete i.readyToShip
+       i.workVersion=savedOrder.workVersion??i.workVersion
        row.stage=stage.value;row.tracking=tracking.value;i.carrier=carrier.value
        row.schedule=dates.map(x=>x.value)
        i.history=savedOrder.history||i.history
@@ -3433,6 +3458,11 @@ $('socialLaunch').onclick=async()=>{
    num.textContent=value;line.append(label,num);box.append(line)
   }
   const chat=insights.querySelector('article'),result=insights.lastElementChild;
+  if(me?.role==='admin'){
+   const overview=document.createElement('button')
+   overview.textContent='ยอดขาย คิวงาน และสถานะระบบ'
+   overview.onclick=ShopOps.overview;chat.before(overview)
+  }
   row(chat,'ห้องสนทนา',$('rooms').querySelectorAll('.room').length);
   row(chat,'ห้องที่ยังไม่ได้อ่าน',$('rooms').querySelectorAll('.unread').length);
   row(chat,'ข้อความที่ยังไม่ได้อ่าน',$('inbox').dataset.unread||0);

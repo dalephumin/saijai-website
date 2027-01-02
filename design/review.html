@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>ตรวจแบบเสื้อ · SAIJAI</title>
+<style>
+@font-face{font-family:Noto;src:url(assets/NotoSansThai.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{font:15px/1.55 Noto,Arial,sans-serif;color:#162c49;background:#f4f7fb;margin:0}
+main{max-width:820px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+header strong{letter-spacing:2px}header span{color:#08796c;background:#dbf4ef;padding:6px 12px;border-radius:22px}
+h1{margin:24px 0 4px;font-size:25px}p{margin:6px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#images{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+figure,form{background:white;border-radius:18px;padding:14px;margin:0;border:1px solid #dfe7ef}
+img{display:block;width:100%;border-radius:9px}figcaption{text-align:center;margin:8px 0 0;color:#64748b}
+form{margin-top:16px}button,textarea{font:inherit;padding:12px;width:100%;margin:6px 0;border-radius:12px;border:1px solid #cad6e4;background:white;color:#162c49}
+button{font-weight:700;cursor:pointer}button[value=approved]{background:#08796c;border:0;color:white}
+button:disabled{opacity:.5}
+#notice{margin-top:14px;color:#9a430d}small{color:#65758b}
+</style></head><body><main>
+<header><strong>SAIJAI T-SHIRT</strong><span id="version">ตรวจแบบ</span></header>
+<h1 id="title">กำลังเปิดแบบเสื้อ…</h1>
+<p id="items"></p><div id="images"></div>
+<form hidden>
+<label for="note">รายละเอียดที่ต้องการแก้ไข (ถ้ามี)</label>
+<textarea id="note" maxlength="1000" rows="3" placeholder="เช่น ขยับข้อความด้านหน้าขึ้นเล็กน้อย"></textarea>
+<label><input type="checkbox" id="checked"> ตรวจรูป ชื่อ ข้อความ สี และไซส์ครบแล้ว</label>
+<button value="approved">ยืนยันอนุมัติแบบและให้ผลิต</button>
+<button value="changes">ส่งคำขอแก้ไขแบบ</button>
+</form>
+<p role="status" id="notice"></p><small>ลิงก์ส่วนตัวสำหรับเจ้าของออเดอร์ กรุณาอย่าส่งต่อ</small>
+</main><script src="review.js"></script></body></html>

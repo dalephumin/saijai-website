@@ -168,9 +168,9 @@ function openBag(){
   let subtotal=0,rows=''
   detail.items.forEach(([color,size,q,pkg=detail.p],i)=>{
    if(pkg!==group)return
-   const item=product.sizes[size],amount=q*item.price
+   const item=product.sizes[size],unit=detail.prices?.[i]??item.price,amount=q*unit
    subtotal+=amount
-   rows+='<div class="item">'+colors[color]+' / '+item.size+'<span>'+money(item.price)+' × '+q+'</span><b>'+money(amount)+'</b>'+(!order&&!review?'<button aria-label="ลบ" onclick="items.splice('+i+',1);render();openBag()">' + icon('close') + '</button>':'')+'</div>'
+   rows+='<div class="item">'+colors[color]+' / '+item.size+'<span>'+money(unit)+' × '+q+'</span><b>'+money(amount)+'</b>'+(!order&&!review?'<button aria-label="ลบ" onclick="items.splice('+i+',1);render();openBag()">' + icon('close') + '</button>':'')+'</div>'
   })
   sum+=subtotal
   const name=group===4&&!order?product.name.replace(/ *\(1-10 ตัว\)$/,''):product.name
@@ -259,7 +259,22 @@ async function submitOrder(){
   const preview=await designPreview(items[0][0],false)
   data.append('preview',await asBlob(preview,'image/jpeg'),'preview.jpg')
  }catch{openBag();return previewError()}
- await sendData('create',data)
+ try{
+  const quote=items.reduce((sum,[,size,n,g=cartPackage()])=>sum+n*catalog[g].sizes[size].price,0)
+  data.set('quote',quote)
+  const previewBytes=await data.get('preview').arrayBuffer()
+  const previewId=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',previewBytes)))
+  const fingerprint=JSON.stringify([items,data.get('p'),data.get('top'),data.get('bottom'),quote,
+   previewId,orderPhotos().map(f=>[f.name,f.size,f.lastModified])])
+  let saved=JSON.parse(sessionStorage.getItem('pendingShop')||'null')
+  if(!saved||saved.fingerprint!==fingerprint){
+   const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
+   saved={token,fingerprint}
+   sessionStorage.setItem('pendingShop',JSON.stringify(saved))
+  }
+  data.set('checkoutKey',saved.token)
+  await sendData('create',data)
+ }catch{alert('ไม่สามารถเก็บข้อมูลคำสั่งซื้อ กรุณาเปิดการจัดเก็บข้อมูลในเบราว์เซอร์')}
  if(!order)openBag()
 }
 let busy=false
@@ -280,13 +295,16 @@ async function sendData(action,data=new FormData()){
    }
   }catch{}
  }
- if(action!=='create'){let saved=JSON.parse(localStorage.sj);data.set('id',saved.id);data.set('token',saved.token)}
+ if(action!=='create'&&action!=='recover'){let saved=JSON.parse(localStorage.sj);data.set('id',saved.id);data.set('token',saved.token)}
  const r=await fetch('https://saijai-t-shirt-bot-production.up.railway.app/api/design/order',{method:'POST',headers:{'X-Shop':'saijai'},body:data,signal:action==='status'?AbortSignal.timeout(32000):undefined})
+ if(action==='recover'&&r.status===404)return
+ if(action==='create'&&r.status===409)throw Error('ราคาเปลี่ยน กรุณาโหลดสินค้าใหม่และตรวจยอดก่อนยืนยัน')
  if(!r.ok&&r.headers.get('content-type')?.includes('application/json'))throw Error((await r.json()).error)
  if(!r.ok)throw Error(r.status===413?'ภาพใหญ่เกินกำหนด':'ตรวจสอบข้อมูลและไฟล์ภาพอีกครั้ง')
  order=await r.json()
- if(action==='status'&&!order.verified){order.statusMessage=new Date().toLocaleTimeString('th-TH')+' • '+(order.auto?'ยังยืนยันยอดไม่ได้ ระบบจะลองตรวจอีกครั้งเมื่อกดอัปเดต':'ยังรอร้านตรวจยอดโอน')}
+ if(action==='status'&&!order.verified){order.statusMessage=new Date().toLocaleTimeString('th-TH')+' • '+(order.retryPending?'กำลังรอตรวจสลิปซ้ำอัตโนมัติ กรุณาอย่าโอนซ้ำ':'ยังรอร้านตรวจยอดโอน')}
  localStorage.sj=JSON.stringify({id:order.id,token:order.token})
+ if(['create','recover'].includes(action))sessionStorage.removeItem('pendingShop')
  if(order.verified&&order.complete){
   localStorage.setItem('sj:'+order.id,localStorage.sj)
   if(action!=='restore'){location.assign('track.html#'+order.id);return}
@@ -303,6 +321,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.fonts.ready.then(()=>paint())
   $('date').textContent='รอบส่งแบบถัดไป '+thai(d.dates[1])+' • แก้แบบได้ 1 ครั้ง'
   if(localStorage.sj)sendData('restore')
+  else if(sessionStorage.pendingShop){
+   const recovery=new FormData()
+   recovery.set('token',JSON.parse(sessionStorage.pendingShop).token)
+   sendData('recover',recovery)
+  }
  })
 })
 
