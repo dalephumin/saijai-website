@@ -233,11 +233,14 @@ async function orderBuilder(done){
  $('moCancel').onclick=$('moClose').onclick=()=>{if(!busy)dialog.close()}
  dialog.showModal()
  const matches=$('moMatches'),hint=$('moHint'),query=$('moQuery'),retry=$('moRetry')
+ const choice=f.parcel_line_uid
+ const website=()=>f.channel.value==='เว็บไซต์'
+ const chatLabel=()=>website()?'แชตหน้าเว็บ':'แชต LINE'
  function pick(uid='',name=''){
-  f.parcel_line_uid.value=uid
+  choice.value=uid
   f.confirmed.checked=false
   $('moClear').hidden=!uid
-  $('moCurrent').textContent=uid?'✓ เลือกแล้ว · '+name+' · …'+uid.slice(-6):'ยังไม่ผูกแชต'
+  $('moCurrent').textContent=uid?'✓ '+chatLabel()+' · '+name+' · …'+uid.slice(-6):'ยังไม่ผูกแชต'
   for(const button of matches.children){
    const active=button.value===uid
    button.setAttribute('aria-pressed',String(active))
@@ -249,24 +252,34 @@ async function orderBuilder(done){
   clearTimeout(timer)
   const ticket=++seq,q=query.value.trim()
   matches.replaceChildren();retry.hidden=true
-  hint.textContent='กำลังโหลดรายชื่อแชต LINE...'
+  hint.textContent='กำลังโหลดรายชื่อ'+chatLabel()+'...'
   try{
-   const data=await api('/web-orders/chat-candidates?limit=20&q='+encodeURIComponent(q))
+   const data=await api('/web-orders/chat-candidates?channel='+(website()?'website':'line')+'&limit=20&q='+encodeURIComponent(q))
    if(ticket!==seq||!dialog.open)return
    if(!Array.isArray(data.rows))throw Error('รูปแบบข้อมูลแชตไม่ถูกต้อง')
-   hint.textContent=data.rows.length?'':q?'ไม่พบแชตที่ตรงกับคำค้น ลองค้นหาด้วยชื่อหรือ UID':'ยังไม่พบแชตที่ไหลเข้า Webhook ให้ลูกค้าทัก LINE ร้าน หรือพิมพ์เลขออเดอร์ SJ... แล้วกดรีเฟรช'
+   if(website()&&data.rows.some(r=>r.source!=='website'||!r.conversation_id))throw Error('ช่องทางแชตไม่ตรงกัน')
+   hint.textContent=data.rows.length?'':website()?(q?'ไม่พบแชตหน้าเว็บที่ตรงกับคำค้น':'ยังไม่มีแชตหน้าเว็บ'):q?'ไม่พบแชตที่ตรงกับคำค้น ลองค้นหาด้วยชื่อหรือ UID':'ยังไม่พบแชตที่ไหลเข้า Webhook ให้ลูกค้าทัก LINE ร้าน หรือพิมพ์เลขออเดอร์ SJ... แล้วกดรีเฟรช'
    for(const r of data.rows){
-    const name=(r.chat_display_name||'LINE').replace(/^LINE OA · /,'')
+    const id=website()?r.conversation_id:r.line_uid
+    const name=website()?(r.chat_display_name||'ลูกค้าเว็บไซต์'):(r.chat_display_name||'LINE').replace(/^LINE OA · /,'')
     const button=document.createElement('button')
-    button.type='button';button.value=r.line_uid
+    button.type='button';button.value=id
     button.innerHTML='<span></span><div><b></b><small></small><small></small></div><em></em>'
-    button.firstChild.textContent=name.slice(0,2)
+    const avatar=button.firstChild
+    avatar.textContent=Array.from(name.trim())[0]||'?'
+    if(!website()&&r.picture_url?.startsWith('https://')){
+     const img=new Image()
+     img.alt='';img.referrerPolicy='no-referrer'
+     img.onerror=()=>img.remove()
+     avatar.append(img)
+     img.src=r.picture_url
+    }
     const [title,msg,uid]=button.children[1].children
-    title.textContent=name;msg.textContent=r.last_message||'ยังไม่มีข้อความ';uid.textContent=r.line_uid.slice(0,12)+'…'+r.line_uid.slice(-4)
-    const active=r.line_uid===f.parcel_line_uid.value
+    title.textContent=name;msg.textContent=r.last_message||'ยังไม่มีข้อความ';uid.textContent=website()?'ห้องเว็บ · …'+id.slice(-6):id.slice(0,12)+'…'+id.slice(-4)
+    const active=id===choice.value
     button.setAttribute('aria-pressed',String(active))
     button.lastChild.textContent=active?'เลือกแล้ว':'เลือกผูก'
-    button.onclick=()=>pick(r.line_uid,name)
+    button.onclick=()=>pick(id,name)
     matches.append(button)
    }
   }catch(e){
@@ -274,10 +287,14 @@ async function orderBuilder(done){
   }
  }
  retry.onclick=$('moRefresh').onclick=search
- query.oninput=()=>{pick();seq++;matches.replaceChildren();retry.hidden=true;hint.textContent='กำลังโหลดรายชื่อแชต LINE...';clearTimeout(timer);timer=setTimeout(search,280)}
+ query.oninput=()=>{pick();seq++;matches.replaceChildren();retry.hidden=true;hint.textContent='กำลังโหลดรายชื่อ'+chatLabel()+'...';clearTimeout(timer);timer=setTimeout(search,280)}
  for(const chip of f.channel)chip.onchange=()=>{
   clearTimeout(timer);seq++;pick();query.value=''
-  $('moLinePicker').hidden=chip.value!=='LINE OA'
+  choice.name=website()?'conversation_id':'parcel_line_uid'
+  $('moLinePicker').querySelector('strong').textContent='ผูก'+chatLabel()
+  query.placeholder=website()?'ค้นหาชื่อ ข้อความ หรือรหัสห้องเว็บ':'ค้นหาชื่อแชต ข้อความ หรือ LINE UID'
+  query.setAttribute('aria-label','ค้นหา'+chatLabel())
+  $('moLinePicker').hidden=!website()&&chip.value!=='LINE OA'
   if(!$('moLinePicker').hidden)search()
  }
  search()
