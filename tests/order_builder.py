@@ -41,5 +41,14 @@ with sync_playwright() as pw:
         page.click('[name=payment_status][value=paid]')
         assert page.is_enabled('#moSave') and page.locator('[name=confirmed]').evaluate('e=>e.required')
         assert page.eval_on_selector('.moBody','e=>e.scrollWidth<=e.clientWidth')
+        page.evaluate("""async()=>{
+          document.querySelector('#manualOrder').close()
+          document.querySelector('#manualOrder')?.remove()
+          await orderBuilder(()=>{}, {detail:{p:0,package:'Bootleg + Kids',items:[[0,1,1,0],[1,0,2,4]]}})
+        }""")
+        assert page.locator('#moItems select').nth(3).input_value()=='เด็ก'
+        assert page.input_value('[name=unit_price]')==''
+        assert page.locator('[name=payment_status]').first.is_checked()
+        assert page.input_value('[name=parcel_line_uid]')==''
         page.close()
     browser.close()

@@ -156,6 +156,7 @@ function manualForm(room,done){
 function manualLinks(box,row,add,result){
  const i=row.info
  if(!i.manualKey)return
+ if(!i.verified||!i.address)add(box,'small','ลิงก์ชำระเงินและกรอกที่อยู่ใช้ได้ 7 วัน · กดคัดลอกเพื่อออกลิงก์ใหม่')
  add(box,'p','สินค้า ฿'+i.subtotal+' · ส่วนลด ฿'+i.discount+' · ส่ง ฿'+i.shipping)
  if(!i.verified&&!i.slipStatus)add(box,'p',i.slip?'รับสลิปแล้ว · รอตรวจยอด':'รอชำระเงิน')
  const panel=add(box,'div','')
@@ -182,7 +183,7 @@ function manualLinks(box,row,add,result){
  }
 }
 
-async function orderBuilder(done){
+async function orderBuilder(done,repeat=null){
  if(me?.role!=='admin'||$('manualOrder'))return
  const dialog=document.createElement('dialog')
  dialog.id='manualOrder'
@@ -390,6 +391,33 @@ async function orderBuilder(done){
    Array.from($('moItems').children).forEach(variants)
   }
   model.oninput()
+  if(repeat){
+   const d=repeat.detail||{},address=repeat.address||{}
+   const first=d.items?.[0]
+   const mixed=Array.isArray(first)&&new Set(d.items.map(it=>it[3]??d.p)).size>1
+   const group=mixed?-1:Array.isArray(first)?(first[3]??d.p):models.findIndex(([name])=>name===d.package)
+   model.value=group>=0?group:models.length-1
+   model.oninput()
+   if(group<0)f.product.value=d.package||''
+   if(!selectedModel())f.unit_price.value=repeat.unit_price??''
+   f.text_top.value=d.top||'';f.text_bottom.value=d.bottom||''
+   f.design_note.value=repeat.designNote||''
+   f.customer_name.value=address.name||'';f.customer_phone.value=address.phone||''
+   f.customer_address.value=address.address||''
+   for(const [j,it] of (d.items||[]).entries()){
+    if(j)add()
+    const row=$('moItems').children[j]
+    const [kind,color,size,qty]=row.querySelectorAll('select,input')
+    const values=Array.isArray(it)?{type:(it[3]??d.p)===4?'เด็ก':'ผู้ใหญ่',color:['ดำ','ขาว'][it[0]],size:catalog[it[3]??d.p]?.sizes[it[1]]?.size,qty:it[2]}:it
+    if(!kind.disabled)kind.value=values.type||'ผู้ใหญ่'
+    variants(row)
+    color.value=values.color;size.value=values.size;qty.value=values.qty
+    color.required=size.required=true
+   }
+   const note=document.createElement('p')
+   note.textContent=(mixed?'หลายรุ่น · กรุณากำหนดราคาเดียวต่อตัวหรือแยกออเดอร์ก่อนยืนยัน ':'')+'ตรวจรุ่น ไซส์ ราคา ที่อยู่ และช่องทางอีกครั้ง · กรุณาแนบรูปใหม่ ไม่มีการคัดลอกสลิปหรือแชต'
+   $('moItems').before(note)
+  }
   ;['q_start','q_design','q_ship'].forEach((k,i)=>f[k].value=dates[i])
   ready=true;update()
  }catch{if(dialog.open)$('moError').textContent='โหลดสินค้าไม่สำเร็จ กรุณาเปิดใหม่'}

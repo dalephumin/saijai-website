@@ -1,0 +1,31 @@
+.soSheet{padding:0;border:0;border-radius:21px;width:min(500px,96vw);max-width:100%;margin:auto;max-height:min(90dvh,calc(100dvh - env(safe-area-inset-top,0px) - 16px));font:14px/1.55 Inter,"Noto Sans Thai",sans-serif;background:#f4f7fb;color:#162c49;overflow:hidden}
+.soSheet[open]{display:flex;flex-direction:column}
+.soSheet::backdrop{background:#0f172a90}
+.soSheet *{min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+.soSheet header,.soSheet .soLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.soSheet header{background:white;padding:12px 16px;border-bottom:1px solid #e2e8f0}
+.soSheet h2,.soSheet h3{font-size:17px;margin:0}
+.soSheet header button{border:0;width:40px;font-size:23px;padding:0}
+.soSheet main{overflow:auto;overscroll-behavior:contain;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.soSheet article,.soSheet details{margin:10px 0;background:white;border:1px solid #dfe7f0;border-radius:14px;padding:13px}
+.soSheet summary{font-weight:700;cursor:pointer}
+.soSheet p,.soSheet .soLine{margin:7px 0}
+.soSheet .soLine b{flex:none}
+.soSheet label,.soSheet small{display:block;color:#536379;font-size:12px;margin:7px 0}
+.soSheet strong{font-size:19px}
+.soSheet button,.soSheet :is(input,textarea,select){font:inherit;background:white;color:#162c49;border:1px solid #cbd5e1;border-radius:10px;min-height:40px;padding:8px;margin:4px 3px 4px 0}
+.soSheet :is(input,textarea,select){display:block;width:100%;font-size:16px}
+.soSheet input[type=checkbox]{display:inline;width:18px;min-height:18px;vertical-align:middle;accent-color:#0f9f8e}
+.soSheet input[type=file]{font-size:13px}
+.soSheet button{cursor:pointer;font-weight:600;font-size:13px}
+.soSheet button.soPrimary{width:100%;background:#162c49;color:white;border:0}
+.soSheet button:disabled{opacity:.5}
+.soSheet .soGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.soSheet .soGrid article{margin:0}
+.soSheet .soNotice:not(:empty){background:#fff7ed;color:#92400e;padding:10px;border-radius:10px}
+.soSheet .soRanges button{border-radius:20px;color:#08796c}
+#webOrders .woTop .soBar{display:flex;gap:8px;margin-top:6px}
+#webOrders .soBar button{color:#08796c;background:#e6f7f4;border:none;min-height:30px;padding:5px 10px;font-size:12px}
+#webOrders .soBar button:first-child{flex:1}
+#webOrders .content button.soManage{width:100%;color:#08796c;border-color:#b6e0da;background:#ebfaf7}
+@media(max-width:600px){.soSheet{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
