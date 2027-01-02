@@ -222,7 +222,7 @@ async function orderBuilder(done){
  ${price('unit_price','ราคาต่อตัว')}<div class="moPair">${price('shipping_fee','ค่าส่ง')}${price('discount','ส่วนลด')}</div>
  ${toggle('payment_status',[['pending','รอตรวจยอด'],['paid','ชำระแล้ว (เข้าคิว)']])}
  <div id="moSchedule" hidden><label>เริ่มคิว<input name="q_start" type="date"></label><label>ส่งแบบ<input name="q_design" type="date"></label><label>จัดส่ง<input name="q_ship" type="date"></label>
- <label><input type="checkbox" name="confirmed"> ตรวจสอบเงินเข้าบัญชีร้านแล้ว</label></div></fieldset>
+ <label><input type="checkbox" name="confirmed"> <span id="moConfirmText">ตรวจสอบเงินเข้าบัญชีร้านแล้ว</span></label></div></fieldset>
  </div><div class="moFoot"><div role="status" id="moError"></div><small id="moSum"></small><button id="moCancel" type="button">ยกเลิก</button><button id="moSave" disabled>กำลังโหลด…</button></div></form>`
  document.body.append(dialog)
  const form=dialog.querySelector('form'), f=form.elements, requestId=crypto.randomUUID()
@@ -308,6 +308,19 @@ async function orderBuilder(done){
   f.confirmed.checked=false
   $('moError').textContent='ตรวจข้อมูลที่แยกก่อนบันทึก'
  }
+ let products=[],quote=0
+ const selectedModel=()=>products[$('moModel').value]
+ function variants(row){
+  const [kind,,size]=row.querySelectorAll('select')
+  const model=selectedModel()
+  kind.disabled=!!model
+  if(model)kind.value=$('moModel').value==='4'?'เด็ก':'ผู้ใหญ่'
+  const source=model||products[kind.value==='เด็ก'?4:0]
+  if(!source)return
+  const prev=size.value
+  size.replaceChildren(...source.sizes.map(v=>new Option(v.size,v.size)))
+  size.value=source.sizes.some(v=>v.size===prev)?prev:'S'
+ }
  const items=()=>Array.from($('moItems').children,row=>{
   const [type,color,size,qty]=row.querySelectorAll('select,input')
   return {type:type.value,color:color.value,size:size.value,qty:Number(qty.value)}
@@ -317,19 +330,37 @@ async function orderBuilder(done){
   $('moAddress').hidden=later;$('moWait').hidden=!later
   $('moAddress').querySelectorAll('input,textarea').forEach(el=>el.disabled=later)
   $('moSchedule').hidden=!paid;f.confirmed.required=paid
-  const count=items().reduce((n,i)=>n+i.qty,0)
-  const total=Math.max(0,count*Number(f.unit_price.value)+Number(f.shipping_fee.value)-Number(f.discount.value))
+  const lines=items(),model=selectedModel()
+  const count=lines.reduce((n,i)=>n+i.qty,0)
+  const prices=lines.map(i=>model?model.sizes.find(v=>v.size===i.size).price:Number(f.unit_price.value))
+  f.unit_price.readOnly=!!model
+  f.unit_price.parentElement.hidden=!!model
+  if(model)f.unit_price.value=prices[0]
+  const subtotal=lines.reduce((sum,item,j)=>{
+   const amount=prices[j]*item.qty
+   $('moItems').children[j].querySelector('small').textContent=money(prices[j])+' × '+item.qty+' = '+money(amount)
+   return sum+amount
+  },0)
+  const total=Math.max(0,subtotal+Number(f.shipping_fee.value)-Number(f.discount.value))
+  quote=total
+  $('moConfirmText').textContent=total?'ตรวจสอบเงินเข้าบัญชีร้านแล้ว':'ยืนยันงานฟรี / ชดเชย ไม่เรียกเก็บเงิน'
+  f.payment_status[1].parentElement.lastChild.textContent=total?'ชำระแล้ว (เข้าคิว)':'งานฟรี (เข้าคิว)'
   $('moItems').querySelectorAll('button').forEach(b=>b.disabled=$('moItems').childElementCount===1)
   $('moAdd').disabled=count>=10
   $('moSum').textContent=count+' ตัว · ยอดรวมสุทธิ '+money(total)
   $('moSave').textContent='สร้างออเดอร์ · '+money(total)
-  $('moError').textContent=count>10?'รวมได้ไม่เกิน 10 ตัว':''
-  $('moSave').disabled=busy||!ready||count>10
+  $('moError').textContent=count>10?'รวมได้ไม่เกิน 10 ตัว':ready&&!total&&!paid?'ยอดศูนย์ กรุณายืนยันงานฟรีก่อนเข้าคิว':''
+  $('moSave').disabled=busy||!ready||count>10||(!total&&!paid)
  }
  function add(){
   const row=document.createElement('div')
   row.className='moItem'
   row.innerHTML='<div class="moPair"><label>ประเภท<select><option>ผู้ใหญ่</option><option>เด็ก</option></select></label><label>สี<select><option>ดำ</option><option>ขาว</option></select></label><label>ไซส์<select>'+['S','M','L','XL','2XL','3XL','4XL','XS'].map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>จำนวน<input type="number" min="1" max="10" required value="1"></label></div><button type="button" aria-label="ลบรายการ">×</button>'
+  const breakdown=document.createElement('small')
+  breakdown.style.gridColumn='1 / -1'
+  row.append(breakdown)
+  row.querySelector('select').oninput=()=>variants(row)
+  variants(row)
   row.querySelector('button').onclick=()=>{row.remove();f.confirmed.checked=false;update()}
   $('moItems').append(row);f.confirmed.checked=false;update()
  }
@@ -340,6 +371,7 @@ async function orderBuilder(done){
   const res=await fetch(API.replace(/inbox$/,'design/data'),{cache:'no-store'})
   const {catalog,dates}=await res.json()
   if(!dialog.open)return
+  products=catalog
   const models=catalog.map(p=>[p.name,p.sizes[0].price])
   models.push(['เสื้อคู่ลาย Custom'],['แก้ข้อความ / ไซส์ จากแบบเดิม'],['กำหนดเอง'])
   const model=$('moModel')
@@ -355,6 +387,7 @@ async function orderBuilder(done){
    f.product.hidden=name!=='กำหนดเอง'
    f.product.value=f.product.hidden?name:''
    f.unit_price.value=n??''
+   Array.from($('moItems').children).forEach(variants)
   }
   model.oninput()
   ;['q_start','q_design','q_ship'].forEach((k,i)=>f[k].value=dates[i])
@@ -369,6 +402,8 @@ async function orderBuilder(done){
   const data=new FormData(form)
   for(const k of ['photo','slip'])if(!f[k].files.length)data.delete(k)
   data.set('items',JSON.stringify(items()));data.set('requestId',requestId)
+  data.set('quoted_total',quote)
+  if(selectedModel())data.set('catalog_id',$('moModel').value)
   busy=form.inert=true;$('moError').textContent='กำลังบันทึก…'
   try{
    const result=await api('/web-orders',{method:'POST',body:data})

@@ -96,6 +96,7 @@ async function update(file,address=false){
   if(retry)el('notice').textContent=(info.slipRejectReason||'สลิปไม่ผ่านการตรวจสอบ')+' กรุณาแนบสลิปใหม่โดยไม่ต้องโอนซ้ำ'
   if(info.slipStatus==='flagged')el('notice').textContent='รอร้านตรวจยอด กรุณาอย่าโอนซ้ำ'
   el('status').textContent=retry?'กรุณาส่งสลิปใหม่':info.verified?'ชำระเงินสำเร็จ':info.slip?'รับสลิปแล้ว รอร้านตรวจยอด':'ชำระเงินผ่านพร้อมเพย์'
+  if(!info.total)el('status').textContent=info.verified?'ยืนยันงานฟรีแล้ว ไม่ต้องชำระเงิน':'กรุณาติดต่อร้านเพื่อยืนยันงานฟรี ไม่ต้องโอนเงิน'
   el('details').hidden=false
   el('lines').replaceChildren(...info.lines.map(line=>{
    const li=document.createElement('li');li.textContent=line;return li

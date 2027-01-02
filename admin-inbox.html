@@ -2927,6 +2927,13 @@ function openWebOrders(created=null){
      const heading=add(panel,'div','')
      heading.className='woRow'
      add(heading,'h3','จัดส่งสินค้า')
+     const parcelNotice=i.parcelNotice
+     if(parcelNotice){
+      const channels=Object.keys(parcelNotice.targets||{}).map(k=>k==='subscription'?'Web Push':'LINE').join(' / ')
+      const label={sent:'ส่งแจ้งเตือนพัสดุแล้ว',failed:'ส่งไม่สำเร็จ กรุณาติดต่อผู้รับ · '+channels,
+       retry:'รอส่งแจ้งเตือนซ้ำ · '+channels,obsolete:'หยุดแจ้งเตือนเดิม เนื่องจากข้อมูลเปลี่ยน'}
+      add(panel,'small',label[parcelNotice.status]||'กำลังส่งแจ้งเตือนพัสดุ')
+     }
      const state=add(heading,'span','')
      const choices=add(panel,'div','')
      choices.className='two'
